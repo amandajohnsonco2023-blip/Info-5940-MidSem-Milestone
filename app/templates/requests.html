@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Requested courses{% endblock %}
+{% block content %}
+<h1>Requested courses</h1>
+{% if requests %}
+  <table data-testid="requests-table">
+    <thead><tr><th scope="col">Course</th><th scope="col">Website</th><th scope="col">Instructor email</th><th scope="col">Requested</th><th scope="col">Actions</th></tr></thead>
+    <tbody>
+      {% for req in requests %}{% include "partials/request_row.html" %}{% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p data-testid="requests-empty">No open course requests.</p>
+{% endif %}
+{% endblock %}

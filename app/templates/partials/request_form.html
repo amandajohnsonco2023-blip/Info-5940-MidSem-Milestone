@@ -1,0 +1,14 @@
+{% from "partials/form_field.html" import field, form_error %}
+<form method="post" action="/course-requests/new" hx-post="/course-requests/new" hx-target="this"
+      hx-swap="outerHTML" novalidate data-testid="request-form">
+  {{ form_error(errors.get("_form"), "request-form-error") }}
+  {{ field("course_name", "Course name", values.get("course_name"), errors.get("course_name"),
+           testid="request-form-name-input", maxlength=100, required="required") }}
+  {{ field("website_url", "Course website", values.get("website_url"), errors.get("website_url"),
+           type="url", testid="request-form-website-input", maxlength=2048, placeholder="https://",
+           required="required") }}
+  {{ field("instructor_email", "Instructor's email", values.get("instructor_email"),
+           errors.get("instructor_email"), type="email", testid="request-form-email-input",
+           maxlength=254, required="required") }}
+  <button type="submit" data-testid="request-form-submit-button">Send request</button>
+</form>

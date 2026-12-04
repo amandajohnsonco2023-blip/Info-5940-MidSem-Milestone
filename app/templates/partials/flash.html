@@ -1,0 +1,1 @@
+{% for item in flashes or [] %}<p class="flash flash-{{ item.kind }}" data-testid="flash-message">{{ item.message }}</p>{% endfor %}

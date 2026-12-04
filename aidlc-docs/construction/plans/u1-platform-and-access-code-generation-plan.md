@@ -173,22 +173,22 @@ tests/
 ### Step 9: Business logic summary (done)
 - [x] `aidlc-docs/construction/u1-platform-and-access/code/business-logic-summary.md`: modules, public functions, which P-x and BR-x each test covers, locked dependency versions, and any design decision made during Steps 3-8.
 
-### Step 10: Web layer (routes and dependencies)
-- [ ] `templating.py`: Jinja2 environment with autoescape and filters.
-- [ ] `web/deps.py`: `get_settings_dep`, `get_clock`, `get_job_runner`, `get_current_user` (clears invalid sessions), `require_user`, `require_instructor_flag`, `require_member` (404 for non-members), `require_course_instructor` (S1).
-- [ ] `web/htmx.py`: `is_htmx`, `redirect` (303 or 204 plus `HX-Redirect`), `render_page_or_partial` (S2, S3).
-- [ ] `web/handlers.py`: handlers for `NotSignedIn` (303 or 204 plus `HX-Redirect` using `HX-Current-URL`), `NotFound`, `PermissionDenied`, `ValidationFailed` (422), `JobAlreadyActive`, `RetryLimitReached` (409), `Exception` (500); HTMX errors go to `#flash` with `HX-Retarget` and `HX-Reswap` (business rules 7.2, S1, S3, R6).
-- [ ] `main.py`: `create_app(settings=None, clock=None, executor=None)`, `SessionMiddleware` settings from `tech-stack-decisions.md` 3.2, lifespan (logging, `init_db`, startup recovery, executor; shutdown) (L3, R4).
-- [ ] Routes from `frontend-components.md`: `accounts/routes.py` (sign-up, login, logout), `courses/routes.py` (My courses, join, create course, course page, lecture page, settings, regenerate), `courses/request_routes.py` (request, list, dismiss), `jobs/routes.py` (job status), `web/routes.py` (`/`). Every state change is a POST (U1-SEC-5).
-- [ ] `accounts/cli.py` and `demo/cli.py` entry points (seed-instructors, seed-demo; the demo command prints the "local demo passwords only" warning).
+### Step 10: Web layer (routes and dependencies) (done)
+- [x] `templating.py`: Jinja2 environment with autoescape and filters.
+- [x] `web/deps.py`: `get_settings_dep`, `get_clock`, `get_job_runner`, `get_current_user` (clears invalid sessions), `require_user`, `require_instructor_flag`, `require_member` (404 for non-members), `require_course_instructor` (S1).
+- [x] `web/htmx.py`: `is_htmx`, `redirect` (303 or 204 plus `HX-Redirect`), `render_page_or_partial` (S2, S3). Implemented as `render(request, page, ctx, partial=...)`, plus `flash`/`pop_flashes` (session-stored messages) and `current_page`.
+- [x] `web/handlers.py`: handlers for `NotSignedIn` (303 or 204 plus `HX-Redirect` using `HX-Current-URL`), `NotFound`, `PermissionDenied`, `ValidationFailed` (422), `JobAlreadyActive`, `RetryLimitReached` (409), `Exception` (500); HTMX errors go to `#flash` with `HX-Retarget` and `HX-Reswap` (business rules 7.2, S1, S3, R6).
+- [x] `main.py`: `create_app(settings=None, clock=None, executor=None)`, `SessionMiddleware` settings from `tech-stack-decisions.md` 3.2, lifespan (logging, `init_db`, startup recovery, executor; shutdown) (L3, R4).
+- [x] Routes from `frontend-components.md`: `accounts/routes.py` (sign-up, login, logout), `courses/routes.py` (My courses, join, create course, course page, lecture page, settings, regenerate), `courses/request_routes.py` (request, list, dismiss), `jobs/routes.py` (job status), `web/routes.py` (`/`). Every state change is a POST (U1-SEC-5).
+- [x] `accounts/cli.py` and `demo/cli.py` entry points (seed-instructors, seed-demo; the demo command prints the "local demo passwords only" warning).
 
-### Step 11: Frontend templates
-- [ ] `base.html`: header and navigation (BR-7.4), `#flash` area, local Pico, `app.css`, HTMX with `defer`, the `htmx-config` meta tag from NFR design S3 (with 409), asset version comment.
-- [ ] Partials: `flash.html`, `form_field.html`, one form partial per form, `job_status.html` (polling only while active), `error_message.html`, join-code card, request row.
-- [ ] Pages: sign-up, login, My courses (with join form and my requests), create course, course outline, lecture page, course settings, request a course, requested courses; `errors/403.html`, `404.html`, `409.html`, `500.html`.
-- [ ] Forms: normal POST plus `hx-post` (D5); visible labels, `aria-invalid`, `aria-describedby`; semantic HTML (U1-UX-2, U1-UX-6).
-- [ ] `data-testid` on every interactive element, named `{component}-{element-role}` (for example `signup-form-submit-button`) (code-generation automation rule).
-- [ ] No `|safe` on user or model content (U1-SEC-10).
+### Step 11: Frontend templates (done)
+- [x] `base.html`: header and navigation (BR-7.4), `#flash` area, local Pico, `app.css`, HTMX with `defer`, the `htmx-config` meta tag from NFR design S3 (with 409), asset version comment.
+- [x] Partials: `flash.html`, `form_field.html`, one form partial per form, `job_status.html` (polling only while active), `error_message.html`, join-code card, request row.
+- [x] Pages: sign-up, login, My courses (with join form and my requests), create course, course outline, lecture page, course settings, request a course, requested courses; `errors/403.html`, `404.html`, `409.html`, `500.html`.
+- [x] Forms: normal POST plus `hx-post` (D5); visible labels, `aria-invalid`, `aria-describedby`; semantic HTML (U1-UX-2, U1-UX-6).
+- [x] `data-testid` on every interactive element, named `{component}-{element-role}` (for example `signup-form-submit-button`) (code-generation automation rule).
+- [x] No `|safe` on user or model content (U1-SEC-10).
 
 ### Step 12: Web layer and frontend tests
 - [ ] Example route tests for every acceptance scenario of US-1.1, US-1.2, US-1.3, US-2.1 to US-2.6 and the U1 part of US-3.5 (PBT-10).

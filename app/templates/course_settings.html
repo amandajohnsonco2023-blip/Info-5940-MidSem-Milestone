@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Course settings</h1>
+<h2>Join codes</h2>
+<p>Share the student code with your class and the instructor code with your TAs.</p>
+{% for kind in kinds %}{% include "partials/join_code_card.html" %}{% endfor %}
+{% endblock %}

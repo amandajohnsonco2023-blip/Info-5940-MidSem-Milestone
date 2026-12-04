@@ -55,6 +55,7 @@
 ### 3.5 Logging (Q9: A)
 - `logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")` in `app/main.py`; one logger per module (`logging.getLogger(__name__)`).
 - No log files, no third-party logging library.
+- FastAPI's built-in OpenTelemetry bridge is turned off in `create_app` (`telemetry={"tracing": False, "metrics": False, "logs": False}`). Found during Code Generation: FastAPI 0.165.1 with opentelemetry-api 1.46.0 (pulled in by `fastapi[standard]`) misdetects a configured logger provider and then calls `get_logger` with an outdated signature, so every request fails with a `TypeError`. Margins exports no telemetry (console logging only), so turning it off loses nothing, and the locked versions stay as they are.
 
 ### 3.6 Frontend assets (Q10: A, Q12: B)
 | File | Source | Version | License |
@@ -76,6 +77,7 @@ No CDN links. `base.html` loads Pico, then `app.css`, then HTMX with `defer`.
 ### 3.9 Lint (ruff)
 - `target-version = "py312"`, `line-length = 100`.
 - Rule sets: `E`, `F`, `W`, `I` (imports), `B` (bugbear), `UP` (pyupgrade), `S311` (no `random` for security values), `S307` (no `eval`), `S301` (no `pickle`), matching NFR-1's ban on `eval`/`exec`/`pickle` on user content.
+- `flake8-bugbear.extend-immutable-calls` lists `fastapi.Depends`, `Query`, `Form` and `Path`, so B008 accepts FastAPI's dependency defaults (the documented FastAPI pattern).
 
 ## 4. Testing and PBT (PBT-08, PBT-09; Q13: A, Q14: A, Q15: A)
 

@@ -1,0 +1,11 @@
+{% from "partials/form_field.html" import field, form_error %}
+<form method="post" action="/login" hx-post="/login" hx-target="this" hx-swap="outerHTML"
+      novalidate data-testid="login-form">
+  {{ form_error(error, "login-form-error") }}
+  <input type="hidden" name="next" value="{{ next or '' }}">
+  {{ field("email", "Email", values.get("email"), None, type="email",
+           testid="login-form-email-input", maxlength=254, autocomplete="email", required="required") }}
+  {{ field("password", "Password", "", None, type="password",
+           testid="login-form-password-input", autocomplete="current-password", required="required") }}
+  <button type="submit" data-testid="login-form-submit-button">Log in</button>
+</form>

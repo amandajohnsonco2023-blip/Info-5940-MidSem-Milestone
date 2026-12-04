@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ title|default("Error") }}{% endblock %}
+{% block content %}
+<h1>{% block heading %}{{ title|default("Something needs attention") }}{% endblock %}</h1>
+<p data-testid="error-message">{{ message }}</p>
+<p><a href="/courses" data-testid="error-home-link">Go to My courses</a></p>
+{% endblock %}

@@ -127,6 +127,7 @@ Text alternative: the browser sends requests to the FastAPI app, which checks th
 | Circuit breaker, retry library | No retries in U1 (Q3); U2's Gemini client owns model retries (NFR-4) |
 | CSRF middleware | Decided in NFR Requirements (Q4: A) |
 | Migration tool | `create_all` and rebuild (U1-REL-3) |
+| OpenTelemetry (FastAPI's built-in telemetry) | Console logging only (U1-LOG-1); turned off in `create_app` because it crashes with opentelemetry-api 1.46 (`tech-stack-decisions.md` 3.5) |
 
 ---
 

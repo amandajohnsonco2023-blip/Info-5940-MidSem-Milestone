@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% set lecture = page.lecture %}
+{% block title %}Lecture {{ lecture.number }}{% endblock %}
+{% block content %}
+<p><a href="/courses/{{ course_ctx.course.id }}" data-testid="lecture-back-link">Back to the outline</a></p>
+<h1>Lecture {{ lecture.number }}: {{ lecture.title }}</h1>
+<p>{{ lecture.date|calendar_date if lecture.date else "Date not listed" }}</p>
+{% if lecture.topics %}
+  <h2>Topics</h2>
+  <ul data-testid="lecture-topics">{% for topic in lecture.topics %}<li>{{ topic }}</li>{% endfor %}</ul>
+{% endif %}
+{# U2 adds tagged notes and professor material here; U3 adds badges and upvotes (BR-6.13). #}
+<nav aria-label="Lectures">
+  <ul>
+    {% if page.prev_id %}<li><a href="/courses/{{ course_ctx.course.id }}/lectures/{{ page.prev_id }}" data-testid="lecture-prev-link">Previous lecture</a></li>{% endif %}
+    {% if page.next_id %}<li><a href="/courses/{{ course_ctx.course.id }}/lectures/{{ page.next_id }}" data-testid="lecture-next-link">Next lecture</a></li>{% endif %}
+  </ul>
+</nav>
+{% endblock %}

@@ -1,0 +1,24 @@
+{# Polls only while the job is active; the final version has no trigger, so polling stops (P1). #}
+{% if not job.is_final %}
+<div class="job-status" id="job-{{ job.job_id }}" aria-busy="true" data-testid="job-status"
+     hx-get="/courses/{{ job.course_id }}/jobs/{{ job.job_id }}/status"
+     hx-trigger="every 1.5s" hx-swap="outerHTML">
+  <progress aria-label="In progress"></progress>
+  <p class="job-message" aria-live="polite" data-testid="job-status-message">{{ job.message }}</p>
+</div>
+{% else %}
+<div class="job-status" id="job-{{ job.job_id }}" data-testid="job-status">
+  {% if job.status.value == "succeeded" %}
+    <p data-testid="job-status-message">Done</p>
+  {% else %}
+    <p class="form-error" role="alert" data-testid="job-status-message">{{ job.message }}</p>
+    <p class="muted">You can start this task again.</p>
+  {% endif %}
+  {% if job.events %}
+    <details>
+      <summary data-testid="job-status-steps-toggle">Show all steps</summary>
+      <ol>{% for event in job.events %}<li>{{ event.message }}{% if event.step %} ({{ event.step }} of {{ event.total }}){% endif %}</li>{% endfor %}</ol>
+    </details>
+  {% endif %}
+</div>
+{% endif %}

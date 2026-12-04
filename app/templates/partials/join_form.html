@@ -1,0 +1,8 @@
+{% from "partials/form_field.html" import field %}
+<form method="post" action="/join" hx-post="/join" hx-target="this" hx-swap="outerHTML"
+      novalidate data-testid="join-form">
+  {{ field("code", "Join code from your instructor", join_values.get("code"), join_error,
+           testid="join-form-code-input", maxlength=20, autocomplete="off",
+           placeholder="ABCD-EFGH", required="required") }}
+  <button type="submit" data-testid="join-form-submit-button">Join course</button>
+</form>

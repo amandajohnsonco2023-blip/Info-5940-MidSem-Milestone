@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Create a course{% endblock %}
+{% block content %}
+<h1>Create a course</h1>
+{% if request_id %}<p>Filled in from a student's course request.</p>{% endif %}
+{% include "partials/course_form.html" %}
+{% endblock %}

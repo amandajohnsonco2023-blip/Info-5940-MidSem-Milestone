@@ -1,0 +1,14 @@
+<tr id="request-{{ req.id }}" data-testid="request-row">
+  <td>{{ req.course_name }}</td>
+  <td>{{ req.website_url }}</td>
+  <td>{{ req.instructor_email }}</td>
+  <td>{{ req.created_at|local_date }}</td>
+  <td>
+    <a href="/courses/new?request_id={{ req.id }}" data-testid="request-create-link-{{ req.id }}">Create course</a>
+    <form method="post" action="/course-requests/{{ req.id }}/dismiss"
+          hx-post="/course-requests/{{ req.id }}/dismiss" hx-target="closest tr" hx-swap="outerHTML"
+          data-testid="request-dismiss-form-{{ req.id }}">
+      <button type="submit" data-testid="request-dismiss-button-{{ req.id }}">Dismiss</button>
+    </form>
+  </td>
+</tr>

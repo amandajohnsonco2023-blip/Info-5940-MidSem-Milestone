@@ -653,3 +653,11 @@ Before writing any code, commit and push the approved plan on the U1 branch, so 
 **Context**: CONSTRUCTION - Code Generation (U1), Part 2 Steps 5-7
 
 ---
+
+## Code Generation (U1) - Steps 8-9 Done; Step 10 Design Decision Recorded
+**Timestamp**: 2026-12-04T20:07:57Z
+**User Input**: (none; continuation)
+**AI Response**: "Step 8: tests/services/test_jobs.py (P-15.1 stateful RuleBasedStateMachine, P-15.2, P-15.3, D1 queued message, D2 PendingChangesError, U1-REL-2 concurrent write/read, U1-REL-4 startup recovery, U1-REL-5 traceback at ERROR, S5 two-thread race, R1/R2 pool) and tests/services/test_demo.py (seed-demo idempotent, incomplete exam; U1-MAINT-4). 198 tests pass under the ci profile, repeated runs stable, 90% coverage. Step 9: code/business-logic-summary.md. Committed and pushed (3f8a4e6). Step 10 (web layer) in progress. Design decision found while smoke-testing the app: FastAPI 0.165.1's built-in OpenTelemetry bridge crashes every request with opentelemetry-api 1.46.0 (it misdetects a logger provider, then calls get_logger with an outdated signature). Margins uses console logging only, so create_app passes telemetry={tracing, metrics, logs: False}; locked versions unchanged. Recorded in tech-stack-decisions.md 3.5 and logical-components.md section 5. Also recorded in tech-stack-decisions.md 3.9: ruff B008 accepts FastAPI Depends/Query/Form/Path defaults. Requirements and stories impact check: none (no functional change)."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 2 Steps 8-10
+
+---
