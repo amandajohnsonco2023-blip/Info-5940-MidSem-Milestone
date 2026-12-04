@@ -1,0 +1,18 @@
+{% set course = course_ctx.course %}
+{% set code = course.student_join_code if kind.value == "student" else course.instructor_join_code %}
+<article id="join-code-{{ kind.value }}" data-testid="join-code-card-{{ kind.value }}">
+  <header><strong>{{ "Student code" if kind.value == "student" else "Instructor code" }}</strong></header>
+  <p class="join-code" data-testid="join-code-{{ kind.value }}">{{ code|join_code }}</p>
+  <p>{% if kind.value == "student" %}Students who enter this code join as students.{% else %}TAs who enter this code become course instructors of this course only.{% endif %}</p>
+  {% if regenerated %}<p role="status">New code created. The old code no longer works.</p>{% endif %}
+  <button type="button" data-code="{{ code|join_code }}"
+          onclick="navigator.clipboard.writeText(this.dataset.code)"
+          data-testid="join-code-copy-button-{{ kind.value }}">Copy code</button>
+  <form method="post" action="/courses/{{ course.id }}/join-codes/{{ kind.value }}/regenerate"
+        hx-post="/courses/{{ course.id }}/join-codes/{{ kind.value }}/regenerate"
+        hx-target="#join-code-{{ kind.value }}" hx-swap="outerHTML"
+        hx-confirm="The old code will stop working."
+        data-testid="join-code-regenerate-form-{{ kind.value }}">
+    <button type="submit" data-testid="join-code-regenerate-button-{{ kind.value }}">Regenerate</button>
+  </form>
+</article>

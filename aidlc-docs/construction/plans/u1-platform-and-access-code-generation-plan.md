@@ -25,7 +25,7 @@
 | US-1.1 Sign up | Must | 4, 7, 10, 11, 12 | CP1 |
 | US-1.2 Log in and out | Must | 4, 7, 10, 11, 12 | CP1 |
 | US-1.3 Use my seeded instructor account | Must | 7 (seeding), 10, 12 | CP1 |
-| US-2.1 Create a course | Must | 4, 7, 10, 11, 12 | CP1 |
+| US-2.1 Create a course | Must | 4, 7, 10, 11, 12 | CP2 (U1 part at CP1; automatic website import is U2) |
 | US-2.2 Share and regenerate join codes | Must | 4, 7, 10, 11, 12 | CP1 |
 | US-2.3 Join a course with a student code | Must | 4, 7, 10, 11, 12 | CP1 |
 | US-3.5 Browse the course outline (U1 part: outline, exams, lecture page frame) | Must | 4, 7, 10, 11, 12 | CP3 (completed by U2, U3) |
@@ -34,16 +34,16 @@
 | US-2.6 Act on course requests | Could | 7, 10, 11, 12 | CP1 |
 
 Story checklist (checked when the story's code and tests are written):
-- [ ] US-1.1
-- [ ] US-1.2
-- [ ] US-1.3
-- [ ] US-2.1
-- [ ] US-2.2
-- [ ] US-2.3
-- [ ] US-3.5 (U1 part)
-- [ ] US-2.4
-- [ ] US-2.5
-- [ ] US-2.6
+- [x] US-1.1
+- [x] US-1.2
+- [x] US-1.3
+- [x] US-2.1
+- [x] US-2.2
+- [x] US-2.3
+- [x] US-3.5 (U1 part)
+- [x] US-2.4
+- [x] US-2.5
+- [x] US-2.6
 
 ### 1.3 Dependencies
 - On other units: **none**. U1 is first in the build order.
@@ -62,7 +62,8 @@ pyproject.toml, uv.lock, .env.example, .gitignore, README.md
 .github/workflows/ci.yml
 app/
   __init__.py
-  main.py              create_app, lifespan, router and handler registration (L3)
+  main.py              entry point for `fastapi dev app/main.py`: app = create_app() (L3)
+  factory.py           create_app, lifespan, router and handler registration (L3)
   config.py            Settings, get_settings (L1)
   clock.py             Clock, SystemClock (L2)
   db.py                engine, PRAGMAs, session_factory, get_session, init_db (L4)
@@ -97,7 +98,7 @@ tests/
   timing.py            TIMING_MARGIN helper (U1-TEST-7)
   unit/                pure helper tests (properties and examples)
   services/            service and job tests (database-backed)
-  routes/              route, template and HTMX tests
+  web/                 route, template and HTMX tests (planned as routes/; see code-summary.md section 2)
   integration/test_cp1.py
 ```
 
@@ -148,7 +149,7 @@ tests/
 
 ### Step 6: Data models (done)
 - [x] Enums (`CourseRole`, `JoinCodeKind`, `Season`, `OutlineStatus`, `ExamRangeStatus`, `CourseRequestStatus`, `JobKind`, `JobStatus`) stored as their lowercase values.
-- [x] `accounts/models.py`: `User`. `courses/models.py`: `Course`, `Membership`, `CourseRequest`, `Lecture`, `Exam`. `jobs/models.py`: `Job`, `JobEvent`. Fields, unique constraints, partial unique indexes (`CourseRequest` open per user and URL key; `Job` active exclusive kind) and the P3 indexes (`Membership(course_id)`, `Job(course_id, kind, status)`, `JobEvent(job_id, id)`, `CourseRequest(status, created_at)`).
+- [x] `accounts/models.py`: `User`. `courses/models.py`: `Course`, `Membership`, `CourseRequest`, `Lecture`, `Exam`. `jobs/models.py`: `Job`, `JobEvent`. Fields, unique constraints, partial unique indexes (`CourseRequest` open per user and URL key; `Job` active exclusive kind) and the P3 indexes (`Job(course_id, kind, status)`, `JobEvent(job_id, id)`, `CourseRequest(status, created_at)`).
 - [x] Value objects: `CourseContext`, `CourseWithRole`, `CourseOutline`, `ExtractedLecture`, `ExtractedExam`, `ExtractedOutline`, `StructureChange`, `GuideScope` variants, `JobStatusView`, `SeedReport`, and the forms (`SignUpForm`, `LoginForm`, `CourseForm`, `JoinForm`, `CourseRequestForm`) with types and length limits. Done as: tables in `*/models.py` with `UTCDateTime` (`app/dbtypes.py`; SQLite keeps no offset); views as frozen dataclasses, `Extracted*` as Pydantic models; forms in `accounts/forms.py` and `courses/forms.py` with `app/forms.py:parse_form` giving the exact BR messages; `SeedReport` in `accounts/seed.py` (Step 7).
 - Traces: `domain-entities.md`, P3, S5, S6.
 
@@ -173,51 +174,59 @@ tests/
 ### Step 9: Business logic summary (done)
 - [x] `aidlc-docs/construction/u1-platform-and-access/code/business-logic-summary.md`: modules, public functions, which P-x and BR-x each test covers, locked dependency versions, and any design decision made during Steps 3-8.
 
-### Step 10: Web layer (routes and dependencies)
-- [ ] `templating.py`: Jinja2 environment with autoescape and filters.
-- [ ] `web/deps.py`: `get_settings_dep`, `get_clock`, `get_job_runner`, `get_current_user` (clears invalid sessions), `require_user`, `require_instructor_flag`, `require_member` (404 for non-members), `require_course_instructor` (S1).
-- [ ] `web/htmx.py`: `is_htmx`, `redirect` (303 or 204 plus `HX-Redirect`), `render_page_or_partial` (S2, S3).
-- [ ] `web/handlers.py`: handlers for `NotSignedIn` (303 or 204 plus `HX-Redirect` using `HX-Current-URL`), `NotFound`, `PermissionDenied`, `ValidationFailed` (422), `JobAlreadyActive`, `RetryLimitReached` (409), `Exception` (500); HTMX errors go to `#flash` with `HX-Retarget` and `HX-Reswap` (business rules 7.2, S1, S3, R6).
-- [ ] `main.py`: `create_app(settings=None, clock=None, executor=None)`, `SessionMiddleware` settings from `tech-stack-decisions.md` 3.2, lifespan (logging, `init_db`, startup recovery, executor; shutdown) (L3, R4).
-- [ ] Routes from `frontend-components.md`: `accounts/routes.py` (sign-up, login, logout), `courses/routes.py` (My courses, join, create course, course page, lecture page, settings, regenerate), `courses/request_routes.py` (request, list, dismiss), `jobs/routes.py` (job status), `web/routes.py` (`/`). Every state change is a POST (U1-SEC-5).
-- [ ] `accounts/cli.py` and `demo/cli.py` entry points (seed-instructors, seed-demo; the demo command prints the "local demo passwords only" warning).
+### Step 10: Web layer (routes and dependencies) (done)
+- [x] `templating.py`: Jinja2 environment with autoescape and filters.
+- [x] `web/deps.py`: `get_settings_dep`, `get_clock`, `get_job_runner`, `get_current_user` (clears invalid sessions), `require_user`, `require_instructor_flag`, `require_member` (404 for non-members), `require_course_instructor` (S1).
+- [x] `web/htmx.py`: `is_htmx`, `redirect` (303 or 204 plus `HX-Redirect`), `render_page_or_partial` (S2, S3). Implemented as `render(request, page, ctx, partial=...)`, plus `flash`/`pop_flashes` (session-stored messages) and `current_page`.
+- [x] `web/handlers.py`: handlers for `NotSignedIn` (303 or 204 plus `HX-Redirect` using `HX-Current-URL`), `NotFound`, `PermissionDenied`, `ValidationFailed` (422), `JobAlreadyActive`, `RetryLimitReached` (409), `Exception` (500); HTMX errors go to `#flash` with `HX-Retarget` and `HX-Reswap` (business rules 7.2, S1, S3, R6).
+- [x] `main.py`: `create_app(settings=None, clock=None, executor=None)`, `SessionMiddleware` settings from `tech-stack-decisions.md` 3.2, lifespan (logging, `init_db`, startup recovery, executor; shutdown) (L3, R4).
+  - Review fix (2026-12-04): the first version built `app` lazily through a module `__getattr__`, which the FastAPI CLI cannot find, so `uv run fastapi dev app/main.py` failed. `create_app` moved to `app/factory.py`; `app/main.py` is now `app = create_app()`; tests import `app.factory`.
+- [x] Routes from `frontend-components.md`: `accounts/routes.py` (sign-up, login, logout), `courses/routes.py` (My courses, join, create course, course page, lecture page, settings, regenerate), `courses/request_routes.py` (request, list, dismiss), `jobs/routes.py` (job status), `web/routes.py` (`/`). Every state change is a POST (U1-SEC-5).
+- [x] `accounts/cli.py` and `demo/cli.py` entry points (seed-instructors, seed-demo; the demo command prints the "local demo passwords only" warning).
 
-### Step 11: Frontend templates
-- [ ] `base.html`: header and navigation (BR-7.4), `#flash` area, local Pico, `app.css`, HTMX with `defer`, the `htmx-config` meta tag from NFR design S3 (with 409), asset version comment.
-- [ ] Partials: `flash.html`, `form_field.html`, one form partial per form, `job_status.html` (polling only while active), `error_message.html`, join-code card, request row.
-- [ ] Pages: sign-up, login, My courses (with join form and my requests), create course, course outline, lecture page, course settings, request a course, requested courses; `errors/403.html`, `404.html`, `409.html`, `500.html`.
-- [ ] Forms: normal POST plus `hx-post` (D5); visible labels, `aria-invalid`, `aria-describedby`; semantic HTML (U1-UX-2, U1-UX-6).
-- [ ] `data-testid` on every interactive element, named `{component}-{element-role}` (for example `signup-form-submit-button`) (code-generation automation rule).
-- [ ] No `|safe` on user or model content (U1-SEC-10).
+### Step 11: Frontend templates (done)
+- [x] `base.html`: header and navigation (BR-7.4), `#flash` area, local Pico, `app.css`, HTMX with `defer`, the `htmx-config` meta tag from NFR design S3 (with 409), asset version comment.
+- [x] Partials: `flash.html`, `form_field.html`, one form partial per form, `job_status.html` (polling only while active), `error_message.html`, join-code card, request row.
+- [x] Pages: sign-up, login, My courses (with join form and my requests), create course, course outline, lecture page, course settings, request a course, requested courses; `errors/403.html`, `404.html`, `409.html`, `500.html`.
+- [x] Forms: normal POST plus `hx-post` (D5); visible labels, `aria-invalid`, `aria-describedby`; semantic HTML (U1-UX-2, U1-UX-6).
+- [x] `data-testid` on every interactive element, named `{component}-{element-role}` (for example `signup-form-submit-button`) (code-generation automation rule).
+- [x] No `|safe` on user or model content (U1-SEC-10).
 
-### Step 12: Web layer and frontend tests
-- [ ] Example route tests for every acceptance scenario of US-1.1, US-1.2, US-1.3, US-2.1 to US-2.6 and the U1 part of US-3.5 (PBT-10).
-- [ ] Permissions: signed-out redirect with `next`; non-member 404; student 403 on instructor pages; no instructor flag 403; no join code in any student response (BR-4.4, BR-7.x).
-- [ ] Sessions: cookie flags (U1-SEC-2); expired after 7 days with `FixedClock`; tampered cookie signed out (U1-SEC-3); short `SESSION_SECRET` refused (U1-SEC-4).
-- [ ] HTMX: signed-out HTMX request gives 204 with `HX-Redirect` (S1); success redirects for HTMX (S2); the four S3 tests (failed sign-up 422 partial with message and kept inputs; same as a normal POST; `htmx-config` first-match check including 409; `PermissionDenied` to `#flash`); active and final job partials (P1).
-- [ ] Every GET route leaves the database unchanged (U1-SEC-5); templates contain no `|safe` (U1-SEC-10).
-- [ ] Logging: log-capture test for sign-up, failed login, seeding and a forced 500 shows no secret (U1-SEC-9); redaction of a secret in a message and a traceback (S4); INFO events for login failure and job failure (U1-LOG-2).
-- [ ] Startup: PRAGMAs read back from an app connection (U1-REL-1); unhandled error gives the 500 page and the server keeps serving (U1-REL-6).
-- [ ] Timed tests with `tests/timing.py` (fastest of 3 after a warm-up, limit x `TIMING_MARGIN`) on demo-scale data: every U1 page under 1 s; job status under 0.1 s with 200 events (U1-PERF-2, U1-PERF-3, U1-TEST-7).
+### Step 12: Web layer and frontend tests (done)
+- [x] Example route tests for every acceptance scenario of US-1.1, US-1.2, US-1.3, US-2.1 to US-2.6 and the U1 part of US-3.5 (PBT-10).
+- [x] Permissions: signed-out redirect with `next`; non-member 404; student 403 on instructor pages; no instructor flag 403; no join code in any student response (BR-4.4, BR-7.x).
+- [x] Sessions: cookie flags (U1-SEC-2); expired after 7 days with `FixedClock`; tampered cookie signed out (U1-SEC-3); short `SESSION_SECRET` refused (U1-SEC-4).
+- [x] HTMX: signed-out HTMX request gives 204 with `HX-Redirect` (S1); success redirects for HTMX (S2); the four S3 tests (failed sign-up 422 partial with message and kept inputs; same as a normal POST; `htmx-config` first-match check including 409; `PermissionDenied` to `#flash`); active and final job partials (P1).
+- [x] Every GET route leaves the database unchanged (U1-SEC-5); templates contain no `|safe` (U1-SEC-10).
+- [x] Logging: log-capture test for sign-up, failed login, seeding and a forced 500 shows no secret (U1-SEC-9); redaction of a secret in a message and a traceback (S4); INFO events for login failure and job failure (U1-LOG-2).
+- [x] Startup: PRAGMAs read back from an app connection (U1-REL-1); unhandled error gives the 500 page and the server keeps serving (U1-REL-6).
+- [x] Start command (added at review, 2026-12-04): `tests/integration/test_start_command.py` runs `fastapi dev app/main.py` in a subprocess from a temporary folder (no `.env`) and gets 200 from `/login`; without `SESSION_SECRET` it exits with the help text (U1-SEC-4).
+- [x] Timed tests with `tests/timing.py` (fastest of 3 after a warm-up, limit x `TIMING_MARGIN`) on demo-scale data: every U1 page under 1 s; job status under 0.1 s with 200 events (U1-PERF-2, U1-PERF-3, U1-TEST-7).
 
-### Step 13: Web layer and frontend summary
-- [ ] `aidlc-docs/construction/u1-platform-and-access/code/web-and-frontend-summary.md`: routes table (method, path, access, template, tests), templates, `data-testid` list, HTMX behavior, design decisions made during Steps 10-12.
+### Step 13: Web layer and frontend summary (done)
+- [x] `aidlc-docs/construction/u1-platform-and-access/code/web-and-frontend-summary.md`: routes table (method, path, access, template, tests), templates, `data-testid` list, HTMX behavior, design decisions made during Steps 10-12.
 
-### Step 14: CP1 integration test
-- [ ] `tests/integration/test_cp1.py`: seeded instructor logs in and creates a course; a student signs up, logs in, joins with the student code and sees the seeded outline; a TA joins with the instructor code; a non-member is refused; a job runs and its status is polled to the end; a student requests a course and an instructor creates it from the request, and another request is dismissed (CP1, U1-TEST-6).
+### Step 14: CP1 integration test (done)
+- [x] `tests/integration/test_cp1.py`: seeded instructor logs in and creates a course; a student signs up, logs in, joins with the student code and sees the seeded outline; a TA joins with the instructor code; a non-member is refused; a job runs and its status is polled to the end; a student requests a course and an instructor creates it from the request, and another request is dismissed (CP1, U1-TEST-6).
 
-### Step 15: Documentation
-- [ ] `README.md`: add "Running Margins locally" (uv install, `.env` from `.env.example`, `uv run fastapi dev app/main.py`), `uv run seed-demo` with the demo logins labeled **local demo passwords only**, `uv run seed-instructors <file.csv>` with the CSV format, deleting `data/margins.db` when a unit changes a table (U1-REL-3), running tests (`HYPOTHESIS_PROFILE`, `TIMING_MARGIN`), CI. Existing README sections are kept.
+### Step 15: Documentation (done)
+- [x] `README.md`: add "Running Margins locally" (uv install, `.env` from `.env.example`, `uv run fastapi dev app/main.py`), `uv run seed-demo` with the demo logins labeled **local demo passwords only**, `uv run seed-instructors <file.csv>` with the CSV format, deleting `data/margins.db` when a unit changes a table (U1-REL-3), running tests (`HYPOTHESIS_PROFILE`, `TIMING_MARGIN`), CI. Existing README sections are kept.
 
-### Step 16: Deployment artifacts
-- [ ] `.github/workflows/ci.yml` as in `tech-stack-decisions.md` 4.4 (`uv sync --locked`, `ruff check`, `pytest` with coverage, `HYPOTHESIS_PROFILE=ci`, `TIMING_MARGIN=3`, no secrets) (U1-TEST-4). The app is local only; there is nothing else to deploy.
+### Step 16: Deployment artifacts (done)
+- [x] `.github/workflows/ci.yml` as in `tech-stack-decisions.md` 4.4 (`uv sync --locked`, `ruff check`, `pytest` with coverage, `HYPOTHESIS_PROFILE=ci`, `TIMING_MARGIN=3`, no secrets) (U1-TEST-4). The app is local only; there is nothing else to deploy.
+  - Review fix (2026-12-04): the first version used `astral-sh/setup-uv@v10`, a tag that does not exist, so every GitHub run failed in "Set up job". Actions are now pinned to exact release tags (`actions/checkout@v7.0.1`, `astral-sh/setup-uv@v10.4.2`) under the pinning rule in `tech-stack-decisions.md` 4.4.
+- [x] Confirm that each action tag exists on GitHub before committing the workflow (added at review, 2026-12-04).
 
-### Step 17: Local verification
-- [ ] Run `uv run ruff check` and `uv run pytest --cov` (with `HYPOTHESIS_PROFILE=ci`) locally. Fix failures in this stage. Record the results (tests passed, coverage percentage) in the code summary. Build and Test repeats this formally later.
+### Step 17: Local verification (done)
+- [x] Run `uv run ruff check` and `uv run pytest --cov` (with `HYPOTHESIS_PROFILE=ci`) locally, and start the app with the documented command `uv run fastapi dev app/main.py` and load `/login` (added at review, 2026-12-04). Fix failures in this stage. Record the results (tests passed, coverage percentage) in the code summary. Build and Test repeats this formally later.
+  - Result (2026-12-04): `uv lock --check` consistent; `ruff check` clean; `HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 uv run pytest --cov`: 282 passed, coverage 95.96% (gate 80%).
+  - Result after the review fix (2026-12-04): 284 passed, coverage 96.08%; `uv run fastapi dev app/main.py` from the repository root serves `/login` with 200.
+- [x] After pushing, confirm the CI run passes on GitHub (`gh run watch <run-id> --exit-status` or `gh pr checks <pr>`); a local run does not prove the workflow itself works (added at review, 2026-12-04).
+  - Result (2026-12-04): push run 47420751682 for commit a6ea5fd succeeded (every step; 284 passed, coverage 96.08%); both checks on PR #10 pass.
 
-### Step 18: Unit summary and progress
-- [ ] `aidlc-docs/construction/u1-platform-and-access/code/code-summary.md`: files created, stories covered, P-x to test mapping, PBT compliance, how to run, open items for U2.
-- [ ] Check off the stories in section 1.2; update `aidlc-state.md`.
+### Step 18: Unit summary and progress (done)
+- [x] `aidlc-docs/construction/u1-platform-and-access/code/code-summary.md`: files created, stories covered, P-x to test mapping, PBT compliance, how to run, open items for U2.
+- [x] Check off the stories in section 1.2; update `aidlc-state.md`.
 
 ---
 

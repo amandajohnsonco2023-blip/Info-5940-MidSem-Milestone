@@ -16,7 +16,8 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    session_secret: SecretStr
+    # A missing secret becomes "" so it fails the same check, with the same help (U1-SEC-4).
+    session_secret: SecretStr = Field(default=SecretStr(""), validate_default=True)
     bcrypt_rounds: int = Field(default=12, ge=4, le=15)
     database_url: str = "sqlite:///data/margins.db"
     job_max_workers: int = Field(default=4, ge=1, le=16)

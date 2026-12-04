@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ course_ctx.course.code }}{% endblock %}
+{% block content %}
+{% set course = course_ctx.course %}
+<h1>{{ course.name }}</h1>
+<p>{{ course.code }} &middot; {{ course.term }}
+  <span class="badge badge-{{ 'instructor' if course_ctx.is_course_instructor else 'student' }}"
+        data-testid="course-role">{{ course_ctx.role.label }}</span></p>
+
+{% if outline.status.value == "no_schedule" %}
+  <section data-testid="outline-no-schedule">
+    <p><strong>No lecture schedule was found on the course website.</strong></p>
+    <p>Study guides for this course are organized by topic, and coverage reporting is off.</p>
+  </section>
+{% elif outline.status.value == "not_imported" %}
+  <section data-testid="outline-not-imported">
+    {% if course.website_url %}
+      <p>The course outline will appear after the course website is imported.</p>
+    {% else %}
+      <p>This course has no website, so it has no lecture outline.</p>
+    {% endif %}
+  </section>
+{% else %}
+  <section aria-labelledby="lectures-heading">
+    <h2 id="lectures-heading">Lectures</h2>
+    {# U2 adds tagged-note counts and "Not tied to a lecture" here (BR-6.13). #}
+    <table data-testid="lecture-table">
+      <thead><tr><th scope="col">#</th><th scope="col">Date</th><th scope="col">Title</th><th scope="col">Topics</th></tr></thead>
+      <tbody>
+        {% for lecture in outline.lectures %}
+          <tr data-testid="lecture-row">
+            <td>{{ lecture.number }}</td>
+            <td>{{ lecture.date|calendar_date if lecture.date else "Date not listed" }}</td>
+            <td><a href="/courses/{{ course.id }}/lectures/{{ lecture.id }}" data-testid="lecture-link-{{ lecture.number }}">{{ lecture.title }}</a></td>
+            <td>{{ lecture.topics|join(", ") }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% if outline.exams %}
+    <section aria-labelledby="exams-heading">
+      <h2 id="exams-heading">Exams</h2>
+      <ul data-testid="exam-list">
+        {% for exam in outline.exams %}
+          <li data-testid="exam-item">
+            <strong>{{ exam.name }}</strong>
+            {% if exam.date %} &middot; {{ exam.date|calendar_date }}{% endif %}
+            &middot;
+            {% if exam.range_status.value == "complete" %}
+              Lectures {{ exam.first_lecture }}-{{ exam.last_lecture }}
+            {% else %}
+              <span class="muted">{{ exam.range_status.reason }}</span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endif %}
+{% endblock %}

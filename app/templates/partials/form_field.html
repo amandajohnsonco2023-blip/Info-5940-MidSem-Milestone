@@ -1,0 +1,13 @@
+{# Labelled input with its error text linked by aria-describedby (U1-UX-2, U1-UX-6). #}
+{% macro field(name, label, value="", error=None, type="text", testid="") -%}
+<label for="{{ name }}">{{ label }}</label>
+<input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value or '' }}"
+       data-testid="{{ testid }}"
+       {%- for key, val in kwargs.items() %} {{ key }}="{{ val }}"{% endfor %}
+       {%- if error %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+{% if error %}<small id="{{ name }}-error" class="field-error" data-testid="{{ name }}-error">{{ error }}</small>{% endif %}
+{%- endmacro %}
+
+{% macro form_error(message, testid) -%}
+{% if message %}<p class="form-error" role="alert" data-testid="{{ testid }}">{{ message }}</p>{% endif %}
+{%- endmacro %}

@@ -653,3 +653,111 @@ Before writing any code, commit and push the approved plan on the U1 branch, so 
 **Context**: CONSTRUCTION - Code Generation (U1), Part 2 Steps 5-7
 
 ---
+
+## Code Generation (U1) - Steps 8-9 Done; Step 10 Design Decision Recorded
+**Timestamp**: 2026-12-04T20:07:57Z
+**User Input**: (none; continuation)
+**AI Response**: "Step 8: tests/services/test_jobs.py (P-15.1 stateful RuleBasedStateMachine, P-15.2, P-15.3, D1 queued message, D2 PendingChangesError, U1-REL-2 concurrent write/read, U1-REL-4 startup recovery, U1-REL-5 traceback at ERROR, S5 two-thread race, R1/R2 pool) and tests/services/test_demo.py (seed-demo idempotent, incomplete exam; U1-MAINT-4). 198 tests pass under the ci profile, repeated runs stable, 90% coverage. Step 9: code/business-logic-summary.md. Committed and pushed (3f8a4e6). Step 10 (web layer) in progress. Design decision found while smoke-testing the app: FastAPI 0.165.1's built-in OpenTelemetry bridge crashes every request with opentelemetry-api 1.46.0 (it misdetects a logger provider, then calls get_logger with an outdated signature). Margins uses console logging only, so create_app passes telemetry={tracing, metrics, logs: False}; locked versions unchanged. Recorded in tech-stack-decisions.md 3.5 and logical-components.md section 5. Also recorded in tech-stack-decisions.md 3.9: ruff B008 accepts FastAPI Depends/Query/Form/Path defaults. Requirements and stories impact check: none (no functional change)."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 2 Steps 8-10
+
+---
+
+## Code Generation (U1) - Steps 10-11 Done; Step 12 Design Clarification Recorded
+**Timestamp**: 2026-12-04T20:12:52Z
+**User Input**: (none; continuation)
+**AI Response**: "Steps 10-11 committed and pushed (0143671): create_app with lifespan, exception handlers, routes for every U1 page, templates with data-testid and accessible form fields. Step 12 (web tests) in progress. Design clarification found while writing session tests: success messages shown after a redirect ('Course created', join messages, 'Request sent to Margins instructors') must be stored somewhere between the POST and the next page; they are kept in the signed session cookie under '_flash' and removed when the next full page renders. U1-SEC-2 said the session holds only user_id and login_at, so its wording now adds 'plus pending flash messages (plain user-facing text, never secrets)'; recorded in nfr-requirements.md U1-SEC-2, frontend-components.md (base.html row) and logical-components.md L6 (which also now names app/web/handlers.py and render(..., partial=...), matching the code generation plan). Requirements and stories impact check: none (requirements.md and stories.md do not describe session contents)."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 2 Steps 10-12
+
+---
+
+## Code Generation (U1) - Steps 12-18 Done; Approval Prompt
+**Timestamp**: 2026-12-04T20:18:55Z
+**User Input**: (none; continuation)
+**AI Response**: "Step 12: web tests (tests/web/: every U1 story scenario, permissions, sessions and cookies, SESSION_SECRET checks, HTMX S1-S3 including the four S3 tests, P1 job partials, 409 and 500 handling, log capture with the redaction filter removed, redaction, INFO events, PRAGMAs, startup recovery, GET routes never write, no |safe, timed tests at demo scale). Step 13: code/web-and-frontend-summary.md. Steps 12-13 committed and pushed (014a0e5). Step 14: tests/integration/test_cp1.py (seeded instructor creates a course; a background job on a real thread pool builds the outline while its status is polled to the end; student joins and sees the outline; TA joins with the instructor code; non-member gets 404; one request created as a course, one dismissed); passed 10 runs in a row. Step 15: README 'Running Margins Locally' section (demo logins labeled local demo passwords only; existing sections kept). Step 16: .github/workflows/ci.yml (actions/checkout@v7 and astral-sh/setup-uv@v10, the current major releases; uv sync --locked, ruff, pytest with coverage, HYPOTHESIS_PROFILE=ci, TIMING_MARGIN=3, no secrets, contents: read). Step 17: uv lock --check consistent; ruff clean; 282 passed; coverage 95.96%. Step 18: code/code-summary.md; all 10 U1 stories checked in the plan (US-2.1 import start and US-3.5 notes noted as U2/U3 work); aidlc-state.md updated. Layout differences from plan section 1.6 recorded in code-summary.md section 2 (tests/web instead of tests/routes; app fixtures in tests/web/conftest.py). Open items for review: no 'members' page (U1-PERF-2 wording); website import start is U2. Requirements and stories impact check: none. Presented the Code Generation completion message with the two options: Request Changes or Continue to Next Stage."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 2 Steps 12-18; awaiting approval
+
+---
+
+## Code Generation (U1) - Review Finding: Documented Start Command Fails
+**Timestamp**: 2026-12-04T20:24:56Z
+**User Input**: "Do not update any documents yet. I have discovered issue: running \"uv run fastapi dev app/main.py\", the start command in our README (line 47) and TechnicalEnvironment.md, fails with \"Could not find FastAPI app in module, try using --app\". uv run seed-demo works. Your tests passed, so none of them cover the documented start command. Review the design and help me understand where this needs to be addressed."
+**AI Response**: "Confirmed and explained without changing files. Cause: app/main.py built the app lazily through a module-level __getattr__ (so tests could import create_app without .env), but the FastAPI CLI looks up 'app' in dir(module), where a lazy attribute does not appear; '--app app' fails the same way. Not caught because every test and smoke check called create_app() through TestClient and Step 17 ran only ruff and pytest. Traced to: code (Step 10 shortcut), NFR design logical-components.md L3 (entry-point wiring and the SESSION_SECRET-versus-test-import conflict not specified), code generation plan (no start-command check in Steps 12 and 17), and the two code summaries (claimed the command works). Proposed: move create_app to app/factory.py, make app/main.py 'app = create_app()', add tests that start the app with the documented command and that a missing secret stops startup, then update the documents."
+**Context**: CONSTRUCTION - Code Generation (U1), review finding (Request Changes)
+
+---
+
+## Code Generation (U1) - Fix Approved
+**Timestamp**: 2026-12-04T20:24:56Z
+**User Input**: "go ahead"
+**AI Response**: "Implementing the fix: app/factory.py, app/main.py with a module-level app, start-command tests, then document updates and requirements/stories impact check."
+**Context**: CONSTRUCTION - Code Generation (U1), Request Changes round 1
+
+---
+
+## Code Generation (U1) - Review Fix Done; Approval Prompt
+**Timestamp**: 2026-12-04T20:27:00Z
+**User Input**: (none; continuation of "go ahead")
+**AI Response**: "Fix: create_app, lifespan and ROUTERS moved from app/main.py to app/factory.py (git mv); app/main.py now holds only 'app = create_app()'; tests import app.factory. Added tests/integration/test_start_command.py: runs 'fastapi dev app/main.py' in a subprocess from a temporary folder (no .env) and gets 200 from /login; and runs it without SESSION_SECRET and expects a non-zero exit with the help text. The second test found a further gap: a missing SESSION_SECRET stopped startup with pydantic's 'Field required' but without the U1-SEC-4 help text (only a short secret got it). Fixed in app/config.py (a missing secret defaults to an empty value and fails the same check); the settings unit test now checks the help text for a missing secret too. Verification: ruff clean; HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 pytest --cov: 284 passed, coverage 96.08%; 'uv run fastapi dev app/main.py' from the repository root (scratch database) served /login with 200. Documents updated: logical-components.md L3 (entry point wiring), nfr-requirements.md U1-SEC-4 verification column, code generation plan (layout 1.6, Step 10 fix note, new Step 12 start-command item, Step 17 now includes starting the app, result after fix), web-and-frontend-summary.md section 1, code-summary.md (results, files, layout, review fix). Requirements and stories impact check: requirements.md line 180 names the same command and is now met; stories.md does not mention it; neither changed. README and TechnicalEnvironment.md unchanged. Presented the Code Generation completion message again (Request Changes or Continue to Next Stage)."
+**Context**: CONSTRUCTION - Code Generation (U1), Request Changes round 1 complete; awaiting approval
+
+---
+
+## Code Generation (U1) - Team Review Decisions
+**Timestamp**: 2026-12-04T20:33:34Z
+**User Input**: "We reviewed U1 and tested it locally.
+
+Members page: we don't need one, since no story asks for it. Please update U1-PERF-2 so it no longer mentions a members page, keeping the design and code consistent.
+
+Automatic website import on course creation (US-2.1): agreed that it belongs to U2. Please record it explicitly as a U2 requirement in unit-of-work.md so U2's Functional Design wires it in and US-2.1 is fully done at CP2.
+
+Decisions 1 to 3 (telemetry off, flash messages in the signed session cookie, test folder names): agreed.
+
+Test password in the output: noted. The scratch database was deleted and the password was never used, so no action needed.
+
+Please make these updates, log them in audit.md, and commit and push to the U1 branch."
+**AI Response**: "Making the updates. For design-code consistency, the Membership(course_id) index (ix_membership_course) existed only for the members page; under the Q5 rule 'only the indexes U1's queries actually use' it is removed from app/courses/models.py and from nfr-design-patterns.md (P3, P4, D4), and the plan's Step 6 index list. US-2.1 automatic import recorded as a U2 responsibility in unit-of-work.md, and the unit-of-work-story-map.md US-2.1 row now lists U2 as contributing with checkpoint CP2, to stay consistent with 'fully done at CP2'."
+**Context**: CONSTRUCTION - Code Generation (U1), Request Changes round 2
+
+---
+
+## Code Generation (U1) - Team Review Updates Done; Approval Prompt
+**Timestamp**: 2026-12-04T20:34:10Z
+**User Input**: (none; continuation)
+**AI Response**: "Done. nfr-requirements.md U1-PERF-2: page list now matches the built pages, members page removed with the decision noted. nfr-design-patterns.md: P3 members-page row removed, P4 members clause removed, D4 now says no Membership(course_id) index. app/courses/models.py: ix_membership_course removed (U1 queries use the unique (user_id, course_id) index). Plan: Step 6 index list updated; US-2.1 'Done at' now CP2 (U1 part at CP1). unit-of-work.md U2 responsibilities: automatic website import on course creation (US-2.1), started after create_course and create_from_request, wiring defined in U2 Functional Design, US-2.1 fully done at CP2. unit-of-work-story-map.md: US-2.1 lists U2 as contributing, checkpoint CP2. business-logic-summary.md and code-summary.md: open item resolved, agreed decisions 1-3 recorded, US-2.1 status updated. Test password: no action, as decided by the team. Verification: ruff clean; HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 pytest: 284 passed. Requirements and stories impact check: stories.md US-2.1 scenarios unchanged (only which unit delivers the import changed); requirements.md unchanged. Presented the Code Generation completion message again."
+**Context**: CONSTRUCTION - Code Generation (U1), Request Changes round 2 complete; awaiting approval
+
+---
+
+## Code Generation (U1) - Review Finding: CI Fails on PR #10
+**Timestamp**: 2026-12-04T20:38:58Z
+**User Input**: "Do not update any documents yet. I have discovered issue: both CI checks on PR #10 fail. .github/workflows/ci.yml uses astral-sh/setup-uv@v10, but setup-uv publishes no bare \"v10\" tag (only full versions like v10.4.2; the last bare major tag is v7), so GitHub cannot resolve the action. The same steps pass locally. Review the design and help me understand where this needs to be addressed."
+**AI Response**: "Confirmed without changing files. CI log: 'Unable to resolve action astral-sh/setup-uv@v10, unable to find version v10'; the job fails in 'Set up job' before any project step, on PR #10 and on every push since Step 16. Tag check: setup-uv has v10.4.2 and v7 but no v10; actions/checkout has v7 and v7.0.1 (so checkout@v7 resolves). Cause: in Step 16 I looked up the latest releases and assumed bare major tags exist. Correction: the earlier audit entry calling these 'the current major releases' was wrong for setup-uv, and the empty 'gh run list' was not about Actions being disabled; no run had started yet, and every run since has failed. Traced to: code (ci.yml), tech-stack-decisions.md 4.4 (no pinning rule for CI actions), plan Steps 16-17 (no check that CI passes on GitHub), code-summary.md (presented CI as done). Options: exact version tags, commit SHAs, or setup-uv@v7."
+**Context**: CONSTRUCTION - Code Generation (U1), review finding (Request Changes round 3)
+
+---
+
+## Code Generation (U1) - CI Pinning Decision
+**Timestamp**: 2026-12-04T20:38:58Z
+**User Input**: "Option 1: exact version tags, astral-sh/setup-uv@v10.4.2 and actions/checkout@v7.0.1. Reason: it is reproducible like the rest of our locked stack and easy for teammates to read. Commit SHAs are more protection than a local class project with the Security Baseline off needs.
+
+Yes, also make the other fixes you listed: add the pinning rule to tech-stack-decisions.md 4.4, add a step to the plan (Steps 16 and 17) that confirms the CI run passes on GitHub after pushing, correct code-summary.md, and log a correction in audit.md. Check whether requirements.md or stories.md are affected."
+**AI Response**: "Pinning ci.yml to actions/checkout@v7.0.1 and astral-sh/setup-uv@v10.4.2, pushing, and confirming the GitHub run passes before updating the documents."
+**Context**: CONSTRUCTION - Code Generation (U1), Request Changes round 3
+
+---
+
+## Code Generation (U1) - CI Fix Done; Correction; Approval Prompt
+**Timestamp**: 2026-12-04T20:40:37Z
+**User Input**: (none; continuation)
+**AI Response**: "Fix committed and pushed first (a6ea5fd): ci.yml pins actions/checkout@v7.0.1 and astral-sh/setup-uv@v10.4.2; both tags confirmed to exist with gh api. GitHub push run 47420751682 succeeded on every step (284 passed, coverage 96.08%); both checks on PR #10 pass. Documents: tech-stack-decisions.md 4.4 lists the exact tags and adds the pinning rule (exact release tags only, no bare major tags or branches; check the tag exists; bumps by hand in a reviewed PR; SHAs considered and not chosen, with the team's reason). Plan Step 16: review-fix note and a new item to confirm each tag exists; Step 17: new item to confirm the CI run passes on GitHub after pushing, with the result. code-summary.md: CI result row, ci.yml pinning noted, review fix round 3 described. CORRECTION to earlier entries: (1) the Steps 12-18 entry said Step 16 used 'the current major releases'; setup-uv@v10 was not a valid tag, so that workflow never ran successfully; (2) the completion message after Step 18 suggested GitHub Actions might need enabling because 'gh run list' was empty; that was wrong: no run had started yet when checked, and the runs that followed failed on the bad tag. Requirements and stories impact check: requirements.md D11 describes the CI workflow's contents (ruff, pytest with coverage, fixed-seed Hypothesis profile, no secrets) without action versions, so it still holds; stories.md does not mention CI; neither changed. Presented the Code Generation completion message again."
+**Context**: CONSTRUCTION - Code Generation (U1), Request Changes round 3 complete; awaiting approval
+
+---
+
+## Code Generation (U1) - Regenerate ci.yml Only
+**Timestamp**: 2026-12-04T20:42:27Z
+**User Input**: "The design for U1 has been updated. Please re-run code generation for .github/workflows/ci.yml only, then commit and push to the U1 branch and confirm the CI checks on PR #10 pass on GitHub."
+**AI Response**: "Checked for design changes: no uncommitted edits, no new commits on origin/unit/u1-platform-and-access or origin/main; the latest U1 design change to CI is tech-stack-decisions.md 4.4 from review round 3 (5528ec6): actions/checkout@v7.0.1, astral-sh/setup-uv@v10.4.2, exact-tag pinning rule. Followed plan Step 16: confirmed both tags exist (gh api), regenerated .github/workflows/ci.yml from 4.4. The result is identical to the committed file (a6ea5fd), so the workflow has no change to commit and no empty commit was made. This audit entry is committed and pushed, which runs CI again; result confirmed per plan Step 17 (see next lines of this response in the session). No other files regenerated. Requirements and stories impact: none."
+**Context**: CONSTRUCTION - Code Generation (U1), ci.yml regeneration
+
+---

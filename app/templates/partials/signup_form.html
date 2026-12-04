@@ -1,0 +1,14 @@
+{% from "partials/form_field.html" import field, form_error %}
+<form method="post" action="/signup" hx-post="/signup" hx-target="this" hx-swap="outerHTML"
+      novalidate data-testid="signup-form">
+  {{ form_error(errors.get("_form"), "signup-form-error") }}
+  {{ field("email", "Email", values.get("email"), errors.get("email"), type="email",
+           testid="signup-form-email-input", maxlength=254, autocomplete="email", required="required") }}
+  {{ field("display_name", "Display name", values.get("display_name"), errors.get("display_name"),
+           testid="signup-form-display-name-input", maxlength=50, autocomplete="nickname",
+           required="required") }}
+  {{ field("password", "Password (at least 8 characters)", "", errors.get("password"),
+           type="password", testid="signup-form-password-input", autocomplete="new-password",
+           required="required") }}
+  <button type="submit" data-testid="signup-form-submit-button">Create account</button>
+</form>

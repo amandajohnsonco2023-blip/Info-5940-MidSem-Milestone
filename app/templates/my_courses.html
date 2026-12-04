@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}My courses{% endblock %}
+{% block content %}
+<h1>My courses</h1>
+{% if courses %}
+  {% for item in courses %}
+    <article data-testid="course-card">
+      <header>
+        <a href="/courses/{{ item.course.id }}" data-testid="course-card-link"><strong>{{ item.course.name }}</strong></a>
+      </header>
+      <p>{{ item.course.code }} &middot; {{ item.course.term }}
+        <span class="badge badge-{{ 'instructor' if item.role.value == 'course_instructor' else 'student' }}"
+              data-testid="course-card-role">{{ item.role.label }}</span></p>
+    </article>
+  {% endfor %}
+{% else %}
+  <p data-testid="my-courses-empty">You're not in any courses yet. Enter a join code from your instructor.</p>
+{% endif %}
+
+<section aria-labelledby="join-heading">
+  <h2 id="join-heading">Join a course</h2>
+  {% include "partials/join_form.html" %}
+</section>
+
+<section aria-labelledby="requests-heading">
+  <h2 id="requests-heading">Is your course missing?</h2>
+  <p><a href="/course-requests/new" data-testid="my-courses-request-link">Request a course</a></p>
+  {% if my_requests %}
+    <table data-testid="my-requests-table">
+      <caption>My course requests</caption>
+      <thead><tr><th scope="col">Course</th><th scope="col">Requested</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for req in my_requests %}
+          <tr data-testid="my-request-row">
+            <td>{{ req.course_name }}</td>
+            <td>{{ req.created_at|local_date }}</td>
+            <td><span class="badge badge-{{ req.status.value }}">{{ req.status.value|capitalize }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</section>
+{% endblock %}

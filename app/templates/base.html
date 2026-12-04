@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Margins{% endblock %} - Margins</title>
+  {# Local copies only (no CDN): Pico 2.1.1 classless and HTMX 2.0.11.
+     Versions and SHA-256 hashes: aidlc-docs tech-stack-decisions.md section 3.6. #}
+  <link rel="stylesheet" href="/static/pico.classless.min.css">
+  <link rel="stylesheet" href="/static/app.css">
+  {# HTMX uses the first rule whose code matches (NFR design S3): 422 swaps form errors into
+     the form; 403, 404, 409 and 500 swap an error fragment into #flash. #}
+  <meta name="htmx-config" content='{"responseHandling": [{"code": "204", "swap": false}, {"code": "[23]..", "swap": true}, {"code": "422", "swap": true}, {"code": "403|404|409|500", "swap": true, "error": true}, {"code": "[45]..", "swap": false, "error": true}]}'>
+  <script src="/static/htmx.min.js" defer></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main">
+      <ul>
+        <li><strong><a href="/courses" data-testid="nav-home-link">Margins</a></strong></li>
+      </ul>
+      <ul>
+        {% if user %}
+          <li><a href="/courses" data-testid="nav-my-courses-link">My courses</a></li>
+          {% if user.is_instructor %}
+            <li><a href="/courses/new" data-testid="nav-create-course-link">Create course</a></li>
+            <li><a href="/course-requests" data-testid="nav-requested-courses-link">Requested courses</a></li>
+          {% endif %}
+          <li>
+            <form method="post" action="/logout" data-testid="nav-logout-form">
+              <button type="submit" data-testid="nav-logout-button">Log out</button>
+            </form>
+          </li>
+        {% else %}
+          <li><a href="/login" data-testid="nav-login-link">Log in</a></li>
+          <li><a href="/signup" data-testid="nav-signup-link">Sign up</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% if course_ctx %}
+      <nav aria-label="Course">
+        <ul>
+          <li><strong>{{ course_ctx.course.code }}</strong> {{ course_ctx.course.name }}</li>
+        </ul>
+        <ul>
+          <li><a href="/courses/{{ course_ctx.course.id }}" data-testid="course-nav-outline-link">Outline</a></li>
+          {% if course_ctx.is_course_instructor %}
+            <li><a href="/courses/{{ course_ctx.course.id }}/settings" data-testid="course-nav-settings-link">Settings</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+  </header>
+  <main>
+    <div id="flash" role="status" aria-live="polite">{% include "partials/flash.html" %}</div>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -95,6 +95,6 @@ Each property test names its category (round-trip, invariant, idempotence, oracl
 | `select_exam_lectures` lives in `courses/rules.py` (pure) and is re-exported by `courses/structure.py` | code generation plan Step 4 |
 | Value objects are frozen dataclasses; `Extracted*` and forms are Pydantic | code generation plan Step 6 |
 
-## 6. Open Item
+## 6. Resolved Item
 
-U1-PERF-2 names a "members" page, but `frontend-components.md` defines no members page, so none is built. The `Membership(course_id)` index stays (cheap; later units list course members). To confirm with the team at the Code Generation review.
+U1-PERF-2 named a "members" page, but no story asks for one. The team decided at the Code Generation review (2026-12-04) that none is needed: U1-PERF-2 no longer mentions it, and the `Membership(course_id)` index, which only that page would have used, was removed (NFR design P3, D4).

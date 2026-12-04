@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<h1>Log in to Margins</h1>
+{% include "partials/login_form.html" %}
+<p>New here? <a href="/signup" data-testid="login-signup-link">Create an account</a></p>
+{% endblock %}
