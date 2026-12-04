@@ -383,3 +383,70 @@ Yes, commit the answered plan now, before you write the design documents."
 **Context**: CONSTRUCTION - Functional Design (U1), Step 5 complete pending Q13 confirmation
 
 ---
+
+## Functional Design (U1) - Q13 Clarification
+**Timestamp**: 2026-12-04T19:09:19Z
+**User Input**: "B as written"
+**AI Response**: "Recorded in the plan: Q13 is option B as written; a user cannot have two open requests with the same website URL, but different users may each request the same course. Proceeding to Step 6 (generate functional design artifacts). Requirements and stories impact check: none (FR-2.5 and US-2.5 allow this)."
+**Context**: CONSTRUCTION - Functional Design (U1), Step 5 ambiguity resolved
+
+---
+
+## Functional Design (U1) - Artifacts Generated
+**Timestamp**: 2026-12-04T19:13:11Z
+**User Input**: (none; continuation after "B as written")
+**AI Response**: "Generated four artifacts in aidlc-docs/construction/u1-platform-and-access/functional-design/: domain-entities.md (7 enums, 8 tables with constraints, value objects), business-rules.md (BR-1 to BR-9: normalization, accounts and sessions, seeding, courses, join codes, course requests, structure and scopes, permission matrix and error mapping, jobs, safe rendering; section 10 Testable Properties P-1.x to P-15.x per PBT-01), business-logic-model.md (flows for every U1 story plus startup, job run, poll and recovery; story traceability), frontend-components.md (pages, routes, context, HTMX job-status partial, form validation). Design decisions made within the answered questions and recorded in the artifacts: exams matched by name key on refresh (IDs kept); an exam with one bound or first > last is stored with no range; WholeCourseScope only without a schedule (FR-7.1); seeding validates the whole file before any change; safe_next prevents open redirects after login; logout is POST only. Updated component-methods.md for three contract details: require_member returns 404 for non-members (Q12); replace_structure gains before_remove hook and returns StructureChange (Q14, so U2 can mark notes Re-tag needed before lecture rows are deleted); JobService.create raises JobAlreadyActive (Q16). Requirements and stories impact check: requirements.md none. stories.md: one point raised with the team. US-2.1's third scenario says a non-public URL is refused at course creation; under Q11: A, U1 refuses non-http(s) URLs, localhost and private IP literals at creation, but a host name that resolves to a private address is refused only when U2 fetches the site. No story changed; asked the team whether to add a note to US-2.1. PBT compliance: PBT-01 compliant; PBT-02 to PBT-10 N/A at this stage."
+**Context**: CONSTRUCTION - Functional Design (U1), Steps 6-7; approval prompt presented
+
+---
+
+## Functional Design (U1) - Team Review and Requested Changes
+**Timestamp**: 2026-12-04T19:16:31Z
+**User Input**: "We reviewed the U1 functional design. Our answers to your decisions:
+
+1. Exams on refresh: agreed. When an exam can't be picked as a scope because its lecture range is incomplete or backwards, show a short reason next to it (for example \"Lecture range incomplete on the course website\") so students know why.
+2. Whole course scope only without a schedule: agreed, this matches FR-7.1. Students in scheduled courses can still choose a custom range covering all lectures.
+3. Seeding validates the whole CSV first: agreed, so a bad row never leaves a half-imported set of accounts.
+4. Login redirect only to pages inside Margins: agreed, this prevents open redirects.
+5. Logout via a form post: agreed.
+
+US-2.1: yes, add a note that a hostname resolving to a private address is caught when U2 imports the site, not at course creation. Our Q11 answer split the check between U1 and U2, and the story should say so.
+
+Please make these updates and log our answers, the US-2.1 change, and your earlier updates to component-methods.md in audit.md."
+**AI Response**: "Applied the requested changes. (1) Exam range reasons: new enum ExamRangeStatus (complete, not_listed, incomplete, unclear) and Exam.range_status field (domain-entities.md); BR-6.3 now classifies ranges with the pure function classify_exam_range; BR-6.10 and frontend-components.md show the reason next to an exam that cannot be picked (\"Lecture range not listed / incomplete / unclear on the course website\"), and U4's scope picker reuses it; new property P-3.13 (Invariant, Oracle); business-logic-model.md lists the new helper. (2) BR-6.17 notes that students in a scheduled course can choose a custom range from the first to the last lecture. (3)-(5) Agreed as designed; no change. US-2.1 in stories.md: added a note under the third scenario: at course creation the URL is checked without a DNS lookup (non-http(s) schemes, localhost and private, loopback or link-local IP addresses are refused); a host name resolving to a private address is caught when U2 imports the site (FR-3.2), and the course stays usable. Scenario text and acceptance unchanged."
+**Context**: CONSTRUCTION - Functional Design (U1), changes requested during review
+
+### Earlier update to component-methods.md (made 2026-12-04 while generating the U1 artifacts)
+| Method | Change | Reason |
+|---|---|---|
+| `require_member` | Comment changed from 403 to 404 for non-members | Q12: A, do not reveal that a course exists |
+| `CourseStructureService.replace_structure` | New optional argument `before_remove: Callable[[list[int]], None]`; return type `StructureChange` instead of `None`; comment on matching lectures by number | Q14: A; U2 must mark notes tagged to removed lectures \"Re-tag needed\" in the same transaction, before lecture rows are deleted (BR-6.4, BR-6.5) |
+| `JobService.create` | Comment: raises `JobAlreadyActive(job_id)` for `site_import` / `course_analysis` when one is active | Q16: A (BR-8.4) |
+
+**Requirements and stories impact check:** stories.md changed with the team's approval (US-2.1 note only; no scenario, priority or acceptance change). requirements.md: no impact; FR-2.1 and FR-3.2 already describe the URL rules, and FR-7.1 already limits whole-course scope to courses without a schedule. Exam reasons add display text only, within FR-3.3 and FR-7.1.
+
+---
+
+## Functional Design (U1) - Approval
+**Timestamp**: 2026-12-04T19:17:27Z
+**User Input**: "Approve & Continue"
+**AI Response**: "Recorded approval of the U1 functional design (domain-entities.md, business-rules.md, business-logic-model.md, frontend-components.md in construction/u1-platform-and-access/functional-design/). Marked plan Steps 8-9 done and updated aidlc-state.md (U1 Functional Design approved; current stage NFR Requirements - U1). Starting NFR Requirements for U1: loaded construction/nfr-requirements.md and created the U1 NFR requirements plan with questions. Requirements and stories impact check: none."
+**Context**: CONSTRUCTION - Functional Design (U1) approved; NFR Requirements (U1) started
+
+---
+
+## NFR Requirements (U1) - Plan Created
+**Timestamp**: 2026-12-04T19:18:03Z
+**User Input**: (none; continuation after "Approve & Continue")
+**AI Response**: "Created construction/plans/u1-platform-and-access-nfr-requirements-plan.md with 16 questions: password hashing library and cost, session cookie implementation, CSRF, email validation, SQLite settings, schema changes, demo data command, logging, HTMX delivery, date display, styling, Hypothesis profiles (PBT-08/PBT-09), CI (none exists in the repository), coverage scope, version pinning. Decisions already fixed by NFR-1 to NFR-7 and TechnicalEnvironment.md are listed in the plan and not asked again. Requirements and stories impact check: none from the plan itself; answers to Q8 (demo data command) and Q14 (CI) may require TechnicalEnvironment.md updates, to be raised after the answers."
+**Context**: CONSTRUCTION - NFR Requirements (U1), Steps 1-4; waiting for answers
+
+---
+
+## Repository - Commit and Push
+**Timestamp**: 2026-12-04T19:19:44Z
+**User Input**: "Please commit and push all current changes to the repository."
+**AI Response**: "Committed all current changes on branch u1-platform-and-access (approved U1 functional design artifacts, US-2.1 note, component-methods.md updates, U1 NFR requirements plan, state and audit updates) and pushed to origin, using the same commit identity as the earlier commits on this branch. Requirements and stories impact check for this audit entry: none."
+**Context**: CONSTRUCTION - NFR Requirements (U1), repository housekeeping
+
+---

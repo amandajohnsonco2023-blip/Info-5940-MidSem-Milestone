@@ -22,7 +22,8 @@ def require_user(user: User | None = Depends(get_current_user)) -> User
 def require_instructor_flag(user: User = Depends(require_user)) -> User
     # 403 unless the account has the seeded instructor flag.
 def require_member(course_id: int, user: User = Depends(require_user), session: Session = ...) -> CourseContext
-    # 403 unless the user belongs to the course; returns CourseContext(course, user, role).
+    # 404 unless the user belongs to the course (does not reveal that the course exists; U1 Q12: A);
+    # returns CourseContext(course, user, role).
 def require_course_instructor(ctx: CourseContext = Depends(require_member)) -> CourseContext
     # 403 unless role is course instructor (professor or TA).
 def login_user(response: Response, user: User) -> None
@@ -65,7 +66,10 @@ class CourseRequestService:
 
 class CourseStructureService:
     def get_outline(self, course_id: int) -> CourseOutline                     # lectures, exams, has_schedule
-    def replace_structure(self, course_id: int, outline: ExtractedOutline | None) -> None  # None = no schedule
+    def replace_structure(self, course_id: int, outline: ExtractedOutline | None,
+                          before_remove: Callable[[list[int]], None] | None = None) -> StructureChange
+        # None = no schedule; lectures matched by number so IDs survive a refresh;
+        # before_remove(lecture_ids) runs in the same transaction before rows are deleted (U1 BR-6.4, BR-6.5)
     def lectures_for_scope(self, course_id: int, scope: GuideScope) -> list[Lecture]
         # exam -> its lecture range; custom range; whole course -> [] with topic mode
 
@@ -281,6 +285,7 @@ class ChatService:
 ```python
 class JobService:
     def create(self, course_id: int, requester_id: int, kind: JobKind) -> Job
+        # raises JobAlreadyActive(job_id) for site_import / course_analysis when one is active (U1 BR-8.4)
     def add_event(self, job_id: int, message: str) -> None
     def succeed(self, job_id: int, result_ref: str | None = None) -> None
     def fail(self, job_id: int, user_message: str) -> None

@@ -18,16 +18,16 @@
 - [x] Step 3: Generate questions (Part B below)
 - [x] Step 4: Store plan
 - [x] Step 5: Collect answers and analyze for ambiguity (follow-up questions if needed)
-  - Answers received 2026-12-04 (all 18). No vague answers. Q11 follow-up resolved: U2 design already validates at fetch time (see audit.md). One interpretation point on Q13 raised with the team before Step 6.
-- [ ] Step 6: Generate artifacts in `aidlc-docs/construction/u1-platform-and-access/functional-design/`
-  - [ ] `domain-entities.md`: the eight owned tables, fields, constraints, relationships, enums (`CourseRole`, `JoinCodeKind`, `JobKind`, `JobStatus`, `CourseRequestStatus`)
-  - [ ] `business-rules.md`: validation limits, account rules, permission matrix, join-code rules, course-request rules, outline replacement, exam-range selection, job lifecycle, error mapping
-  - [ ] `business-logic-model.md`: flows for sign-up, login/logout, seeding, course creation, join by code, code regeneration, course requests, outline read/replace, `lectures_for_scope`, job run and polling
-  - [ ] `frontend-components.md`: pages and partials (sign-up, login, My courses, course page/outline, lecture detail, course settings, join, request forms, Requested courses, job-status partial), with form validation and endpoints
-  - [ ] "Testable Properties" section (PBT-01) covering every U1 component, with category per property, or an explicit "No PBT properties identified" with rationale
-- [ ] Step 7: Present completion message
-- [ ] Step 8: Wait for explicit approval
-- [ ] Step 9: Record approval; update `aidlc-state.md`
+  - Answers received 2026-12-04 (all 18). No vague answers. Q11 follow-up resolved: U2 design already validates at fetch time (see audit.md). Q13 confirmed by the team: B as written (duplicates blocked per submitting user only; different users may request the same course).
+- [x] Step 6: Generate artifacts in `aidlc-docs/construction/u1-platform-and-access/functional-design/`
+  - [x] `domain-entities.md`: the eight owned tables, fields, constraints, relationships, enums (`CourseRole`, `JoinCodeKind`, `JobKind`, `JobStatus`, `CourseRequestStatus`)
+  - [x] `business-rules.md`: validation limits, account rules, permission matrix, join-code rules, course-request rules, outline replacement, exam-range selection, job lifecycle, error mapping
+  - [x] `business-logic-model.md`: flows for sign-up, login/logout, seeding, course creation, join by code, code regeneration, course requests, outline read/replace, `lectures_for_scope`, job run and polling
+  - [x] `frontend-components.md`: pages and partials (sign-up, login, My courses, course page/outline, lecture detail, course settings, join, request forms, Requested courses, job-status partial), with form validation and endpoints
+  - [x] "Testable Properties" section (PBT-01; in `business-rules.md` section 10) covering every U1 component, with category per property, or an explicit "No PBT properties identified" with rationale
+- [x] Step 7: Present completion message
+- [x] Step 8: Wait for explicit approval (approved 2026-12-04)
+- [x] Step 9: Record approval; update `aidlc-state.md`
 
 ---
 
@@ -192,7 +192,7 @@ B) Same as A, but a user cannot submit a second open request with the same websi
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: B. Blocking duplicate pending requests costs little and keeps the instructor's request list clean.
+[Answer]: B. Blocking duplicate pending requests costs little and keeps the instructor's request list clean. Confirmed: B as written, so the check is per submitting user.
 
 ### Course Structure and Exam Ranges (C3)
 
