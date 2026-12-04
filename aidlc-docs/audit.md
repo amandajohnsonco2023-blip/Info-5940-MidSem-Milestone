@@ -597,3 +597,35 @@ Please make these updates and log our answers in audit.md."
 **Context**: CONSTRUCTION - NFR Design (U1) approved; repository commit and push
 
 ---
+
+## Code Generation (U1) - Start
+**Timestamp**: 2026-12-04T19:41:22Z
+**User Input**: "continue"
+**AI Response**: "Starting Code Generation for U1 Platform and Access, Part 1 (Planning). Loaded construction/code-generation.md; reading the unit design artifacts, the unit story map and the PBT extension rules to build the code generation plan."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 1 Step 1
+
+---
+
+## Code Generation (U1) - Plan Created; Approval Prompt
+**Timestamp**: 2026-12-04T19:43:29Z
+**User Input**: (none; continuation of "continue")
+**AI Response**: "Created construction/plans/u1-platform-and-access-code-generation-plan.md (single source of truth for U1 Code Generation): unit context, story table and checklist (US-1.1, 1.2, 1.3, 2.1, 2.2, 2.3, 3.5 U1 part, 2.4, 2.5, 2.6), dependencies (none on other units), interfaces provided to later units, owned tables, code layout, 18 steps (project setup, static assets, core infrastructure, pure rules and tests, models, services and jobs and tests, business logic summary, web layer, templates, route tests, web summary, CP1 integration test, README, CI workflow, local verification, unit summary), property-to-test map and PBT compliance plan. Plan-level decisions flagged for review: (a) models per package, (b) can() in app/web/permissions.py, (c) app/demo/ package for seed-demo, (d) tests grouped by layer, (e) no repository layer or migrations. Step 1 runs uv lock (network) and Step 2 downloads HTMX 2.x and Pico 2.x release files. Requirements and stories impact check: none. Asked the team to approve the plan."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 1 Steps 1-6; waiting for approval (Step 7)
+
+---
+
+## Code Generation (U1) - Plan Approval with Confirmations
+**Timestamp**: 2026-12-04T19:45:54Z
+**User Input**: "We reviewed the U1 code generation plan and approve it, with these confirmations first:
+
+1. Functional Design listed 23 testable properties and this plan says 25. Please confirm where the 2 extra come from.
+2. Confirm .env.example includes GEMINI_API_KEY, SESSION_SECRET, JOB_MAX_WORKERS, GEMINI_MODEL=gemini-3.5-flash-lite, and GEMINI_EMBEDDING_MODEL=gemini-embedding-001, with placeholder values for the secrets.
+3. Confirm tzdata is a dependency on every platform, not only Windows.
+4. Following our decision of one branch per unit, create a branch for U1 (for example unit/u1-platform-and-access) before writing code, so a teammate can review it in a pull request before it merges to main.
+5. Choices (a) through (e) are fine.
+
+Before writing any code, commit and push the approved plan on the U1 branch, so nothing is lost if this session is interrupted."
+**AI Response**: "1. Counted the Testable Properties table in business-rules.md section 10: 24 properties (P-1.1, P-1.2; P-2.1 to P-2.6; P-3.1 to P-3.13; P-15.1 to P-15.3), the same set U1-TEST-3 lists. The '25' was a miscount in the AI's chat summary only; the plan file maps exactly these 24 and adds none. The team's count of 23 is also one short. Added an explicit count line to plan section 3. 2. Made Step 1 explicit: .env.example lists SESSION_SECRET and GEMINI_API_KEY with placeholder values, JOB_MAX_WORKERS=4, GEMINI_MODEL=gemini-3.5-flash-lite, GEMINI_EMBEDDING_MODEL=gemini-embedding-001, BCRYPT_ROUNDS=12 and DATABASE_URL; Settings uses the same model defaults. 3. Confirmed: tech-stack-decisions.md lists tzdata on every platform; Step 1 now says it is added without a platform marker. 4. Creating branch unit/u1-platform-and-access from the current HEAD before any code. 5. Choices (a)-(e) recorded as approved. Recording plan approval (Part 1 Steps 7-9), then committing and pushing the plan on the new branch before Part 2."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 1 Steps 7-9 (approval)
+
+---

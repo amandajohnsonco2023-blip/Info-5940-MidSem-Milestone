@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T17:32:00Z
 - **Current Phase**: CONSTRUCTION
-- **Current Stage**: Code Generation - U1 Platform and Access (not started)
+- **Current Stage**: Code Generation - U1 Platform and Access (Part 1 plan approved; Part 2 generation next)
 
 ## Input Documents
 - `README.md` - problem, planned LLM integration, scope, team
@@ -42,7 +42,7 @@ Units are built one at a time by one driver (final project instructions: one AI-
 
 | Order | Unit | Owner (driver) | Status |
 |---|---|---|---|
-| 1 | U1 Platform and Access | Amanda Johnson | Functional Design, NFR Requirements and NFR Design approved; Code Generation next |
+| 1 | U1 Platform and Access | Amanda Johnson | Functional Design, NFR Requirements and NFR Design approved; Code Generation plan approved; generation on branch `unit/u1-platform-and-access` |
 | 2 | U2 Content Ingestion (includes C9 Model Client) | TBD | Not started (model check with `gemini-3.5-flash-lite` runs after Functional Design, before NFR Requirements) |
 | 3 | U3 Trust and Retrieval | TBD | Not started |
 | 4 | U4 Agent Core and Study Guides (includes `gaps.py`) | TBD | Not started |
@@ -65,7 +65,7 @@ Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `incepti
 - [ ] NFR Requirements - EXECUTE (units with LLM, fetching, auth or upload work) - U1 approved 2026-12-04 (`construction/u1-platform-and-access/nfr-requirements/`); U2-U5 not started
 - [ ] NFR Design - EXECUTE (same units) - U1 approved 2026-12-04 (`construction/u1-platform-and-access/nfr-design/`); U2-U5 not started
 - [ ] Infrastructure Design - SKIP
-- [ ] Code Generation - EXECUTE
+- [ ] Code Generation - EXECUTE - IN PROGRESS: U1 Part 1 approved 2026-12-04; Part 2 next (plan: `construction/plans/u1-platform-and-access-code-generation-plan.md`)
 - [ ] Build and Test - EXECUTE
 
 ### 🟡 OPERATIONS PHASE
@@ -74,6 +74,6 @@ Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `incepti
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Stage**: Code Generation - U1 Platform and Access
-- **Next Stage**: Code Generation - U1 (Part 1: code generation plan)
-- **Status**: U1 Functional Design approved 2026-12-04. U1 NFR Requirements approved 2026-12-04. U1 NFR Design approved 2026-12-04. Code Generation for U1 not started.
+- **Next Stage**: Code Generation - U1 Part 2, Step 1 (project structure setup)
+- **Status**: U1 Functional Design approved 2026-12-04. U1 NFR Requirements approved 2026-12-04. U1 NFR Design approved 2026-12-04. U1 Code Generation plan approved 2026-12-04 (18 steps); Part 2 starts at Step 1 on branch `unit/u1-platform-and-access`.
 - **Milestone note**: The team stops after INCEPTION for the mid-semester milestone; CONSTRUCTION is deferred until after the midpoint.
