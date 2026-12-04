@@ -753,3 +753,11 @@ Yes, also make the other fixes you listed: add the pinning rule to tech-stack-de
 **Context**: CONSTRUCTION - Code Generation (U1), Request Changes round 3 complete; awaiting approval
 
 ---
+
+## Code Generation (U1) - Regenerate ci.yml Only
+**Timestamp**: 2026-12-04T20:42:27Z
+**User Input**: "The design for U1 has been updated. Please re-run code generation for .github/workflows/ci.yml only, then commit and push to the U1 branch and confirm the CI checks on PR #10 pass on GitHub."
+**AI Response**: "Checked for design changes: no uncommitted edits, no new commits on origin/unit/u1-platform-and-access or origin/main; the latest U1 design change to CI is tech-stack-decisions.md 4.4 from review round 3 (5528ec6): actions/checkout@v7.0.1, astral-sh/setup-uv@v10.4.2, exact-tag pinning rule. Followed plan Step 16: confirmed both tags exist (gh api), regenerated .github/workflows/ci.yml from 4.4. The result is identical to the committed file (a6ea5fd), so the workflow has no change to commit and no empty commit was made. This audit entry is committed and pushed, which runs CI again; result confirmed per plan Step 17 (see next lines of this response in the session). No other files regenerated. Requirements and stories impact: none."
+**Context**: CONSTRUCTION - Code Generation (U1), ci.yml regeneration
+
+---
