@@ -25,7 +25,7 @@
 | US-1.1 Sign up | Must | 4, 7, 10, 11, 12 | CP1 |
 | US-1.2 Log in and out | Must | 4, 7, 10, 11, 12 | CP1 |
 | US-1.3 Use my seeded instructor account | Must | 7 (seeding), 10, 12 | CP1 |
-| US-2.1 Create a course | Must | 4, 7, 10, 11, 12 | CP1 |
+| US-2.1 Create a course | Must | 4, 7, 10, 11, 12 | CP2 (U1 part at CP1; automatic website import is U2) |
 | US-2.2 Share and regenerate join codes | Must | 4, 7, 10, 11, 12 | CP1 |
 | US-2.3 Join a course with a student code | Must | 4, 7, 10, 11, 12 | CP1 |
 | US-3.5 Browse the course outline (U1 part: outline, exams, lecture page frame) | Must | 4, 7, 10, 11, 12 | CP3 (completed by U2, U3) |
@@ -149,7 +149,7 @@ tests/
 
 ### Step 6: Data models (done)
 - [x] Enums (`CourseRole`, `JoinCodeKind`, `Season`, `OutlineStatus`, `ExamRangeStatus`, `CourseRequestStatus`, `JobKind`, `JobStatus`) stored as their lowercase values.
-- [x] `accounts/models.py`: `User`. `courses/models.py`: `Course`, `Membership`, `CourseRequest`, `Lecture`, `Exam`. `jobs/models.py`: `Job`, `JobEvent`. Fields, unique constraints, partial unique indexes (`CourseRequest` open per user and URL key; `Job` active exclusive kind) and the P3 indexes (`Membership(course_id)`, `Job(course_id, kind, status)`, `JobEvent(job_id, id)`, `CourseRequest(status, created_at)`).
+- [x] `accounts/models.py`: `User`. `courses/models.py`: `Course`, `Membership`, `CourseRequest`, `Lecture`, `Exam`. `jobs/models.py`: `Job`, `JobEvent`. Fields, unique constraints, partial unique indexes (`CourseRequest` open per user and URL key; `Job` active exclusive kind) and the P3 indexes (`Job(course_id, kind, status)`, `JobEvent(job_id, id)`, `CourseRequest(status, created_at)`).
 - [x] Value objects: `CourseContext`, `CourseWithRole`, `CourseOutline`, `ExtractedLecture`, `ExtractedExam`, `ExtractedOutline`, `StructureChange`, `GuideScope` variants, `JobStatusView`, `SeedReport`, and the forms (`SignUpForm`, `LoginForm`, `CourseForm`, `JoinForm`, `CourseRequestForm`) with types and length limits. Done as: tables in `*/models.py` with `UTCDateTime` (`app/dbtypes.py`; SQLite keeps no offset); views as frozen dataclasses, `Extracted*` as Pydantic models; forms in `accounts/forms.py` and `courses/forms.py` with `app/forms.py:parse_form` giving the exact BR messages; `SeedReport` in `accounts/seed.py` (Step 7).
 - Traces: `domain-entities.md`, P3, S5, S6.
 

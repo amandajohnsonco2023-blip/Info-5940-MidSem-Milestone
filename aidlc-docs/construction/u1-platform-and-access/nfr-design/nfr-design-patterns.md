@@ -81,7 +81,6 @@ Only indexes that U1 queries use. Several of the ones listed in the question alr
 | Query | Index used | New? |
 |---|---|---|
 | My courses (memberships of a user) | unique (`user_id`, `course_id`) on `Membership` | No (covers `Membership(user_id)`) |
-| Members page (memberships of a course) | `ix_membership_course` on `Membership(course_id)` | **Yes** |
 | Lecture page, outline (`course_id`, `number`) | unique (`course_id`, `number`) on `Lecture` | No |
 | Exams of a course | unique (`course_id`, `name_key`) on `Exam` | No (covers `Exam(course_id)`) |
 | Active or latest job of a course and kind | `ix_job_course_kind_status` on `Job(course_id, kind, status)` | **Yes** |
@@ -93,7 +92,7 @@ Only indexes that U1 queries use. Several of the ones listed in the question alr
 The timed route tests (U1-PERF-2, U1-PERF-3, U1-TEST-7) confirm the targets. No other tuning.
 
 ### P4. Cheap pages
-- Pages load what they show with a fixed number of queries (no per-row queries in templates): My courses joins `Membership` and `Course` in one query; the members page joins `Membership` and `User`.
+- Pages load what they show with a fixed number of queries (no per-row queries in templates): My courses joins `Membership` and `Course` in one query.
 - Static files are served by Starlette `StaticFiles` from `app/static/`; no build step.
 
 ---
@@ -214,6 +213,6 @@ Nothing here changes the Hypothesis `dev`/`ci` profiles, shrinking or seed repor
 | D1 | Queued jobs show "Waiting to start..."; "Starting..." only once running | Q2 option A text; a fifth job can wait | `business-rules.md` BR-8.8; `frontend-components.md` section 5; `business-logic-model.md` 6.3 |
 | D2 | `add_event` refuses to run with uncommitted changes | Keeps a progress event from committing half a use case (Q10) | None |
 | D3 | Uniqueness races rerun the use case without savepoints, **at most 3 attempts**, then `RetryLimitReached` (409) with a clear message | SQLite driver savepoint caveat; the cap (team review) means a collision can never loop forever | `business-rules.md` BR-4.2, new BR-11.1, 7.2 error mapping |
-| D4 | No duplicate indexes where a unique constraint already leads with the column; `Membership(course_id)` added for the members page | Q5: only indexes the queries use | None |
+| D4 | No duplicate indexes where a unique constraint already leads with the column; no `Membership(course_id)` index, because U1 has no members page (team decision at Code Generation review, 2026-12-04) | Q5: only indexes the queries use | None |
 | D5 | U1 core forms use `hx-post` on top of a normal POST form | Gives the 422 swap (Q11) a real use in U1 and the sign-up test a real path; still works without JavaScript | `frontend-components.md` (forms note, `#flash`, `error_message.html`); `nfr-requirements.md` U1-UX-4 wording |
 | D6 | Queued jobs cancelled at shutdown stay `queued` until startup recovery | Simplest shutdown with Q1 | None |

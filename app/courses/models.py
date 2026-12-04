@@ -52,7 +52,6 @@ class Membership(SQLModel, table=True):
     __tablename__ = "memberships"
     __table_args__ = (
         UniqueConstraint("user_id", "course_id", name="uq_membership_user_course"),
-        Index("ix_membership_course", "course_id"),  # members page (NFR design P3)
     )
 
     id: int | None = Field(default=None, primary_key=True)

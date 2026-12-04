@@ -74,6 +74,7 @@ Every component belongs to exactly one unit, with one documented split: C13's pu
 - Safe fetcher, same-site crawl, HTML and PDF text extraction, outline and exam extraction, refresh, "no schedule" state
 - Website sources
 - Tagged-note counts and note lists on U1's outline and lecture pages (US-3.5)
+- **Automatic website import on course creation (US-2.1)** (team decision at Code Generation review, 2026-12-04): when a course is created with a website URL, through `CourseService.create_course` or `CourseRequestService.create_from_request`, U2 starts a `site_import` job (US-3.1) right after the course is saved, using U1's `JobService.create` and `JobRunner.start`. A course without a URL starts no import. U2's Functional Design defines how this is wired in (for example a hook the course-creation routes call) and the course page's progress display. US-2.1 is fully done at CP2.
 
 **Provides to later units:** `ModelClient`, `GeminiClient` and `FakeModelClient`; `Source`/`SourceLectureTag`/`Passage` models; `present_source` and `PublicSource`; `SourceService.list_sources`/`get_source`; `IngestionService.process_source`.
 

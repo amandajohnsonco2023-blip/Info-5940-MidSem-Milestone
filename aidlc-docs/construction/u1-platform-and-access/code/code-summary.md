@@ -44,7 +44,7 @@ One warning remains in the test output: a `DeprecationWarning` raised inside Fas
 | US-1.1 Sign up | Done | `tests/web/test_accounts_web.py`, S3 tests, P-2.1 to P-2.4 |
 | US-1.2 Log in and out | Done | `test_accounts_web.py`, session tests in `test_platform_web.py`, P-1.2, P-2.5 |
 | US-1.3 Seeded instructor account | Done | `tests/services/test_accounts.py` (seeding, P-2.6), `test_accounts_web.py` |
-| US-2.1 Create a course | Done for U1. Starting the website import is U2 (US-3.1); until then the course page says the outline appears after the import. | `tests/web/test_courses_web.py`, `tests/services/test_courses.py` |
+| US-2.1 Create a course | U1 part done; fully done at CP2. Starting the website import is U2 (US-3.1); until then the course page says the outline appears after the import. | `tests/web/test_courses_web.py`, `tests/services/test_courses.py` |
 | US-2.2 Share and regenerate join codes | Done | `test_courses_web.py` (including "students never see a join code") |
 | US-2.3 Join with a student code | Done | `test_courses_web.py`, P-3.4 to P-3.6 |
 | US-3.5 Browse the course outline (U1 part) | U1 part done: outline, exams, lecture page frame. Tagged notes, badges and counts come with U2 and U3 (CP3). | `test_courses_web.py`, `tests/services/test_structure.py` |
@@ -98,10 +98,15 @@ Requirements and stories impact: **none**. `requirements.md` and `stories.md` we
 
 ## 8. Open Items
 
+Resolved at the Code Generation review (2026-12-04):
+- **No members page.** No story asks for one. U1-PERF-2 no longer mentions it, and the unused `Membership(course_id)` index was removed.
+- **Code generation decisions agreed:** FastAPI telemetry off; flash messages in the signed session cookie; test folder names.
+
+Still open:
+
 | Item | For |
 |---|---|
-| U1-PERF-2 names a "members" page, but `frontend-components.md` defines none, so none was built. The `Membership(course_id)` index is in place. | Team decision at Code Generation review |
-| US-2.1 "the website import starts automatically" is U2 work (US-3.1). U1 stores the URL; U2 starts a `site_import` job after `create_course` and `create_from_request`. | U2 |
+| US-2.1 "the website import starts automatically" is U2 work (US-3.1), recorded as a U2 responsibility in `unit-of-work.md`. U1 stores the URL; U2 starts a `site_import` job after `create_course` and `create_from_request`. US-2.1 is fully done at CP2. | U2 |
 | US-3.5 note counts, tagged notes, badges and "Not tied to a lecture" | U2, U3 (template comments mark where they go) |
 
 ## 9. Interfaces Ready for U2

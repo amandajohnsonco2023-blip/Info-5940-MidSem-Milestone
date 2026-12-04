@@ -17,7 +17,7 @@ Units, in build order: **U1** Platform and Access, **U2** Content Ingestion, **U
 | US-1.1 | Sign up | Must | U1 | | Yes | CP1 |
 | US-1.2 | Log in and out | Must | U1 | | Yes | CP1 |
 | US-1.3 | Use my seeded instructor account | Must | U1 | | | CP1 |
-| US-2.1 | Create a course | Must | U1 | | | CP1 |
+| US-2.1 | Create a course | Must | U1 | U2 (automatic website import) | | CP2 |
 | US-2.2 | Share and regenerate join codes | Must | U1 | | | CP1 |
 | US-2.3 | Join a course with a student code | Must | U1 | | Yes | CP1 |
 | US-2.4 | Join as a TA with the instructor code | Should | U1 | | | CP1 |

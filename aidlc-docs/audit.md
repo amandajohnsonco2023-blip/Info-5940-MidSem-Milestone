@@ -701,3 +701,29 @@ Before writing any code, commit and push the approved plan on the U1 branch, so 
 **Context**: CONSTRUCTION - Code Generation (U1), Request Changes round 1 complete; awaiting approval
 
 ---
+
+## Code Generation (U1) - Team Review Decisions
+**Timestamp**: 2026-12-04T20:33:34Z
+**User Input**: "We reviewed U1 and tested it locally.
+
+Members page: we don't need one, since no story asks for it. Please update U1-PERF-2 so it no longer mentions a members page, keeping the design and code consistent.
+
+Automatic website import on course creation (US-2.1): agreed that it belongs to U2. Please record it explicitly as a U2 requirement in unit-of-work.md so U2's Functional Design wires it in and US-2.1 is fully done at CP2.
+
+Decisions 1 to 3 (telemetry off, flash messages in the signed session cookie, test folder names): agreed.
+
+Test password in the output: noted. The scratch database was deleted and the password was never used, so no action needed.
+
+Please make these updates, log them in audit.md, and commit and push to the U1 branch."
+**AI Response**: "Making the updates. For design-code consistency, the Membership(course_id) index (ix_membership_course) existed only for the members page; under the Q5 rule 'only the indexes U1's queries actually use' it is removed from app/courses/models.py and from nfr-design-patterns.md (P3, P4, D4), and the plan's Step 6 index list. US-2.1 automatic import recorded as a U2 responsibility in unit-of-work.md, and the unit-of-work-story-map.md US-2.1 row now lists U2 as contributing with checkpoint CP2, to stay consistent with 'fully done at CP2'."
+**Context**: CONSTRUCTION - Code Generation (U1), Request Changes round 2
+
+---
+
+## Code Generation (U1) - Team Review Updates Done; Approval Prompt
+**Timestamp**: 2026-12-04T20:34:10Z
+**User Input**: (none; continuation)
+**AI Response**: "Done. nfr-requirements.md U1-PERF-2: page list now matches the built pages, members page removed with the decision noted. nfr-design-patterns.md: P3 members-page row removed, P4 members clause removed, D4 now says no Membership(course_id) index. app/courses/models.py: ix_membership_course removed (U1 queries use the unique (user_id, course_id) index). Plan: Step 6 index list updated; US-2.1 'Done at' now CP2 (U1 part at CP1). unit-of-work.md U2 responsibilities: automatic website import on course creation (US-2.1), started after create_course and create_from_request, wiring defined in U2 Functional Design, US-2.1 fully done at CP2. unit-of-work-story-map.md: US-2.1 lists U2 as contributing, checkpoint CP2. business-logic-summary.md and code-summary.md: open item resolved, agreed decisions 1-3 recorded, US-2.1 status updated. Test password: no action, as decided by the team. Verification: ruff clean; HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 pytest: 284 passed. Requirements and stories impact check: stories.md US-2.1 scenarios unchanged (only which unit delivers the import changed); requirements.md unchanged. Presented the Code Generation completion message again."
+**Context**: CONSTRUCTION - Code Generation (U1), Request Changes round 2 complete; awaiting approval
+
+---
