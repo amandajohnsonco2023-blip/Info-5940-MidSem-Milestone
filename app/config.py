@@ -1,0 +1,47 @@
+"""Application settings, read once from the environment and `.env` (L1, U1-MAINT-5)."""
+
+from functools import lru_cache
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+SECRET_HELP = (
+    "SESSION_SECRET must be at least 32 characters. Generate one with: "
+    'python -c "import secrets; print(secrets.token_urlsafe(32))"'
+)
+
+
+class Settings(BaseSettings):
+    """All settings in one validated place. Field names map to upper-case env variables."""
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    session_secret: SecretStr
+    bcrypt_rounds: int = Field(default=12, ge=4, le=15)
+    database_url: str = "sqlite:///data/margins.db"
+    job_max_workers: int = Field(default=4, ge=1, le=16)
+
+    # Gemini settings are read now but used only from unit U2 on; U1 and CI need no key.
+    gemini_api_key: SecretStr | None = None
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_embedding_model: str = "gemini-embedding-001"
+
+    @field_validator("session_secret")
+    @classmethod
+    def _secret_long_enough(cls, value: SecretStr) -> SecretStr:
+        if len(value.get_secret_value()) < 32:
+            raise ValueError(SECRET_HELP)
+        return value
+
+    def secret_values(self) -> list[str]:
+        """Current secret values, for the log redaction filter (S4)."""
+        values = [self.session_secret.get_secret_value()]
+        if self.gemini_api_key is not None:
+            values.append(self.gemini_api_key.get_secret_value())
+        return values
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Build the settings once. A missing or short SESSION_SECRET stops startup (U1-SEC-4)."""
+    return Settings()  # type: ignore[call-arg]

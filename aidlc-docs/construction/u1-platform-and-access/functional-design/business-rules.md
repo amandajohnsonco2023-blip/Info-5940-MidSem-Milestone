@@ -49,7 +49,7 @@ Rule IDs (BR-x.y) are referenced by the code generation plan and by tests. The f
 | BR-2.9 | A session lasts **7 days from login**, fixed, not extended by activity (Q3: A). A cookie older than that is treated as signed out. |
 | BR-2.10 | Logout clears the cookie (POST only) and redirects to the login page. |
 | BR-2.11 | Passwords, password hashes, the session secret and cookie values are never logged (US-1.2). |
-| BR-2.12 | `safe_next(url)`: after login, redirect to the `next` parameter only if it is a relative path that starts with `/` and not with `//` or `/\`; otherwise redirect to "My courses". This prevents open redirects. |
+| BR-2.12 | `safe_next(url)`: after login, redirect to the `next` parameter only if it is a relative path that starts with `/` and not with `//` or `/\`; otherwise redirect to "My courses". This prevents open redirects. A path containing whitespace or control characters is also rejected, because browsers drop tabs and newlines from URLs ("/\t/evil" would become "//evil") (refined at U1 Code Generation). |
 
 ### 2.3 Instructor seeding command (Q5: A; US-1.3, FR-1.3)
 
@@ -80,7 +80,7 @@ Rule IDs (BR-x.y) are referenced by the code generation plan and by tests. The f
 | BR-3.1 | Only users with `is_instructor = True` can create a course (FR-2.1). Others get 403. |
 | BR-3.2 | (`code`, `term_season`, `term_year`) must be unique. A duplicate gives "INFO 5940 already exists for Fall 2026" (with the actual values) and creates nothing. |
 | BR-3.3 | On creation, the creator becomes a member with role `course_instructor`, and both join codes are generated (BR-4.1). |
-| BR-3.4 | `check_public_url_syntax(url)` (Q11: A) accepts a URL only if: it is at most 2048 chars; the scheme is `http` or `https`; it has a host; it has no user name or password; the host is not `localhost` or a name ending in `.localhost`; and if the host is an IP address literal, the address is global (not private, loopback, link-local, multicast, reserved or unspecified, IPv4 or IPv6). U1 does **not** resolve DNS names. U2 re-checks the URL after DNS resolution and on every redirect when it fetches the site (FR-3.2, `validate_public_url`). |
+| BR-3.4 | `check_public_url_syntax(url)` (Q11: A) accepts a URL only if: it is at most 2048 chars; the scheme is `http` or `https`; it has a host; it has no user name or password; the host is not `localhost` or a name ending in `.localhost`; and if the host is an IP address literal, the address is global (not private, loopback, link-local, multicast, reserved or unspecified, IPv4 or IPv6; an IPv4-mapped IPv6 address is checked as IPv4). A host made only of digits and dots that is not a valid IPv4 address (for example "127.1") is rejected, because HTTP clients read it as an IP address (refined at U1 Code Generation). U1 does **not** resolve DNS names. U2 re-checks the URL after DNS resolution and on every redirect when it fetches the site (FR-3.2, `validate_public_url`). |
 | BR-3.5 | When a course is created with a website URL, its `outline_status` stays `not_imported` until the import finishes. U1 only stores the URL; U2 adds the automatic start of the import (US-2.1 second scenario, completed at CP2). |
 | BR-3.6 | Courses cannot be edited or deleted, and members cannot be removed in the MVP (Q10: A). |
 
@@ -126,7 +126,7 @@ Rule IDs (BR-x.y) are referenced by the code generation plan and by tests. The f
 | ID | Rule |
 |---|---|
 | BR-5.1 | Any signed-in user can submit a request. Success shows "Request sent to Margins instructors". No email or notification is sent (FR-2.5). |
-| BR-5.2 | `url_compare_key(url)`: lowercase the scheme and host, drop a default port (80 for http, 443 for https), drop the fragment, and drop one trailing `/` from the path. Query strings are kept. Idempotent. |
+| BR-5.2 | `url_compare_key(url)`: lowercase the scheme and host, drop a default port (80 for http, 443 for https), drop the fragment, and drop trailing `/` characters from the path (all of them, so that the key is idempotent; dropping only one would change "/a//" again on a second pass; refined at U1 Code Generation). Query strings are kept. Idempotent. |
 | BR-5.3 | A user cannot have two **open** requests with the same `url_compare_key`. The second attempt shows "You've already requested this course" and creates nothing. Different users may request the same course, and a user may request it again after the earlier request is resolved (Q13: B as written). |
 | BR-5.4 | The "Requested courses" list shows open requests only, oldest first, to every instructor-flagged user: course name, URL, instructor email and date (US-2.6). |
 | BR-5.5 | Any instructor-flagged user may create a course from, or dismiss, any open request. |

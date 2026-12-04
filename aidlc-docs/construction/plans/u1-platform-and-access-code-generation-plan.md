@@ -107,43 +107,43 @@ tests/
 
 ## 2. Steps
 
-### Step 1: Project structure setup
-- [ ] `pyproject.toml`: project metadata, `requires-python = ">=3.12"`, runtime and dev dependencies with the lower bounds in `tech-stack-decisions.md` 1-2 (`tzdata` on every platform, with no platform marker), `[project.scripts]` `seed-instructors = "app.accounts.cli:main"` and `seed-demo = "app.demo.cli:main"`, ruff settings (3.9), pytest settings (`testpaths`, `markers`), coverage settings (4.3).
-- [ ] `uv lock` and `uv sync`; commit `uv.lock`.
-- [ ] `.gitignore` (`.venv/`, `data/`, `.env`, `__pycache__/`, `.pytest_cache/`, `.coverage`, `.hypothesis/`, `.ruff_cache/`).
-- [ ] `.env.example` listing every setting (U1-MAINT-5): `SESSION_SECRET` and `GEMINI_API_KEY` with placeholder values only (plus the command to generate a secret), `BCRYPT_ROUNDS=12`, `DATABASE_URL=sqlite:///data/margins.db`, `JOB_MAX_WORKERS=4`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `GEMINI_EMBEDDING_MODEL=gemini-embedding-001` (D10). `Settings` uses the same model IDs as defaults.
-- [ ] Empty packages from section 1.6.
+### Step 1: Project structure setup (done)
+- [x] `pyproject.toml`: project metadata, `requires-python = ">=3.12"`, runtime and dev dependencies with the lower bounds in `tech-stack-decisions.md` 1-2 (`tzdata` on every platform, with no platform marker), `[project.scripts]` `seed-instructors = "app.accounts.cli:main"` and `seed-demo = "app.demo.cli:main"`, ruff settings (3.9), pytest settings (`testpaths`, `markers`), coverage settings (4.3).
+- [x] `uv lock` and `uv sync`; commit `uv.lock`.
+- [x] `.gitignore` (`.venv/`, `data/`, `.env`, `__pycache__/`, `.pytest_cache/`, `.coverage`, `.hypothesis/`, `.ruff_cache/`).
+- [x] `.env.example` listing every setting (U1-MAINT-5): `SESSION_SECRET` and `GEMINI_API_KEY` with placeholder values only (plus the command to generate a secret), `BCRYPT_ROUNDS=12`, `DATABASE_URL=sqlite:///data/margins.db`, `JOB_MAX_WORKERS=4`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `GEMINI_EMBEDDING_MODEL=gemini-embedding-001` (D10). `Settings` uses the same model IDs as defaults.
+- [x] Empty packages from section 1.6.
 - Traces: U1-MAINT-2, U1-MAINT-5, NFR-1.
 
-### Step 2: Static assets
-- [ ] Download the latest HTMX 2.x `htmx.min.js` and Pico 2.x `pico.classless.min.css` from their official release files into `app/static/`; record the exact versions and SHA-256 hashes in `tech-stack-decisions.md` 3.6 and in a comment in `base.html` (Step 11).
-- [ ] `app/static/app.css`: focus outline, field error style with "⚠" plus text, role and status badges with text labels, `#flash` area (U1-UX-2).
+### Step 2: Static assets (done)
+- [x] Download the latest HTMX 2.x `htmx.min.js` and Pico 2.x `pico.classless.min.css` from their official release files into `app/static/`; record the exact versions and SHA-256 hashes in `tech-stack-decisions.md` 3.6 and in a comment in `base.html` (Step 11).
+- [x] `app/static/app.css`: focus outline, field error style with "⚠" plus text, role and status badges with text labels, `#flash` area (U1-UX-2).
 - Traces: U1-UX-1 to U1-UX-3.
 
-### Step 3: Core infrastructure (business logic support)
-- [ ] `config.py`: `Settings` (pydantic-settings) with `SESSION_SECRET` (min 32), `BCRYPT_ROUNDS` (12, 4-15), `DATABASE_URL` (default `sqlite:///data/margins.db`), `JOB_MAX_WORKERS` (4, 1-16), `GEMINI_API_KEY` (optional `SecretStr`), `GEMINI_MODEL`, `GEMINI_EMBEDDING_MODEL`; `get_settings()` cached; the error for a short secret says how to generate one (U1-SEC-4).
-- [ ] `clock.py`: `Clock` protocol, `SystemClock` (T1).
-- [ ] `db.py`: `make_engine` with `check_same_thread=False` and the `connect` event for WAL, `busy_timeout=5000`, `foreign_keys=ON`; creates `data/`; `session_factory`; `get_session` (closes, never commits); `init_db` (imports models, `create_all`) (L4, U1-REL-1, U1-REL-3).
-- [ ] `logging_setup.py`: `configure_logging(settings)` and `RedactingFilter` on root and uvicorn handlers (S4).
-- [ ] `errors.py`: domain exceptions; `rerun.py`: `run_with_rerun(use_case, attempts=3)` raising `RetryLimitReached` (BR-11.1, D3).
+### Step 3: Core infrastructure (business logic support) (done)
+- [x] `config.py`: `Settings` (pydantic-settings) with `SESSION_SECRET` (min 32), `BCRYPT_ROUNDS` (12, 4-15), `DATABASE_URL` (default `sqlite:///data/margins.db`), `JOB_MAX_WORKERS` (4, 1-16), `GEMINI_API_KEY` (optional `SecretStr`), `GEMINI_MODEL`, `GEMINI_EMBEDDING_MODEL`; `get_settings()` cached; the error for a short secret says how to generate one (U1-SEC-4).
+- [x] `clock.py`: `Clock` protocol, `SystemClock` (T1).
+- [x] `db.py`: `make_engine` with `check_same_thread=False` and the `connect` event for WAL, `busy_timeout=5000`, `foreign_keys=ON`; creates `data/`; `session_factory`; `get_session` (closes, never commits); `init_db` (imports models, `create_all`) (L4, U1-REL-1, U1-REL-3).
+- [x] `logging_setup.py`: `configure_logging(settings)` and `RedactingFilter` on root and uvicorn handlers (S4).
+- [x] `errors.py`: domain exceptions; `rerun.py`: `run_with_rerun(use_case, attempts=3)` raising `RetryLimitReached` (BR-11.1, D3).
 - Traces: T1, R5, S4, U1-LOG-1.
 
-### Step 4: Pure business rules
-- [ ] `accounts/rules.py`: `normalize_email`, `check_email_syntax`, `check_display_name`, `check_password_length` (8-72 UTF-8 bytes), `safe_next`, `session_is_valid(login_at, now)`.
-- [ ] `courses/rules.py`: `normalize_course_code`, `Term` (`parse`, `str`), `generate_join_code(rand=secrets)`, `normalize_join_code`, `format_join_code`, `resolve_join`, `check_public_url_syntax`, `url_compare_key`, `classify_exam_range`.
-- [ ] `courses/structure.py` (pure part): `select_exam_lectures`.
-- [ ] `web/permissions.py`: `Action` enum and `can(action, role, is_instructor)` (BR-7.5).
-- [ ] `web/timefmt.py`: `local_date`, `local_time`, `local_datetime` for America/New_York, no platform `strftime` codes (U1-UX-5).
-- [ ] `web/markdown.py`: `render_markdown` (markdown-it-py, `html=False`, links limited to http, https, mailto) (BR-9.x).
-- [ ] No database, framework or clock imports in these modules (U1-MAINT-1, T2).
+### Step 4: Pure business rules (done)
+- [x] `accounts/rules.py`: `normalize_email`, `check_email_syntax`, `check_display_name`, `check_password_length` (8-72 UTF-8 bytes), `safe_next`, `session_is_valid(login_at, now)`.
+- [x] `courses/rules.py`: `normalize_course_code`, `Term` (`parse`, `str`), `generate_join_code(rand=secrets)`, `normalize_join_code`, `format_join_code`, `resolve_join`, `check_public_url_syntax`, `url_compare_key`, `classify_exam_range`.
+- [x] `select_exam_lectures` (and `select_range`) in `courses/rules.py`, so the pure-module import check covers it; `courses/structure.py` re-exports it (Step 7). Enums in `courses/enums.py` and `jobs/enums.py` (pure).
+- [x] `web/permissions.py`: `Action` enum and `can(action, role, is_instructor)` (BR-7.5).
+- [x] `web/timefmt.py`: `local_date`, `local_time`, `local_datetime` for America/New_York, no platform `strftime` codes (U1-UX-5).
+- [x] `web/markdown.py`: `render_markdown` (markdown-it-py, `html=False`, links limited to http, https, mailto) (BR-9.x).
+- [x] No database, framework or clock imports in these modules (U1-MAINT-1, T2).
 - Traces: business rules sections 1-7, 9; US-1.1, US-1.2, US-2.1 to US-2.5, US-3.5.
 
-### Step 5: Pure business rules tests
-- [ ] `tests/conftest.py` Hypothesis profiles `dev` and `ci` exactly as `tech-stack-decisions.md` 4.2 (PBT-08, U1-TEST-2).
-- [ ] `tests/strategies.py`: all generators in business rules 10.6 (PBT-07).
-- [ ] Property tests (Hypothesis): **P-1.1, P-1.2, P-2.1, P-2.2, P-2.4, P-2.5, P-3.1, P-3.2, P-3.3, P-3.4, P-3.5, P-3.6, P-3.7, P-3.8, P-3.9, P-3.10, P-3.13**, each test named after its property ID and stating its category (round-trip, invariant, idempotence, oracle) in the docstring (PBT-02 to PBT-05).
-- [ ] Example tests next to the properties (PBT-10): each field rule and message at its limits (U1-SEC-7); `safe_next` known attacks (`//evil`, `/\evil`, `https://evil`); time formatting on both DST changeover days and a UTC time on the previous New York day (U1-UX-5); `render_markdown` with `<script>` and `javascript:` links.
-- [ ] Import check test: pure modules import no `sqlmodel`, `sqlalchemy`, `fastapi`, `starlette` or `app.clock` (U1-MAINT-1).
+### Step 5: Pure business rules tests (done)
+- [x] `tests/conftest.py` Hypothesis profiles `dev` and `ci` exactly as `tech-stack-decisions.md` 4.2 (PBT-08, U1-TEST-2).
+- [x] `tests/strategies.py`: all generators in business rules 10.6 (PBT-07).
+- [x] Property tests (Hypothesis): **P-1.1, P-1.2, P-2.1, P-2.2, P-2.4, P-2.5, P-3.1, P-3.2, P-3.3, P-3.4, P-3.5, P-3.6, P-3.7, P-3.8, P-3.9, P-3.10, P-3.13**, each test named after its property ID and stating its category (round-trip, invariant, idempotence, oracle) in the docstring (PBT-02 to PBT-05).
+- [x] Example tests next to the properties (PBT-10): each field rule and message at its limits (U1-SEC-7); `safe_next` known attacks (`//evil`, `/\evil`, `https://evil`); time formatting on both DST changeover days and a UTC time on the previous New York day (U1-UX-5); `render_markdown` with `<script>` and `javascript:` links.
+- [x] Import check test: pure modules import no `sqlmodel`, `sqlalchemy`, `fastapi`, `starlette` or `app.clock` (U1-MAINT-1).
 - Traces: PBT-02 to PBT-05, PBT-07, PBT-08, PBT-10.
 
 ### Step 6: Data models

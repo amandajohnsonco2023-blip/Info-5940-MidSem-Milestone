@@ -629,3 +629,19 @@ Before writing any code, commit and push the approved plan on the U1 branch, so 
 **Context**: CONSTRUCTION - Code Generation (U1), Part 1 Steps 7-9 (approval)
 
 ---
+
+## Code Generation (U1) - Part 2 Start
+**Timestamp**: 2026-12-04T19:46:51Z
+**User Input**: "continue"
+**AI Response**: "Starting Code Generation Part 2 for U1 on branch unit/u1-platform-and-access, at plan Step 1 (project structure setup). Steps are checked off in the plan as they finish."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 2 Step 10-11
+
+---
+
+## Code Generation (U1) - Steps 1-4 Done; Design Decisions Recorded
+**Timestamp**: 2026-12-04T19:50:28Z
+**User Input**: (none; continuation)
+**AI Response**: "Step 1: pyproject.toml, uv.lock (Python 3.12.16; FastAPI 0.165.1, Starlette 1.10.0, SQLAlchemy 2.1.9, SQLModel 0.0.50, Pydantic 2.14.4, pydantic-settings 2.16.4, bcrypt 5.1.0, markdown-it-py 4.3.0, tzdata 2026.6, Hypothesis 6.170.28, pytest 9.2.0, ruff 0.17.6), .gitignore, .env.example, package folders. Step 2: HTMX 2.0.11 and Pico 2.1.1 classless taken from their official npm packages (npm integrity verified); versions and SHA-256 recorded in tech-stack-decisions.md 3.6; app.css. Checked HTMX 2.0.11 source: HX-Redirect is handled before swapping, and HX-Retarget changes only the target, so the S3 responseHandling rules are required as designed. Step 3: config.py, clock.py, db.py, logging_setup.py, errors.py (JobAlreadyActive also here), rerun.py. Step 4: pure rules. Design decisions made during coding, documented before continuing (business-rules.md updated): (1) BR-5.2 url_compare_key drops all trailing slashes, because dropping exactly one is not idempotent and would break P-3.8; (2) BR-2.12 safe_next also rejects whitespace and control characters (browsers strip tabs and newlines, so '/\\t/evil' becomes '//evil'); (3) BR-3.4 also rejects all-digits-and-dots hosts that are not valid IPv4 (for example '127.1') and checks IPv4-mapped IPv6 addresses as IPv4. Placement details: select_exam_lectures lives in courses/rules.py (pure) and is re-exported by courses/structure.py; enums in courses/enums.py and jobs/enums.py. Requirements and stories impact check: none (the refinements tighten existing rules; FR-1.4, FR-2.5 and the stories are unchanged)."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 2 Steps 1-4
+
+---

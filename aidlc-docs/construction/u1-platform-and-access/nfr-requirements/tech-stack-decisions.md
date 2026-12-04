@@ -59,8 +59,8 @@
 ### 3.6 Frontend assets (Q10: A, Q12: B)
 | File | Source | Version | License |
 |---|---|---|---|
-| `app/static/htmx.min.js` | htmx.org release download | HTMX 2.x; exact version written here and in a comment in `base.html` when downloaded at Code Generation | 0BSD |
-| `app/static/pico.classless.min.css` | Pico CSS release download | Pico 2.x, classless build; exact version recorded the same way | MIT |
+| `app/static/htmx.min.js` | npm package `htmx.org@2.0.11`, file `dist/htmx.min.js` (npm integrity checked) | **HTMX 2.0.11** (recorded at U1 Code Generation, 2026-12-04); SHA-256 `d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717` | 0BSD |
+| `app/static/pico.classless.min.css` | npm package `@picocss/pico@2.1.1`, file `css/pico.classless.min.css` (npm integrity checked) | **Pico 2.1.1**, classless build (recorded at U1 Code Generation, 2026-12-04); SHA-256 `61207a40ffc02a42d1e50143651c121beab70ed413c934c1ff84fa263ba436b0` | MIT |
 | `app/static/app.css` | Written by the team | n/a | n/a |
 
 No CDN links. `base.html` loads Pico, then `app.css`, then HTMX with `defer`.
