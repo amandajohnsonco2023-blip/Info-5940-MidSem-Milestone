@@ -346,3 +346,40 @@ Please make these updates and log this change, our test results, and these answe
 **Context**: CONSTRUCTION - Functional Design (U1), repository housekeeping
 
 ---
+
+## Session Resumption - U1 Functional Design
+**Timestamp**: 2026-12-04T19:01:54Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point. Our team is ready to begin Construction with U1 Platform and Access. Please ask any questions you have before proceeding."
+**AI Response**: "Read aidlc-state.md: first unchecked item is Functional Design (IN PROGRESS for U1). In u1-platform-and-access-functional-design-plan.md, Steps 1-4 are done and the first unchecked step is Step 5 (collect answers). All 18 [Answer]: tags in Part B are still empty, so the AI asked the team to answer Q1-Q18 and offered a recommended option for each. No design artifacts generated yet. Requirements and stories impact check for this audit entry: none."
+**Context**: CONSTRUCTION - Functional Design (U1), Step 5 awaiting answers
+
+---
+
+## Functional Design (U1) - Answers Received
+**Timestamp**: 2026-12-04T19:06:27Z
+**User Input**: "Here are our answers. Please copy each answer and its reason into the [Answer]: tags.
+
+Q1 A: trim and lowercase so one person can't end up with two accounts.
+Q2 A: a plain 72-byte limit avoids the pitfalls of pre-hashing before bcrypt.
+Q3 A: 7 days is long enough that testers and demo users don't get logged out mid-session.
+Q4 A: Margins runs only on our laptops and we turned off the Security Baseline in Inception, so we'd rather spend effort on the LLM features.
+Q5 A: our team seeds instructor accounts for the demo and hands over the temporary password directly. Password change stays out of scope because no story covers it.
+Q6 A: a fixed term list prevents duplicates like \"fall 2026\" vs \"Fall 2026\".
+Q7 A: 8 characters without look-alike letters are hard to guess and easy to type from a slide.
+Q8 A: a TA who uses a student code by mistake should never lose instructor permissions.
+Q9 A: matches our approved design and README, where TAs get instructor permissions in their course.
+Q10 A: no story covers editing or deleting courses; for the demo we can recreate a course if needed.
+Q11 A: since we now build units in order, U2's URL checker doesn't exist yet. U2 should validate the URL when it fetches the site; please confirm U2's plan covers that.
+Q12 A: a 404 doesn't reveal that a course the user isn't in exists.
+Q13 B: blocking duplicate pending requests costs little and keeps the instructor's request list clean.
+Q14 A: updating lecture rows in place keeps their IDs stable, so note tags survive a refresh (US-3.3).
+Q15 A: course websites often skip lecture numbers, so ranges should tolerate gaps.
+Q16 A: allows parallel work but stops two imports or analyses of the same course from running at the same time.
+Q17 A: a job cut off by a restart should show as failed, not \"running\" forever.
+Q18 A: the latest message plus a step count shows progress during the roughly 2-minute guide generation.
+
+Yes, commit the answered plan now, before you write the design documents."
+**AI Response**: "Copied all 18 answers and reasons into the [Answer]: tags of u1-platform-and-access-functional-design-plan.md and marked Step 5 done. Ambiguity review: no vague answers. Q11 follow-up: no U2 plan file exists yet (U2 starts after U1), but the approved design already requires fetch-time validation: FR-3.2 (requirements.md), C4 safe fetching checked after DNS resolution and on redirects (components.md line 118, services.md), validate_public_url (component-methods.md), and U2's scope and property tests (unit-of-work.md). U2's Functional Design plan must carry this forward. Q13 interpretation point raised: option B as written blocks duplicates per submitting user only; the team's reason mentions the instructor's list, which may imply blocking duplicates across all users. Asked the team to confirm before Step 6. Committed the answered plan as requested. Requirements and stories impact check: none (answers stay within FR-1, FR-2, FR-3.5, FR-3.6, FR-7.1 and US-1.x/2.x/3.5 as written; Q5 and Q10 keep password change and course editing out of scope, which no requirement or story covers)."
+**Context**: CONSTRUCTION - Functional Design (U1), Step 5 complete pending Q13 confirmation
+
+---

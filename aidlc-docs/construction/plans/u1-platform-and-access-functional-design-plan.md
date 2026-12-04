@@ -17,7 +17,8 @@
 - [x] Step 2: Create this plan
 - [x] Step 3: Generate questions (Part B below)
 - [x] Step 4: Store plan
-- [ ] Step 5: Collect answers and analyze for ambiguity (follow-up questions if needed)
+- [x] Step 5: Collect answers and analyze for ambiguity (follow-up questions if needed)
+  - Answers received 2026-12-04 (all 18). No vague answers. Q11 follow-up resolved: U2 design already validates at fetch time (see audit.md). One interpretation point on Q13 raised with the team before Step 6.
 - [ ] Step 6: Generate artifacts in `aidlc-docs/construction/u1-platform-and-access/functional-design/`
   - [ ] `domain-entities.md`: the eight owned tables, fields, constraints, relationships, enums (`CourseRole`, `JoinCodeKind`, `JobKind`, `JobStatus`, `CourseRequestStatus`)
   - [ ] `business-rules.md`: validation limits, account rules, permission matrix, join-code rules, course-request rules, outline replacement, exam-range selection, job lifecycle, error mapping
@@ -45,7 +46,7 @@ B) Store and compare exactly as typed (case-sensitive)
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Trim and lowercase so one person can't end up with two accounts.
 
 ## Question 2
 What field limits should sign-up enforce? (bcrypt only uses the first 72 bytes of a password, so a maximum matters.)
@@ -56,7 +57,7 @@ B) Email max 254 chars; display name 1-100 chars; password 8-128 chars, pre-hash
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. A plain 72-byte limit avoids the pitfalls of pre-hashing before bcrypt.
 
 ## Question 3
 How long should a login session last?
@@ -69,7 +70,7 @@ C) Fixed 30 days from login
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. 7 days is long enough that testers and demo users don't get logged out mid-session.
 
 ## Question 4
 Should login attempts be limited?
@@ -80,7 +81,7 @@ B) Simple in-memory limit: after 5 failed attempts for an email, refuse attempts
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Margins runs only on our laptops and we turned off the Security Baseline in Inception, so we'd rather spend effort on the LLM features.
 
 ## Question 5
 How does the instructor seeding command (US-1.3) get passwords and handle existing accounts?
@@ -93,7 +94,7 @@ C) Same as B, but an existing account's password is overwritten with the one in 
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Our team seeds instructor accounts for the demo and hands over the temporary password directly. Password change stays out of scope because no story covers it.
 
 ### Courses and Membership (C3)
 
@@ -108,7 +109,7 @@ C) Compare exactly as typed
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. A fixed term list prevents duplicates like "fall 2026" vs "Fall 2026".
 
 ## Question 7
 What should join codes look like?
@@ -121,7 +122,7 @@ C) A readable word-based code such as "maple-river-42"
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. 8 characters without look-alike letters are hard to guess and easy to type from a slide.
 
 ## Question 8
 What happens when a member enters a join code whose role is lower than or equal to the role they already have (for example a course instructor enters the student code)?
@@ -132,7 +133,7 @@ B) Set the role to whatever the code grants, even if that is a downgrade
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. A TA who uses a student code by mistake should never lose instructor permissions.
 
 ## Question 9
 Should the course creator (professor) be distinguished from TAs who joined with the instructor code?
@@ -143,7 +144,7 @@ B) Yes: roles `professor` and `ta`, where only the professor can regenerate join
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Matches our approved design and README, where TAs get instructor permissions in their course.
 
 ## Question 10
 Can a course be edited or deleted after creation, and can members be removed? (No story covers this.)
@@ -156,7 +157,7 @@ C) Course instructors can edit fields and remove members; no course delete
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. No story covers editing or deleting courses; for the demo we can recreate a course if needed.
 
 ## Question 11
 How should the course website URL be validated at course creation (US-2.1: "Enter a public http or https URL")?
@@ -167,7 +168,7 @@ B) Call U2's `validate_public_url` (including DNS resolution) at creation and re
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Since we now build units in order, U2's URL checker doesn't exist yet. U2 should validate the URL when it fetches the site; please confirm U2's plan covers that.
 
 ## Question 12
 When a signed-in user opens a course they are not a member of, what should they see?
@@ -178,7 +179,7 @@ B) 403 "You're not a member of this course" with a link to the join page
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. A 404 doesn't reveal that a course the user isn't in exists.
 
 ### Course Requests (C3, US-2.5, US-2.6)
 
@@ -191,7 +192,7 @@ B) Same as A, but a user cannot submit a second open request with the same websi
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B. Blocking duplicate pending requests costs little and keeps the instructor's request list clean.
 
 ### Course Structure and Exam Ranges (C3)
 
@@ -204,7 +205,7 @@ B) Delete and recreate all lectures; U2 remaps tags by lecture number afterwards
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Updating lecture rows in place keeps their IDs stable, so note tags survive a refresh (US-3.3).
 
 ## Question 15
 How should an exam's lecture range and a custom range select lectures (`select_exam_lectures`, `lectures_for_scope`)?
@@ -215,7 +216,7 @@ B) Same as A, but if any number in the range is missing from the outline the sco
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Course websites often skip lecture numbers, so ranges should tolerate gaps.
 
 ### Jobs and Progress (C15)
 
@@ -230,7 +231,7 @@ C) Any member can poll; at most one queued/running job per (course, kind) for ev
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Allows parallel work but stops two imports or analyses of the same course from running at the same time.
 
 ## Question 17
 What should happen to jobs left "running" when the app is restarted (background tasks die with the process)?
@@ -241,7 +242,7 @@ B) Leave them; the page shows them as running until the user retries
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. A job cut off by a restart should show as failed, not "running" forever.
 
 ## Question 18
 What should the job-status partial show while polling?
@@ -254,4 +255,4 @@ C) Only the latest message
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. The latest message plus a step count shows progress during the roughly 2-minute guide generation.
