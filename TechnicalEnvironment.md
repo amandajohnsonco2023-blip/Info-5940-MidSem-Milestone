@@ -18,6 +18,7 @@
 ## 3. Hosting and LLM Provider
 
 - **Local only**: started with `uv run fastapi dev app/main.py`, served at `127.0.0.1:8000`; nothing hosted or deployed
+- **Demo data**: `uv run seed-demo` creates a demo instructor, two demo students and one course with a seeded lecture outline, and prints the logins and join codes, so a fresh laptop has a working course in one command (added 2026-12-04, U1 NFR Requirements Q8)
 - **Google Gemini API** as the only external service, via the official `google-genai` Python SDK
   - **`gemini-3.5-flash-lite`**: every text-generation call: study-guide agent, cited chat, course analysis, site outline extraction, conflict grouping and lecture suggestions. Function calling and structured output are confirmed by a two-call check before U2's NFR Requirements stage.
   - **`gemini-embedding-001`**: embeddings for semantic search
@@ -30,6 +31,7 @@
 - **pytest-cov**, target ≥ 80% on business logic
 - **ruff** for lint and style checks
 - **Hypothesis** for property-based tests (required by the AI-DLC Property-Based Testing extension)
+- **GitHub Actions CI** (`.github/workflows/ci.yml`) on every push and pull request: `ruff check`, then `pytest` with coverage and a fixed-seed Hypothesis profile. CI uses `FakeModelClient` and needs no Gemini key or other secrets (added 2026-12-04, U1 NFR Requirements Q14)
 
 ## 5. Libraries and Services We Are Not Using
 

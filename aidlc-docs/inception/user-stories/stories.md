@@ -85,6 +85,7 @@ As an instructor, I want to create a course page with its name, code, term and p
 - **Given** I am an instructor, **when** I submit a course name, code and term, with an optional website URL, **then** the course is created, I am its course instructor, and student and instructor join codes are generated.
 - **Given** I entered a website URL, **when** the course is created, **then** the website import (US-3.1) starts automatically.
 - **Given** the URL is not a public http/https address, **when** I submit, **then** I see "Enter a public http or https URL" and the course is not created.
+  - *Note (U1 Functional Design, Q11: A, 2026-12-04):* at course creation the URL is checked without a DNS lookup: non-http(s) schemes, `localhost` and private, loopback or link-local IP addresses are refused. A host name that resolves to a private address is caught when U2 imports the site (FR-3.2), not at course creation; the import then fails with a message and the course stays usable.
 
 **Rules**
 - [ ] Only instructor-flagged accounts can create courses

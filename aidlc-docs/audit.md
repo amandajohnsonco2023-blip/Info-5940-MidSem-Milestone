@@ -346,3 +346,310 @@ Please make these updates and log this change, our test results, and these answe
 **Context**: CONSTRUCTION - Functional Design (U1), repository housekeeping
 
 ---
+
+## Session Resumption - U1 Functional Design
+**Timestamp**: 2026-12-04T19:01:54Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point. Our team is ready to begin Construction with U1 Platform and Access. Please ask any questions you have before proceeding."
+**AI Response**: "Read aidlc-state.md: first unchecked item is Functional Design (IN PROGRESS for U1). In u1-platform-and-access-functional-design-plan.md, Steps 1-4 are done and the first unchecked step is Step 5 (collect answers). All 18 [Answer]: tags in Part B are still empty, so the AI asked the team to answer Q1-Q18 and offered a recommended option for each. No design artifacts generated yet. Requirements and stories impact check for this audit entry: none."
+**Context**: CONSTRUCTION - Functional Design (U1), Step 5 awaiting answers
+
+---
+
+## Functional Design (U1) - Answers Received
+**Timestamp**: 2026-12-04T19:06:27Z
+**User Input**: "Here are our answers. Please copy each answer and its reason into the [Answer]: tags.
+
+Q1 A: trim and lowercase so one person can't end up with two accounts.
+Q2 A: a plain 72-byte limit avoids the pitfalls of pre-hashing before bcrypt.
+Q3 A: 7 days is long enough that testers and demo users don't get logged out mid-session.
+Q4 A: Margins runs only on our laptops and we turned off the Security Baseline in Inception, so we'd rather spend effort on the LLM features.
+Q5 A: our team seeds instructor accounts for the demo and hands over the temporary password directly. Password change stays out of scope because no story covers it.
+Q6 A: a fixed term list prevents duplicates like \"fall 2026\" vs \"Fall 2026\".
+Q7 A: 8 characters without look-alike letters are hard to guess and easy to type from a slide.
+Q8 A: a TA who uses a student code by mistake should never lose instructor permissions.
+Q9 A: matches our approved design and README, where TAs get instructor permissions in their course.
+Q10 A: no story covers editing or deleting courses; for the demo we can recreate a course if needed.
+Q11 A: since we now build units in order, U2's URL checker doesn't exist yet. U2 should validate the URL when it fetches the site; please confirm U2's plan covers that.
+Q12 A: a 404 doesn't reveal that a course the user isn't in exists.
+Q13 B: blocking duplicate pending requests costs little and keeps the instructor's request list clean.
+Q14 A: updating lecture rows in place keeps their IDs stable, so note tags survive a refresh (US-3.3).
+Q15 A: course websites often skip lecture numbers, so ranges should tolerate gaps.
+Q16 A: allows parallel work but stops two imports or analyses of the same course from running at the same time.
+Q17 A: a job cut off by a restart should show as failed, not \"running\" forever.
+Q18 A: the latest message plus a step count shows progress during the roughly 2-minute guide generation.
+
+Yes, commit the answered plan now, before you write the design documents."
+**AI Response**: "Copied all 18 answers and reasons into the [Answer]: tags of u1-platform-and-access-functional-design-plan.md and marked Step 5 done. Ambiguity review: no vague answers. Q11 follow-up: no U2 plan file exists yet (U2 starts after U1), but the approved design already requires fetch-time validation: FR-3.2 (requirements.md), C4 safe fetching checked after DNS resolution and on redirects (components.md line 118, services.md), validate_public_url (component-methods.md), and U2's scope and property tests (unit-of-work.md). U2's Functional Design plan must carry this forward. Q13 interpretation point raised: option B as written blocks duplicates per submitting user only; the team's reason mentions the instructor's list, which may imply blocking duplicates across all users. Asked the team to confirm before Step 6. Committed the answered plan as requested. Requirements and stories impact check: none (answers stay within FR-1, FR-2, FR-3.5, FR-3.6, FR-7.1 and US-1.x/2.x/3.5 as written; Q5 and Q10 keep password change and course editing out of scope, which no requirement or story covers)."
+**Context**: CONSTRUCTION - Functional Design (U1), Step 5 complete pending Q13 confirmation
+
+---
+
+## Functional Design (U1) - Q13 Clarification
+**Timestamp**: 2026-12-04T19:09:19Z
+**User Input**: "B as written"
+**AI Response**: "Recorded in the plan: Q13 is option B as written; a user cannot have two open requests with the same website URL, but different users may each request the same course. Proceeding to Step 6 (generate functional design artifacts). Requirements and stories impact check: none (FR-2.5 and US-2.5 allow this)."
+**Context**: CONSTRUCTION - Functional Design (U1), Step 5 ambiguity resolved
+
+---
+
+## Functional Design (U1) - Artifacts Generated
+**Timestamp**: 2026-12-04T19:13:11Z
+**User Input**: (none; continuation after "B as written")
+**AI Response**: "Generated four artifacts in aidlc-docs/construction/u1-platform-and-access/functional-design/: domain-entities.md (7 enums, 8 tables with constraints, value objects), business-rules.md (BR-1 to BR-9: normalization, accounts and sessions, seeding, courses, join codes, course requests, structure and scopes, permission matrix and error mapping, jobs, safe rendering; section 10 Testable Properties P-1.x to P-15.x per PBT-01), business-logic-model.md (flows for every U1 story plus startup, job run, poll and recovery; story traceability), frontend-components.md (pages, routes, context, HTMX job-status partial, form validation). Design decisions made within the answered questions and recorded in the artifacts: exams matched by name key on refresh (IDs kept); an exam with one bound or first > last is stored with no range; WholeCourseScope only without a schedule (FR-7.1); seeding validates the whole file before any change; safe_next prevents open redirects after login; logout is POST only. Updated component-methods.md for three contract details: require_member returns 404 for non-members (Q12); replace_structure gains before_remove hook and returns StructureChange (Q14, so U2 can mark notes Re-tag needed before lecture rows are deleted); JobService.create raises JobAlreadyActive (Q16). Requirements and stories impact check: requirements.md none. stories.md: one point raised with the team. US-2.1's third scenario says a non-public URL is refused at course creation; under Q11: A, U1 refuses non-http(s) URLs, localhost and private IP literals at creation, but a host name that resolves to a private address is refused only when U2 fetches the site. No story changed; asked the team whether to add a note to US-2.1. PBT compliance: PBT-01 compliant; PBT-02 to PBT-10 N/A at this stage."
+**Context**: CONSTRUCTION - Functional Design (U1), Steps 6-7; approval prompt presented
+
+---
+
+## Functional Design (U1) - Team Review and Requested Changes
+**Timestamp**: 2026-12-04T19:16:31Z
+**User Input**: "We reviewed the U1 functional design. Our answers to your decisions:
+
+1. Exams on refresh: agreed. When an exam can't be picked as a scope because its lecture range is incomplete or backwards, show a short reason next to it (for example \"Lecture range incomplete on the course website\") so students know why.
+2. Whole course scope only without a schedule: agreed, this matches FR-7.1. Students in scheduled courses can still choose a custom range covering all lectures.
+3. Seeding validates the whole CSV first: agreed, so a bad row never leaves a half-imported set of accounts.
+4. Login redirect only to pages inside Margins: agreed, this prevents open redirects.
+5. Logout via a form post: agreed.
+
+US-2.1: yes, add a note that a hostname resolving to a private address is caught when U2 imports the site, not at course creation. Our Q11 answer split the check between U1 and U2, and the story should say so.
+
+Please make these updates and log our answers, the US-2.1 change, and your earlier updates to component-methods.md in audit.md."
+**AI Response**: "Applied the requested changes. (1) Exam range reasons: new enum ExamRangeStatus (complete, not_listed, incomplete, unclear) and Exam.range_status field (domain-entities.md); BR-6.3 now classifies ranges with the pure function classify_exam_range; BR-6.10 and frontend-components.md show the reason next to an exam that cannot be picked (\"Lecture range not listed / incomplete / unclear on the course website\"), and U4's scope picker reuses it; new property P-3.13 (Invariant, Oracle); business-logic-model.md lists the new helper. (2) BR-6.17 notes that students in a scheduled course can choose a custom range from the first to the last lecture. (3)-(5) Agreed as designed; no change. US-2.1 in stories.md: added a note under the third scenario: at course creation the URL is checked without a DNS lookup (non-http(s) schemes, localhost and private, loopback or link-local IP addresses are refused); a host name resolving to a private address is caught when U2 imports the site (FR-3.2), and the course stays usable. Scenario text and acceptance unchanged."
+**Context**: CONSTRUCTION - Functional Design (U1), changes requested during review
+
+### Earlier update to component-methods.md (made 2026-12-04 while generating the U1 artifacts)
+| Method | Change | Reason |
+|---|---|---|
+| `require_member` | Comment changed from 403 to 404 for non-members | Q12: A, do not reveal that a course exists |
+| `CourseStructureService.replace_structure` | New optional argument `before_remove: Callable[[list[int]], None]`; return type `StructureChange` instead of `None`; comment on matching lectures by number | Q14: A; U2 must mark notes tagged to removed lectures \"Re-tag needed\" in the same transaction, before lecture rows are deleted (BR-6.4, BR-6.5) |
+| `JobService.create` | Comment: raises `JobAlreadyActive(job_id)` for `site_import` / `course_analysis` when one is active | Q16: A (BR-8.4) |
+
+**Requirements and stories impact check:** stories.md changed with the team's approval (US-2.1 note only; no scenario, priority or acceptance change). requirements.md: no impact; FR-2.1 and FR-3.2 already describe the URL rules, and FR-7.1 already limits whole-course scope to courses without a schedule. Exam reasons add display text only, within FR-3.3 and FR-7.1.
+
+---
+
+## Functional Design (U1) - Approval
+**Timestamp**: 2026-12-04T19:17:27Z
+**User Input**: "Approve & Continue"
+**AI Response**: "Recorded approval of the U1 functional design (domain-entities.md, business-rules.md, business-logic-model.md, frontend-components.md in construction/u1-platform-and-access/functional-design/). Marked plan Steps 8-9 done and updated aidlc-state.md (U1 Functional Design approved; current stage NFR Requirements - U1). Starting NFR Requirements for U1: loaded construction/nfr-requirements.md and created the U1 NFR requirements plan with questions. Requirements and stories impact check: none."
+**Context**: CONSTRUCTION - Functional Design (U1) approved; NFR Requirements (U1) started
+
+---
+
+## NFR Requirements (U1) - Plan Created
+**Timestamp**: 2026-12-04T19:18:03Z
+**User Input**: (none; continuation after "Approve & Continue")
+**AI Response**: "Created construction/plans/u1-platform-and-access-nfr-requirements-plan.md with 16 questions: password hashing library and cost, session cookie implementation, CSRF, email validation, SQLite settings, schema changes, demo data command, logging, HTMX delivery, date display, styling, Hypothesis profiles (PBT-08/PBT-09), CI (none exists in the repository), coverage scope, version pinning. Decisions already fixed by NFR-1 to NFR-7 and TechnicalEnvironment.md are listed in the plan and not asked again. Requirements and stories impact check: none from the plan itself; answers to Q8 (demo data command) and Q14 (CI) may require TechnicalEnvironment.md updates, to be raised after the answers."
+**Context**: CONSTRUCTION - NFR Requirements (U1), Steps 1-4; waiting for answers
+
+---
+
+## Repository - Commit and Push
+**Timestamp**: 2026-12-04T19:19:44Z
+**User Input**: "Please commit and push all current changes to the repository."
+**AI Response**: "Committed all current changes on branch u1-platform-and-access (approved U1 functional design artifacts, US-2.1 note, component-methods.md updates, U1 NFR requirements plan, state and audit updates) and pushed to origin, using the same commit identity as the earlier commits on this branch. Requirements and stories impact check for this audit entry: none."
+**Context**: CONSTRUCTION - NFR Requirements (U1), repository housekeeping
+
+---
+
+## Session Resumption - NFR Requirements (U1)
+**Timestamp**: 2026-12-04T19:20:26Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point.Our team is ready to begin Construction with U1 Platform and Access. Please ask any questions you have before proceeding."
+**AI Response**: "Read aidlc-state.md. Construction for U1 is already under way: U1 Functional Design is approved, and the first unchecked stage is NFR Requirements (U1). In construction/plans/u1-platform-and-access-nfr-requirements-plan.md, Steps 1-4 are done and the first unchecked step is Step 5 (collect answers). All 16 [Answer]: tags in Part B are empty. Asked the team to fill them in the plan file (questions stay in the .md file, not in chat). No new questions added. Requirements and stories impact check: none."
+**Context**: CONSTRUCTION - NFR Requirements (U1), Step 5; waiting for answers
+
+---
+
+## NFR Requirements (U1) - Answers Received
+**Timestamp**: 2026-12-04T19:21:57Z
+**User Input**: "Here are our answers. Please copy each answer and its reason into the [Answer]: tags.
+
+Q1 A: passlib is unmaintained and breaks with recent bcrypt, so we use bcrypt directly.
+Q2 A: cost 12 is safe for real logins; cost 4 in tests keeps the suite fast.
+Q3 A: Starlette sessions plus our 7-day check is enough. Refusing a short SESSION_SECRET at startup protects teammates from a weak .env.
+Q4 A: the app runs only on our laptops and the Security Baseline is off, so SameSite cookies plus POST-only changes are enough.
+Q5 A: the simple rule from Functional Design, with no extra dependency.
+Q6 A: background jobs write while pages read, and we don't want \"database is locked\" errors during the demo.
+Q7 A: demo data is disposable, so rebuilding the database is simpler than setting up Alembic.
+Q8 A: a one-command demo course makes the fresh-laptop README test and the video demo much easier. Yes, update TechnicalEnvironment.md to mention it.
+Q9 A: console logging at INFO, and never log passwords, session secrets, or API keys.
+Q10 A: a committed HTMX copy works offline and keeps all five laptops on the same version.
+Q11 A: our users are at Cornell, so show times in America/New_York.
+Q12 B: Pico.css gives a polished look with almost no styling work, which matters for the demo.
+Q13 A: a fixed-seed profile makes failing property tests reproducible (PBT-08).
+Q14 A: add a GitHub Actions workflow so property tests run in CI as PBT-08 requires. CI must use FakeModelClient and need no Gemini key or other secrets. Yes, update TechnicalEnvironment.md to mention it.
+Q15 A: services and pure logic are what NFR-5 means by business logic.
+Q16 A: minimum versions in pyproject.toml and exact versions in uv.lock keep all five laptops identical."
+**AI Response**: "Copied each answer letter and reason into the 16 [Answer]: tags of construction/plans/u1-platform-and-access-nfr-requirements-plan.md and marked Step 5 done. Ambiguity review: no vague answers; no follow-up questions needed. Proceeding to Step 6 (generate nfr-requirements.md and tech-stack-decisions.md) and the TechnicalEnvironment.md updates the team approved for Q8 and Q14."
+**Context**: CONSTRUCTION - NFR Requirements (U1), Step 5 complete
+
+---
+
+## NFR Requirements (U1) - Artifacts Generated; Approval Prompt
+**Timestamp**: 2026-12-04T19:24:06Z
+**User Input**: (none; continuation after the team's answers)
+**AI Response**: "Generated construction/u1-platform-and-access/nfr-requirements/nfr-requirements.md (performance, security, reliability, logging, usability, maintainability and testing requirements, each with a check and a trace to NFR-x, BR-x, P-x or Q-x) and tech-stack-decisions.md (dependency bounds, component settings, Hypothesis profiles, coverage, CI, alternatives not chosen). Decisions made in this stage beyond the 16 answers, flagged for team review: (1) pydantic-settings for loading and validating settings (enforces the 32-character SESSION_SECRET); (2) tzdata on Windows only, for America/New_York; (3) seed-demo uses fixed demo passwords listed in the README, and goes through seed_instructors, CourseService and replace_structure; (4) Pico classless build v2 and HTMX 2.x, exact versions recorded at Code Generation; (5) ruff rule set. Updated TechnicalEnvironment.md as approved: demo data command (section 3) and GitHub Actions CI (section 4). Marked plan Steps 6-7 done; updated aidlc-state.md. Requirements and stories impact check: no conflict with requirements.md or stories.md; seed-demo keeps US-1.3 / FR-1.3 because it flags the instructor through the seeding code. Asked the team whether to add a D11 row to requirements.md section 5 recording the TechnicalEnvironment.md changes (not changed yet). Presented the NFR Requirements completion message and asked for approval."
+**Context**: CONSTRUCTION - NFR Requirements (U1), Steps 6-7; waiting for approval (Step 8)
+
+---
+
+## NFR Requirements (U1) - Changes Requested During Review
+**Timestamp**: 2026-12-04T19:26:09Z
+**User Input**: "We reviewed the U1 NFR requirements. Our answers:
+
+1. pydantic-settings: agreed.
+2. tzdata: please add it on every platform, not only Windows. Our team runs on a Chromebook Linux container, and minimal Linux and CI images can lack the time zone database. It's a tiny dependency, so we'd rather not risk a time zone error during the fresh-laptop README test.
+3. seed-demo fixed passwords: agreed, since they keep the README test and video repeatable. Make sure the README labels them as local demo passwords only.
+4. Recording HTMX and Pico versions at Code Generation: agreed.
+
+Timed tests: the limits are right, but the tests may fail randomly on slower laptops like our Chromebook or on shared GitHub Actions runners. Please give the timing checks a safety margin in CI (for example 3x the target), so a slow machine doesn't fail the build when the app is actually fine.
+
+D11: yes, add the row to the decisions table in requirements.md.
+
+Please make these updates and log our answers in audit.md."
+**AI Response**: "Applied the requested changes. (1) pydantic-settings and (4) asset versions: agreed, no change. (2) tech-stack-decisions.md: tzdata is now a dependency on every platform (no Windows marker), with the reason; section 3.7 updated. (3) nfr-requirements.md U1-MAINT-4: the README labels the fixed demo passwords as local demo passwords only, the command prints the same warning, and Build and Test checks the README label. Timed tests: new U1-TEST-7; U1-PERF-2 and U1-PERF-3 keep their 1 s and 0.1 s targets, multiplied by TIMING_MARGIN (default 1; CI sets 3; a teammate on a slow machine may set it locally); each timed test takes the fastest of 3 runs after a warm-up, and failures print the measured time, target and margin. tech-stack-decisions.md CI step 5 sets TIMING_MARGIN=3. requirements.md section 5: added row D11 (seed-demo command and GitHub Actions CI; source U1 NFR Q8: A and Q14: A, PBT-08; documents changed: TechnicalEnvironment.md sections 3 and 4). Requirements and stories impact check: requirements.md changed only by the approved D11 row; no FR or NFR text changed; stories.md not affected. Re-presented the NFR Requirements completion message and asked for approval."
+**Context**: CONSTRUCTION - NFR Requirements (U1), changes requested during review; waiting for approval
+
+---
+
+## NFR Requirements (U1) - Approval
+**Timestamp**: 2026-12-04T19:27:44Z
+**User Input**: "Approve & Continue"
+**AI Response**: "Recorded approval of the U1 NFR requirements (nfr-requirements.md and tech-stack-decisions.md in construction/u1-platform-and-access/nfr-requirements/). Marked plan Steps 8-9 done and updated aidlc-state.md (U1 NFR Requirements approved; current stage NFR Design - U1). Starting NFR Design for U1: loaded construction/nfr-design.md and created construction/plans/u1-platform-and-access-nfr-design-plan.md with 12 questions covering all five required categories (resilience: job executor, concurrency, retries; scalability: N/A except job concurrency, with justification; performance: polling stop, indexes; security: HTMX signed-out redirect, single active job race, join-code uniqueness, log redaction; logical components: transaction boundary, HTMX error responses, clock and settings injection). Requirements and stories impact check: none from the plan; Q1 option A would change JobRunner.start in component-methods.md and Q8 option B would change domain-entities.md, to be raised after the answers."
+**Context**: CONSTRUCTION - NFR Requirements (U1) approved; NFR Design (U1) Steps 1-4; waiting for answers
+
+---
+
+## Repository - Commit and Push
+**Timestamp**: 2026-12-04T19:29:41Z
+**User Input**: "Please commit and push all current changes to the repository."
+**AI Response**: "Committed all current changes on branch u1-platform-and-access (U1 NFR requirements plan with answers, nfr-requirements.md, tech-stack-decisions.md, TechnicalEnvironment.md seed-demo and CI notes, requirements.md D11 row, U1 NFR design plan, state and audit updates) and pushed to origin, using the same commit identity as the earlier commits on this branch. Requirements and stories impact check for this audit entry: none."
+**Context**: CONSTRUCTION - NFR Design (U1), repository housekeeping
+
+---
+
+## Session Resumption - NFR Design (U1)
+**Timestamp**: 2026-12-04T19:31:15Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point."
+**AI Response**: "Read aidlc-state.md: first unchecked stage is NFR Design (U1), in progress. Opened construction/plans/u1-platform-and-access-nfr-design-plan.md: Steps 1-4 done; first unchecked step is Step 5 (collect answers). All 12 [Answer]: tags (Q1-Q12) are still empty, so the stage cannot proceed. Asked the team to fill in the answers in the plan file (or reply with them in chat). No files other than audit.md changed."
+**Context**: CONSTRUCTION - NFR Design (U1), resuming at Step 5; waiting for answers
+
+---
+
+## NFR Design (U1) - Team Answers Received
+**Timestamp**: 2026-12-04T19:33:39Z
+**User Input**: "Here are our answers. Please copy each answer and its reason into the [Answer]: tags.
+
+Q1 A: a thread pool owned by JobRunner keeps 2-minute jobs independent of the request that started them. Please update JobRunner.start in component-methods.md and log that change in audit.md.
+Q2 A: 4 workers is plenty at demo scale. Because it's a setting (JOB_MAX_WORKERS), we can lower it later if the Gemini free-tier rate limits or a slower laptop like our Chromebook need it.
+Q3 A: no automatic retries in U1. The Gemini client in U2 will handle retries for model calls, and retrying at both levels could multiply our API usage. Users can click retry.
+Q4 A: the final partial simply leaves out the polling trigger, so polling stops without extra JavaScript.
+Q5 A: only the indexes U1's queries actually use; later units add their own.
+Q6 A: HX-Redirect sends a signed-out user to the login page instead of swapping a login form into part of a page.
+Q7 A: a partial unique index enforces one active job per course and kind in the database itself, which also covers two quick clicks. JobAlreadyActive lets us show the running job, as decided in Functional Design Q16.
+Q8 A: unique indexes plus a check against both columns keeps join codes in the courses table, so domain-entities.md doesn't need a new table.
+Q9 A: a redacting log filter is a safety net for the log-capture test from NFR Requirements.
+Q10 A: one save per use case keeps each action all-or-nothing.
+Q11 A: 422 for form errors and a shared #flash area for other errors. HTMX 2 does not swap 4xx responses by default, so the design must configure HTMX to swap 422 responses into the form, and include a test that a failed sign-up shows its error message on the page.
+Q12 A: an injectable Clock and get_settings() let tests check the 7-day session rule and the SESSION_SECRET minimum without waiting or editing .env."
+**AI Response**: "Received answers Q1-Q12 (all A). Copying each answer and reason into the plan's [Answer]: tags, then updating JobRunner.start in component-methods.md as requested."
+**Context**: CONSTRUCTION - NFR Design (U1), Step 5 (collect answers)
+
+---
+
+## NFR Design (U1) - Answers Recorded; component-methods.md Updated; Artifacts Generated; Approval Prompt
+**Timestamp**: 2026-12-04T19:36:59Z
+**User Input**: (none; continuation after the team's answers)
+**AI Response**: "Copied each answer letter and reason into the 12 [Answer]: tags of construction/plans/u1-platform-and-access-nfr-design-plan.md and marked Step 5 done. Ambiguity review: no vague answers; no follow-up questions needed. Changed inception/application-design/component-methods.md C15 as the team asked for Q1: JobRunner.start(background: BackgroundTasks, job, work) became JobRunner.start(job, work), called after the job row is committed and submitting to a ThreadPoolExecutor owned by JobRunner (JOB_MAX_WORKERS, default 4); added JobRunner.shutdown(). Generated construction/u1-platform-and-access/nfr-design/nfr-design-patterns.md (resilience R1-R6, scalability, performance P1-P4, security S1-S7, testability T1-T4, traceability) and logical-components.md (ASCII component diagram with text alternative, L1-L12, key interactions, test fixtures, extension compliance). Design decisions beyond the answers, flagged for team review: D1 queued jobs show 'Waiting to start...' (BR-8.8 and frontend-components.md section 5 not changed yet); D2 add_event refuses to run with uncommitted changes; D3 uniqueness races retried at the use-case level, no savepoints; D4 no duplicate indexes where a unique constraint already leads with the column, plus Membership(course_id) for the members page; D5 U1 core forms use hx-post on top of a normal POST form (frontend-components.md not changed yet); D6 queued jobs cancelled at shutdown stay queued until startup recovery. Other documents that still mention BackgroundTasks, not changed (team decision needed): component-methods.md start_import, SourceService add/replace, GuideService.start_generation, CoverageService.start_analysis signatures; components.md C15; application-design.md AD-9; business-logic-model.md 6.1 step 4. Requirements and stories impact check: no change needed to requirements.md or stories.md (FR-7.5 progress is consistent with D1). Marked plan Steps 6-7 done; updated aidlc-state.md. Presented the NFR Design completion message and asked for approval."
+**Context**: CONSTRUCTION - NFR Design (U1), Steps 5-7; waiting for approval (Step 8)
+
+---
+
+## NFR Design (U1) - Team Review Answers
+**Timestamp**: 2026-12-04T19:38:03Z
+**User Input**: "We reviewed the U1 NFR design. Yes, please update all of them so the documents stay consistent with the thread-pool decision: the background parameters in component-methods.md, components.md C15, application-design.md AD-9, and business-logic-model.md 6.1 step 4.
+
+Our answers to your decisions:
+D1: agreed. Update BR-8.8 and frontend-components.md to include "Waiting to start..." for queued jobs.
+D2: agreed. Progress events should never save half a use case.
+D3: agreed, but cap the rerun at a small fixed number of attempts (for example 3) and then show a clear error, so a persistent collision can never loop forever.
+D4: agreed, no duplicate indexes.
+D5: agreed. Forms that still work without JavaScript are a good fallback for the demo.
+D6: agreed.
+
+Please make these updates and log our answers in audit.md."
+**AI Response**: "Received the team's review. Applying the requested document updates (see next entry)."
+**Context**: CONSTRUCTION - NFR Design (U1), changes requested during review
+
+---
+
+## NFR Design (U1) - Review Changes Applied; Approval Prompt
+**Timestamp**: 2026-12-04T19:39:25Z
+**User Input**: (none; continuation of the team's review entry above)
+**AI Response**: "Applied the team's review. Thread-pool consistency: component-methods.md (removed the background: BackgroundTasks parameter from SiteImportService.start_import, SourceService.upload and replace_file, GuideService.start_generation, CoverageService.start_analysis; added a convention line: services that start jobs take the app's JobRunner in their constructor and call JobRunner.start(job, work) after committing the job row); components.md C15 (thread pool, JobRunner.start(job, work), shutdown()); application-design.md AD-9 (thread pool owned by JobRunner, noting the change from BackgroundTasks in U1 NFR Design Q1/Q2); business-logic-model.md 6.1 step 4. D1: BR-8.8, frontend-components.md section 5 and business-logic-model.md 6.3 now show 'Waiting to start...' while queued. D2, D4, D6: agreed, no further change. D3: added BR-11.1 (new section 11 'Concurrent Saves' at the end of business-rules.md, so section 10 Testable Properties keeps its number): a use case reruns at most 3 times, then RetryLimitReached, nothing saved, 409 with the message 'This couldn't be saved because of a change made at the same moment. Please try again.'; added the 409 row to business rules 7.2; BR-4.2 references the cap; nfr-design-patterns.md R5, S3 (htmx-config now swaps 409 into #flash), S5, S6, traceability and section 7 updated; logical-components.md L6, L8 and the diagram's handler list updated (box widths re-checked). D5: frontend-components.md has a Forms note (POST form plus hx-post, 422 partial, 303 or HX-Redirect), the #flash area and partials/error_message.html; nfr-requirements.md U1-UX-4 wording updated to match. Requirements and stories impact check: no change needed to requirements.md or stories.md. Re-presented the NFR Design completion message and asked for approval."
+**Context**: CONSTRUCTION - NFR Design (U1), review changes applied; waiting for approval (Step 8)
+
+---
+
+## NFR Design (U1) - Approval
+**Timestamp**: 2026-12-04T19:40:54Z
+**User Input**: "I approve. Please commit and push all current changes to the repository."
+**AI Response**: "Recorded approval of the U1 NFR design (nfr-design-patterns.md and logical-components.md in construction/u1-platform-and-access/nfr-design/). Marked plan Steps 8-9 done and updated aidlc-state.md (U1 NFR Design approved; current stage Code Generation - U1, not started). Committed all current changes on branch u1-platform-and-access and pushed to origin, using the same commit identity as the earlier commits on this branch. Requirements and stories impact check for this entry: none."
+**Context**: CONSTRUCTION - NFR Design (U1) approved; repository commit and push
+
+---
+
+## Code Generation (U1) - Start
+**Timestamp**: 2026-12-04T19:41:22Z
+**User Input**: "continue"
+**AI Response**: "Starting Code Generation for U1 Platform and Access, Part 1 (Planning). Loaded construction/code-generation.md; reading the unit design artifacts, the unit story map and the PBT extension rules to build the code generation plan."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 1 Step 1
+
+---
+
+## Code Generation (U1) - Plan Created; Approval Prompt
+**Timestamp**: 2026-12-04T19:43:29Z
+**User Input**: (none; continuation of "continue")
+**AI Response**: "Created construction/plans/u1-platform-and-access-code-generation-plan.md (single source of truth for U1 Code Generation): unit context, story table and checklist (US-1.1, 1.2, 1.3, 2.1, 2.2, 2.3, 3.5 U1 part, 2.4, 2.5, 2.6), dependencies (none on other units), interfaces provided to later units, owned tables, code layout, 18 steps (project setup, static assets, core infrastructure, pure rules and tests, models, services and jobs and tests, business logic summary, web layer, templates, route tests, web summary, CP1 integration test, README, CI workflow, local verification, unit summary), property-to-test map and PBT compliance plan. Plan-level decisions flagged for review: (a) models per package, (b) can() in app/web/permissions.py, (c) app/demo/ package for seed-demo, (d) tests grouped by layer, (e) no repository layer or migrations. Step 1 runs uv lock (network) and Step 2 downloads HTMX 2.x and Pico 2.x release files. Requirements and stories impact check: none. Asked the team to approve the plan."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 1 Steps 1-6; waiting for approval (Step 7)
+
+---
+
+## Code Generation (U1) - Plan Approval with Confirmations
+**Timestamp**: 2026-12-04T19:45:54Z
+**User Input**: "We reviewed the U1 code generation plan and approve it, with these confirmations first:
+
+1. Functional Design listed 23 testable properties and this plan says 25. Please confirm where the 2 extra come from.
+2. Confirm .env.example includes GEMINI_API_KEY, SESSION_SECRET, JOB_MAX_WORKERS, GEMINI_MODEL=gemini-3.5-flash-lite, and GEMINI_EMBEDDING_MODEL=gemini-embedding-001, with placeholder values for the secrets.
+3. Confirm tzdata is a dependency on every platform, not only Windows.
+4. Following our decision of one branch per unit, create a branch for U1 (for example unit/u1-platform-and-access) before writing code, so a teammate can review it in a pull request before it merges to main.
+5. Choices (a) through (e) are fine.
+
+Before writing any code, commit and push the approved plan on the U1 branch, so nothing is lost if this session is interrupted."
+**AI Response**: "1. Counted the Testable Properties table in business-rules.md section 10: 24 properties (P-1.1, P-1.2; P-2.1 to P-2.6; P-3.1 to P-3.13; P-15.1 to P-15.3), the same set U1-TEST-3 lists. The '25' was a miscount in the AI's chat summary only; the plan file maps exactly these 24 and adds none. The team's count of 23 is also one short. Added an explicit count line to plan section 3. 2. Made Step 1 explicit: .env.example lists SESSION_SECRET and GEMINI_API_KEY with placeholder values, JOB_MAX_WORKERS=4, GEMINI_MODEL=gemini-3.5-flash-lite, GEMINI_EMBEDDING_MODEL=gemini-embedding-001, BCRYPT_ROUNDS=12 and DATABASE_URL; Settings uses the same model defaults. 3. Confirmed: tech-stack-decisions.md lists tzdata on every platform; Step 1 now says it is added without a platform marker. 4. Creating branch unit/u1-platform-and-access from the current HEAD before any code. 5. Choices (a)-(e) recorded as approved. Recording plan approval (Part 1 Steps 7-9), then committing and pushing the plan on the new branch before Part 2."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 1 Steps 7-9 (approval)
+
+---
+
+## Code Generation (U1) - Part 2 Start
+**Timestamp**: 2026-12-04T19:46:51Z
+**User Input**: "continue"
+**AI Response**: "Starting Code Generation Part 2 for U1 on branch unit/u1-platform-and-access, at plan Step 1 (project structure setup). Steps are checked off in the plan as they finish."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 2 Step 10-11
+
+---
+
+## Code Generation (U1) - Steps 1-4 Done; Design Decisions Recorded
+**Timestamp**: 2026-12-04T19:50:28Z
+**User Input**: (none; continuation)
+**AI Response**: "Step 1: pyproject.toml, uv.lock (Python 3.12.16; FastAPI 0.165.1, Starlette 1.10.0, SQLAlchemy 2.1.9, SQLModel 0.0.50, Pydantic 2.14.4, pydantic-settings 2.16.4, bcrypt 5.1.0, markdown-it-py 4.3.0, tzdata 2026.6, Hypothesis 6.170.28, pytest 9.2.0, ruff 0.17.6), .gitignore, .env.example, package folders. Step 2: HTMX 2.0.11 and Pico 2.1.1 classless taken from their official npm packages (npm integrity verified); versions and SHA-256 recorded in tech-stack-decisions.md 3.6; app.css. Checked HTMX 2.0.11 source: HX-Redirect is handled before swapping, and HX-Retarget changes only the target, so the S3 responseHandling rules are required as designed. Step 3: config.py, clock.py, db.py, logging_setup.py, errors.py (JobAlreadyActive also here), rerun.py. Step 4: pure rules. Design decisions made during coding, documented before continuing (business-rules.md updated): (1) BR-5.2 url_compare_key drops all trailing slashes, because dropping exactly one is not idempotent and would break P-3.8; (2) BR-2.12 safe_next also rejects whitespace and control characters (browsers strip tabs and newlines, so '/\\t/evil' becomes '//evil'); (3) BR-3.4 also rejects all-digits-and-dots hosts that are not valid IPv4 (for example '127.1') and checks IPv4-mapped IPv6 addresses as IPv4. Placement details: select_exam_lectures lives in courses/rules.py (pure) and is re-exported by courses/structure.py; enums in courses/enums.py and jobs/enums.py. Requirements and stories impact check: none (the refinements tighten existing rules; FR-1.4, FR-2.5 and the stories are unchanged)."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 2 Steps 1-4
+
+---
+
+## Code Generation (U1) - Steps 5-7 Done; Interface Details Recorded
+**Timestamp**: 2026-12-04T19:58:13Z
+**User Input**: (none; continuation)
+**AI Response**: "Step 5: Hypothesis profiles, tests/strategies.py, 17 property tests (P-1.1, P-1.2, P-2.1, P-2.2, P-2.4, P-2.5, P-3.1 to P-3.10, P-3.13) and example tests; 138 tests pass under dev and ci profiles; ruff clean. Committed and pushed (362aba8). Step 6: models with UTCDateTime (SQLite keeps no offset), constraints and the P3 indexes (schema checked), value objects, forms with exact BR messages via app/forms.py parse_form. Step 7: AccountService, seeding, CourseService, MembershipService, CourseRequestService, CourseStructureService, JobService, JobRunner with InlineExecutor, seed-demo service and both CLIs. Interface details decided while coding and recorded before Step 8: work functions return result_ref (component-methods JobRunner.start; business-logic-model 6.2); join_by_code returns JoinResult(course, membership, message); added AccountService.find_by_email, seed_instructor_rows (used by seed-demo), CourseRequestService.list_mine and get_open, CourseStructureService.get_lecture_page, JobService.mark_running and recover_interrupted; seed command is 'uv run seed-instructors' (business-logic-model 2.5); term order within a year Winter, Spring, Summer, Fall (business-logic-model 3.2); EmailTaken, CourseExists, duplicate request and already-handled are ValidationFailed subclasses (business rules 7.2). Open item for review: U1-PERF-2 mentions a 'members' page, but frontend-components.md has no members page, so none was built. Requirements and stories impact check: none."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 2 Steps 5-7
+
+---

@@ -1,0 +1,62 @@
+[project]
+name = "margins"
+version = "0.1.0"
+description = "Margins: students pool lecture notes; an AI agent builds cited study guides."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi[standard]>=0.115",
+    "sqlmodel>=0.0.22",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "bcrypt>=4.2",
+    "itsdangerous>=2.2",
+    "markdown-it-py>=3.0",
+    # Time zone database for zoneinfo on every platform (America/New_York display).
+    "tzdata>=2024.1",
+]
+
+[project.scripts]
+seed-instructors = "app.accounts.cli:main"
+seed-demo = "app.demo.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=5.0",
+    "hypothesis>=6.115",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S311", "S307", "S301"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests may use plain random strategies and assert freely.
+"tests/**" = ["S311"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "timed: route timing tests (limits scaled by TIMING_MARGIN)",
+]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/main.py", "app/*/routes.py", "app/*/request_routes.py", "app/*/cli.py", "app/*/__main__.py"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true

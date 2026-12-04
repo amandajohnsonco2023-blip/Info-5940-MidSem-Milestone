@@ -6,6 +6,7 @@ Method signatures for each component, with one-line purposes and input/output ty
 
 **Conventions**
 - Services take a SQLModel `Session` in their constructor (Q8: A): `NoteService(session)`.
+- Services that start background jobs also take the app's `JobRunner` in their constructor (`SiteImportService(session, runner)`) and call `JobRunner.start(job, work)` after the job row is committed (U1 NFR Design Q1: A). No method takes FastAPI `BackgroundTasks`.
 - `viewer: User` is the signed-in user. Services re-check the specific permission and raise `PermissionDenied`, `NotFound` or `ValidationFailed`; C1 maps these to HTTP 403, 404 and 422.
 - `PublicSource` is the anonymity-safe view from C5. Templates and agent tools never receive a raw `Source` with the uploader's name.
 - Types in `CamelCase` without a prefix are Pydantic models or SQLModel tables to be detailed in Functional Design.
@@ -22,7 +23,8 @@ def require_user(user: User | None = Depends(get_current_user)) -> User
 def require_instructor_flag(user: User = Depends(require_user)) -> User
     # 403 unless the account has the seeded instructor flag.
 def require_member(course_id: int, user: User = Depends(require_user), session: Session = ...) -> CourseContext
-    # 403 unless the user belongs to the course; returns CourseContext(course, user, role).
+    # 404 unless the user belongs to the course (does not reveal that the course exists; U1 Q12: A);
+    # returns CourseContext(course, user, role).
 def require_course_instructor(ctx: CourseContext = Depends(require_member)) -> CourseContext
     # 403 unless role is course instructor (professor or TA).
 def login_user(response: Response, user: User) -> None
@@ -38,10 +40,14 @@ class AccountService:
     def sign_up(self, form: SignUpForm) -> User                      # student account; raises EmailTaken
     def authenticate(self, email: str, password: str) -> User | None # None on any failure (one generic message)
     def get(self, user_id: int) -> User
+    def find_by_email(self, email: str) -> User | None              # added at U1 Code Generation
 
 def hash_password(password: str) -> str
 def verify_password(password: str, password_hash: str) -> bool
-def seed_instructors(session: Session, list_file: Path) -> SeedReport  # CLI: create/flag instructor accounts
+def seed_instructors(session: Session, list_file: Path, clock: Clock, bcrypt_rounds: int) -> SeedReport
+    # CLI `uv run seed-instructors <file.csv>`: create/flag instructor accounts
+def seed_instructor_rows(session, rows: list[SeedRow], clock, bcrypt_rounds) -> SeedReport
+    # same logic without a file; used by seed-demo (U1 Code Generation)
 ```
 
 ## C3: Courses and Membership (`app/courses/`)
@@ -54,18 +60,25 @@ class CourseService:
     def regenerate_join_code(self, ctx: CourseContext, kind: JoinCodeKind) -> str  # "student" | "instructor"
 
 class MembershipService:
-    def join_by_code(self, user: User, code: str) -> Membership                 # role decided by which code matched
+    def join_by_code(self, user: User, code: str) -> JoinResult                 # role decided by which code matched
+        # JoinResult(course, membership, message): the route needs the course and the BR-4.6 message
     def get_role(self, user: User, course_id: int) -> CourseRole | None
 
 class CourseRequestService:
     def submit(self, user: User, form: CourseRequestForm) -> CourseRequest
     def list_open(self, viewer: User) -> list[CourseRequest]                    # instructor flag required
+    def list_mine(self, user: User) -> list[CourseRequest]                      # BR-5.9 (added at U1 Code Generation)
+    def get_open(self, viewer: User, request_id: int) -> CourseRequest          # form prefill; resolved -> already handled
     def create_from_request(self, viewer: User, request_id: int, form: CourseForm) -> Course
     def dismiss(self, viewer: User, request_id: int) -> None
 
 class CourseStructureService:
     def get_outline(self, course_id: int) -> CourseOutline                     # lectures, exams, has_schedule
-    def replace_structure(self, course_id: int, outline: ExtractedOutline | None) -> None  # None = no schedule
+    def get_lecture_page(self, course_id: int, lecture_id: int) -> LecturePage  # lecture plus prev/next IDs (added at U1 Code Generation)
+    def replace_structure(self, course_id: int, outline: ExtractedOutline | None,
+                          before_remove: Callable[[list[int]], None] | None = None) -> StructureChange
+        # None = no schedule; lectures matched by number so IDs survive a refresh;
+        # before_remove(lecture_ids) runs in the same transaction before rows are deleted (U1 BR-6.4, BR-6.5)
     def lectures_for_scope(self, course_id: int, scope: GuideScope) -> list[Lecture]
         # exam -> its lecture range; custom range; whole course -> [] with topic mode
 
@@ -76,7 +89,7 @@ def select_exam_lectures(lectures: list[Lecture], exam: Exam) -> list[Lecture]  
 
 ```python
 class SiteImportService:
-    def start_import(self, ctx: CourseContext, background: BackgroundTasks) -> Job   # first add or Refresh
+    def start_import(self, ctx: CourseContext) -> Job                               # first add or Refresh
     def import_site(self, course_id: int, job_id: int) -> ImportResult             # runs inside the job
 
 class SafeFetcher:
@@ -98,14 +111,14 @@ class CourseStructureExtractor:
 ```python
 class SourceService:
     def upload(self, ctx: CourseContext, upload: UploadedFile, form: UploadForm,
-               kind: SourceKind, background: BackgroundTasks) -> tuple[Source, Job]
+               kind: SourceKind) -> tuple[Source, Job]
         # kind: student_note | professor_material (instructor only); validates type and 5 MB cap
     def add_website_source(self, course_id: int, doc: FetchedDocument) -> Source     # called by C4
     def remove_website_sources(self, course_id: int) -> None                          # on refresh
     def set_lecture_tags(self, ctx: CourseContext, source_id: int, lecture_ids: list[int]) -> None  # [] = untagged
     def set_anonymity(self, ctx: CourseContext, source_id: int, anonymous: bool) -> None
-    def replace_file(self, ctx: CourseContext, source_id: int, upload: UploadedFile,
-                     background: BackgroundTasks) -> Job                               # keeps ID, ratings, endorsement
+    def replace_file(self, ctx: CourseContext, source_id: int,
+                     upload: UploadedFile) -> Job                                      # keeps ID, ratings, endorsement
     def delete(self, ctx: CourseContext, source_id: int) -> None                       # uploader only; cascades
     def list_sources(self, ctx: CourseContext, filters: SourceFilters) -> list[PublicSource]
     def get_source(self, ctx: CourseContext, source_id: int) -> PublicSourceDetail
@@ -241,8 +254,7 @@ def label_versions(versions: list[VersionSupport], decision: MajorityDecision) -
 
 ```python
 class GuideService:
-    def start_generation(self, ctx: CourseContext, scope: GuideScope,
-                         background: BackgroundTasks) -> Job
+    def start_generation(self, ctx: CourseContext, scope: GuideScope) -> Job
     def generate(self, course_id: int, scope: GuideScope, requester_id: int, job_id: int) -> GuideVersion
         # runs the "guide" profile, validates citations, saves a new version
     def list_guides(self, ctx: CourseContext) -> list[GuideSummary]       # grouped by exam
@@ -256,7 +268,7 @@ class GuideService:
 class CoverageService:
     def coverage_view(self, ctx: CourseContext) -> CoverageView          # course instructors; no-schedule state
     def endorsement_candidates(self, ctx: CourseContext, limit: int = 10) -> list[PublicSource]
-    def start_analysis(self, ctx: CourseContext, background: BackgroundTasks) -> Job
+    def start_analysis(self, ctx: CourseContext) -> Job
     def analyze(self, course_id: int, requester_id: int, job_id: int) -> AnalysisSummary
         # runs the "analyze_course" profile per lecture
 
@@ -281,15 +293,25 @@ class ChatService:
 ```python
 class JobService:
     def create(self, course_id: int, requester_id: int, kind: JobKind) -> Job
-    def add_event(self, job_id: int, message: str) -> None
+        # raises JobAlreadyActive(job_id) for site_import / course_analysis when one is active (U1 BR-8.4)
+    def mark_running(self, job_id: int) -> None
+    def add_event(self, job_id: int, message: str, step: int | None = None,
+                  total: int | None = None) -> JobEvent
+        # commits; refuses to run with uncommitted changes in the session (NFR design D2)
     def succeed(self, job_id: int, result_ref: str | None = None) -> None
     def fail(self, job_id: int, user_message: str) -> None
     def get_status(self, ctx: CourseContext, job_id: int) -> JobStatusView     # polled by HTMX
+    def recover_interrupted(self) -> int                                        # startup (BR-8.6)
 
 class JobRunner:
-    def start(self, background: BackgroundTasks, job: Job,
-              work: Callable[[Session, int], None]) -> None
-        # opens its own Session, runs work, marks succeed/fail, never lets an exception escape
+    # Owns a ThreadPoolExecutor (JOB_MAX_WORKERS, default 4), created at app startup and shut down
+    # at app stop (U1 NFR Design Q1: A, Q2: A). Tests pass an inline executor that runs jobs at once.
+    def start(self, job: Job, work: Callable[[Session, int], str | None]) -> Future
+        # work returns the result_ref (or None) used by succeed (BR-8.3); changed at U1 Code Generation
+        # call after the job row is committed; submits the job to the executor and returns at once.
+        # The worker opens its own Session, runs work, marks succeed/fail, never lets an exception escape
+    def shutdown(self) -> None
+        # at app stop: cancel jobs still waiting; jobs left queued or running are failed by startup recovery
 ```
 
 ## C16: Evaluation Harness (`scripts/evaluate.py`)

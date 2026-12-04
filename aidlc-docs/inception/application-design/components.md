@@ -285,12 +285,12 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 **Purpose:** Run long work in the background and let the page show step-by-step progress.
 
 **Responsibilities**
-- Create a `Job` row (kind, course, requester, status) and start the work with FastAPI `BackgroundTasks`, using its own database session.
+- Create a `Job` row (kind, course, requester, status) and start the work on a thread pool owned by `JobRunner` (`JOB_MAX_WORKERS`, default 4; U1 NFR Design Q1: A, Q2: A), using its own database session.
 - Record progress events ("Retrieving notes for Lecture 3...") and final status: succeeded with a result reference, or failed with a user-facing retryable message (NFR-4).
 - Serve a small job-status partial that the page polls with HTMX every 1-2 seconds until the job finishes.
 - Job kinds: `site_import`, `source_processing`, `guide_generation`, `course_analysis`.
 
-**Interface:** `JobService`, `JobRunner.start(background_tasks, job, work_fn)`.
+**Interface:** `JobService`, `JobRunner.start(job, work)`, `JobRunner.shutdown()`.
 **Owns entities:** `Job`, `JobEvent`.
 
 ---

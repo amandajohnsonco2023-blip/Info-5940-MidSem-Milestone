@@ -1,0 +1,59 @@
+/* Margins project styles, loaded after Pico (classless). Keep this file small. */
+
+/* Visible keyboard focus on every focusable element (U1-UX-2). */
+:focus-visible {
+  outline: 3px solid #1f5fbf;
+  outline-offset: 2px;
+}
+
+/* Field errors: an icon plus words, never color alone (U1-UX-2). */
+.field-error {
+  display: block;
+  margin-top: -0.5rem;
+  margin-bottom: 1rem;
+  color: #a4161a;
+  font-size: 0.9rem;
+}
+.field-error::before {
+  content: "\26A0  ";
+}
+.form-error {
+  border-left: 4px solid #a4161a;
+  padding: 0.5rem 0.75rem;
+  color: #a4161a;
+}
+
+/* Role labels and status badges always carry text (U1-UX-2). */
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0.75rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.badge-instructor { color: #5a189a; }
+.badge-student { color: #1d4e89; }
+.badge-open { color: #8a5a00; }
+.badge-created { color: #1b5e20; }
+.badge-dismissed { color: #555555; }
+
+/* Shared message area for flash messages and HTMX error fragments. */
+#flash:empty { display: none; }
+#flash .flash {
+  border-left: 4px solid #1f5fbf;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 1rem;
+}
+#flash .flash-error { border-left-color: #a4161a; }
+
+/* Join codes are easy to read aloud and copy. */
+.join-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.4rem;
+  letter-spacing: 0.1em;
+}
+
+/* Job progress. */
+.job-status[aria-busy="true"] .job-message::after { content: ""; }
+.muted { color: #555555; }
