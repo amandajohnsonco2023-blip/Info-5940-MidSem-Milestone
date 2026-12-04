@@ -26,13 +26,13 @@
 - [x] Step 2: Create this plan
 - [x] Step 3: Generate questions (Part B below)
 - [x] Step 4: Store plan
-- [ ] Step 5: Collect answers and analyze for ambiguity (follow-up questions if needed)
-- [ ] Step 6: Generate artifacts in `aidlc-docs/construction/u1-platform-and-access/nfr-design/`
-  - [ ] `nfr-design-patterns.md`: resilience, performance, security and testability patterns, each traced to U1-NFR IDs and BR-x
-  - [ ] `logical-components.md`: job runner and executor, database engine and session/transaction boundary, settings and clock, auth dependencies, error and HTMX response handling, logging, static assets; with a text diagram
-- [ ] Step 7: Present completion message (with extension compliance summary)
-- [ ] Step 8: Wait for explicit approval
-- [ ] Step 9: Record approval; update `aidlc-state.md`
+- [x] Step 5: Collect answers and analyze for ambiguity (follow-up questions if needed)
+- [x] Step 6: Generate artifacts in `aidlc-docs/construction/u1-platform-and-access/nfr-design/`
+  - [x] `nfr-design-patterns.md`: resilience, performance, security and testability patterns, each traced to U1-NFR IDs and BR-x
+  - [x] `logical-components.md`: job runner and executor, database engine and session/transaction boundary, settings and clock, auth dependencies, error and HTMX response handling, logging, static assets; with a text diagram
+- [x] Step 7: Present completion message (with extension compliance summary)
+- [x] Step 8: Wait for explicit approval
+- [x] Step 9: Record approval; update `aidlc-state.md`
 
 ---
 
@@ -51,7 +51,7 @@ B) FastAPI `BackgroundTasks` as currently written: the job runs in the request's
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: a thread pool owned by JobRunner keeps 2-minute jobs independent of the request that started them. Please update JobRunner.start in component-methods.md and log that change in audit.md.
 
 ## Question 2
 How many jobs may run at the same time? (Later units run 2-minute guide and analysis jobs that call Gemini.)
@@ -62,7 +62,7 @@ B) No limit
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: 4 workers is plenty at demo scale. Because it's a setting (JOB_MAX_WORKERS), we can lower it later if the Gemini free-tier rate limits or a slower laptop like our Chromebook need it.
 
 ## Question 3
 Should a failed job, or a database write that hits "database is locked" after the 5-second wait, be retried automatically?
@@ -73,7 +73,7 @@ B) Retry a job once automatically before marking it failed
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: no automatic retries in U1. The Gemini client in U2 will handle retries for model calls, and retrying at both levels could multiply our API usage. Users can click retry.
 
 ### Performance
 
@@ -86,7 +86,7 @@ B) Keep the trigger on the page and return HTTP status 286, which tells HTMX to 
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: the final partial simply leaves out the polling trigger, so polling stops without extra JavaScript.
 
 ## Question 5
 Which database indexes should U1 add beyond primary keys and unique constraints? (U1-PERF-2, U1-PERF-3)
@@ -97,7 +97,7 @@ B) None beyond keys; add indexes only if a timed test fails
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: only the indexes U1's queries actually use; later units add their own.
 
 ### Security
 
@@ -110,7 +110,7 @@ B) Always return `303`; accept the odd partial swap
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: HX-Redirect sends a signed-out user to the login page instead of swapping a login form into part of a page.
 
 ## Question 7
 How should "at most one active job per course and exclusive kind" (BR-8.4) be guaranteed, given that two clicks could arrive at the same time?
@@ -121,7 +121,7 @@ B) A check-then-insert in `JobService.create` only (a rare race could create two
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: a partial unique index enforces one active job per course and kind in the database itself, which also covers two quick clicks. JobAlreadyActive lets us show the running job, as decided in Functional Design Q16.
 
 ## Question 8
 How should join codes stay unique across both code columns (BR-4.2: a new code must differ from every student **and** instructor code)?
@@ -132,7 +132,7 @@ B) Move codes into a separate `JoinCode` table (`code` unique, `course_id`, `kin
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: unique indexes plus a check against both columns keeps join codes in the courses table, so domain-entities.md doesn't need a new table.
 
 ## Question 9
 Besides the rule "never pass secrets to a log call" and the log-capture test (U1-SEC-9), should there be a safety net in the logging setup?
@@ -143,7 +143,7 @@ B) No filter; rely on the rule and the test
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: a redacting log filter is a safety net for the log-capture test from NFR Requirements.
 
 ### Logical Components
 
@@ -156,7 +156,7 @@ B) The `get_session` dependency commits after the route returns and rolls back o
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: one save per use case keeps each action all-or-nothing.
 
 ## Question 11
 How should errors be returned to HTMX requests? (By default HTMX does not swap 4xx/5xx responses into the page, so an error would show nothing.)
@@ -167,7 +167,7 @@ B) Return every HTMX error as status 200 with an error fragment
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: 422 for form errors and a shared #flash area for other errors. HTMX 2 does not swap 4xx responses by default, so the design must configure HTMX to swap 422 responses into the form, and include a test that a failed sign-up shows its error message on the page.
 
 ## Question 12
 How should code get the current time and the settings, so tests can control them (session expiry P-1.2, job timestamps, timed tests)?
@@ -178,4 +178,4 @@ B) Call `datetime.now(UTC)` and a module-level `settings` object directly; tests
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: an injectable Clock and get_settings() let tests check the 7-day session rule and the SESSION_SECRET minimum without waiting or editing .env.

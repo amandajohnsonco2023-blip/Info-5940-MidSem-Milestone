@@ -138,7 +138,7 @@ Returns `CourseOutline(status, lectures sorted by number, exams sorted by date t
 1. The feature service calls `JobService.create(course_id, requester_id, kind)`.
 2. For an exclusive kind with an active job, raise `JobAlreadyActive(job_id)` (BR-8.4); the route shows that job's progress partial instead.
 3. Otherwise insert the job as `queued` and commit.
-4. The service calls `JobRunner.start(background, job, work)`, and the route returns the page with the job-status partial.
+4. The service calls `JobRunner.start(job, work)`, which submits the job to the runner's thread pool and returns at once (U1 NFR Design Q1: A); the route returns the page with the job-status partial.
 
 ### 6.2 Run (inside the background task)
 1. Open a new database session (never the request's session).
@@ -150,7 +150,7 @@ Returns `CourseOutline(status, lectures sorted by number, exams sorted by date t
 
 ### 6.3 Poll (job-status partial)
 1. `require_member(course_id)`; load the job and check it belongs to that course (else 404, BR-8.7).
-2. `get_status` builds `JobStatusView`: latest message and step counter, or "Starting..." (BR-8.8); when final, all events, the result link or the error message (BR-8.9).
+2. `get_status` builds `JobStatusView`: latest message and step counter, "Waiting to start..." while queued, or "Starting..." while running with no event yet (BR-8.8); when final, all events, the result link or the error message (BR-8.9).
 3. The partial keeps polling every ~1.5 seconds while active and stops when final (BR-8.10).
 
 ### 6.4 Startup recovery

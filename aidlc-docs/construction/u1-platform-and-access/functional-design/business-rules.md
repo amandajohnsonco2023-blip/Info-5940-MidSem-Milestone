@@ -91,7 +91,7 @@ Rule IDs (BR-x.y) are referenced by the code generation plan and by tests. The f
 | ID | Rule |
 |---|---|
 | BR-4.1 | `generate_join_code()`: 8 characters drawn with a cryptographic random source from the 31-character alphabet `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (no 0, O, 1, I or L) (Q7: A). |
-| BR-4.2 | A new code must differ from every student and instructor code of every course. On a collision, draw again (up to 10 tries, then fail with a server error; with 31^8 possible codes this does not happen at demo scale). |
+| BR-4.2 | A new code must differ from every student and instructor code of every course. On a collision, draw again (up to 10 tries, then fail with a server error; with 31^8 possible codes this does not happen at demo scale). If saving still hits a join-code collision from a simultaneous save, the whole use case is run again, at most **3 attempts** in total (BR-11.1). |
 | BR-4.3 | Regenerating a code replaces it immediately; the old code no longer matches any course (US-2.2). Only course instructors of that course can regenerate. |
 | BR-4.4 | Join codes are shown only to course instructors of the course. No page, partial or response sent to a student contains either code (US-2.2). |
 | BR-4.5 | Joining: the entered code is normalized (BR-1.3) and compared with both code columns. No match gives "That code doesn't match any course" and changes nothing (US-2.3). |
@@ -208,6 +208,7 @@ Rule IDs (BR-x.y) are referenced by the code generation plan and by tests. The f
 | `PermissionDenied` | 403 | Message from BR-7.3 or BR-7.4, with a link back |
 | `ValidationFailed` | 422 | The same form, with field errors and the user's inputs kept |
 | `JobAlreadyActive(job_id)` | 200 | The page shows the existing job's progress instead of starting a new one (BR-8.4) |
+| `RetryLimitReached` | 409 | "This couldn't be saved because of a change made at the same moment. Please try again." Nothing was saved (BR-11.1) |
 | Any other exception | 500 | "Something went wrong. Please try again." Details go to the server log only (no secrets, BR-2.11) |
 
 ---
@@ -223,7 +224,7 @@ Rule IDs (BR-x.y) are referenced by the code generation plan and by tests. The f
 | BR-8.5 | `JobRunner` opens its own database session, marks the job `running`, runs the work, and then marks it `succeeded`, or `failed` on any exception. It never lets an exception escape. A work function may raise `UserFacingError(message)` to choose the failure message; any other exception gives "Something went wrong. Please try again." and the details go to the server log. |
 | BR-8.6 | On app startup, every `queued` or `running` job is marked `failed` with "This task was interrupted. Please try again." (Q17: A). Background tasks do not survive a restart. |
 | BR-8.7 | Any member of the course can poll a job of that course (Q16: A). A job of another course, or of a course the user is not in, gives 404. |
-| BR-8.8 | The status view shows the latest event message and, when known, the step counter, for example "Reading linked PDFs (3 of 8)..." (Q18: A). Before the first event it shows "Starting...". |
+| BR-8.8 | The status view shows the latest event message and, when known, the step counter, for example "Reading linked PDFs (3 of 8)..." (Q18: A). While the job is `queued` it shows "Waiting to start..." (a job waits when `JOB_MAX_WORKERS` jobs are already running; U1 NFR Design D1). Once `running`, before the first event, it shows "Starting...". |
 | BR-8.9 | When the job is final, the partial stops polling and shows the outcome: success with a link to the result when there is one, or the error message with a retry hint. The full event list is available in a collapsed "Show all steps" section. |
 | BR-8.10 | The page polls about every 1.5 seconds while the job is active (NFR-3 progress requirement). |
 
@@ -238,6 +239,7 @@ Rule IDs (BR-x.y) are referenced by the code generation plan and by tests. The f
 | BR-9.3 | Job event messages, course names, lecture titles and topics are plain text and are always escaped. |
 
 ---
+
 
 ## 10. Testable Properties (PBT-01)
 
@@ -299,3 +301,11 @@ Each property gives its category from the PBT-01 table. These become property-ba
 ### 10.6 Shared generators (PBT-07)
 
 `tests/strategies.py` (reused by later units): valid and invalid emails (mixed case, surrounding spaces), display names, passwords by byte length (ASCII and multi-byte), course codes with irregular spacing, terms, join codes and messy join-code input, roles and actions, private and public IPv4/IPv6 literals and URLs, lecture lists with gaps in numbering, exams with and without valid ranges, extracted outlines, and job command sequences.
+
+---
+
+## 11. Concurrent Saves (U1 NFR Design D3)
+
+| ID | Rule |
+|---|---|
+| BR-11.1 | When a save fails because a simultaneous request saved a conflicting unique value (join code, active exclusive job), the service rolls back the whole use case and runs it again. A use case runs **at most 3 times** in total. After the third failure it raises `RetryLimitReached`, nothing is saved, and the user sees "This couldn't be saved because of a change made at the same moment. Please try again." (409, business rules 7.2). A collision with a rule the user must fix (email taken, course already exists) is never rerun; it gives its normal message. |

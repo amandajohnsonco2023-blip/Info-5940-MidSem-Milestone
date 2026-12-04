@@ -6,6 +6,7 @@ Method signatures for each component, with one-line purposes and input/output ty
 
 **Conventions**
 - Services take a SQLModel `Session` in their constructor (Q8: A): `NoteService(session)`.
+- Services that start background jobs also take the app's `JobRunner` in their constructor (`SiteImportService(session, runner)`) and call `JobRunner.start(job, work)` after the job row is committed (U1 NFR Design Q1: A). No method takes FastAPI `BackgroundTasks`.
 - `viewer: User` is the signed-in user. Services re-check the specific permission and raise `PermissionDenied`, `NotFound` or `ValidationFailed`; C1 maps these to HTTP 403, 404 and 422.
 - `PublicSource` is the anonymity-safe view from C5. Templates and agent tools never receive a raw `Source` with the uploader's name.
 - Types in `CamelCase` without a prefix are Pydantic models or SQLModel tables to be detailed in Functional Design.
@@ -80,7 +81,7 @@ def select_exam_lectures(lectures: list[Lecture], exam: Exam) -> list[Lecture]  
 
 ```python
 class SiteImportService:
-    def start_import(self, ctx: CourseContext, background: BackgroundTasks) -> Job   # first add or Refresh
+    def start_import(self, ctx: CourseContext) -> Job                               # first add or Refresh
     def import_site(self, course_id: int, job_id: int) -> ImportResult             # runs inside the job
 
 class SafeFetcher:
@@ -102,14 +103,14 @@ class CourseStructureExtractor:
 ```python
 class SourceService:
     def upload(self, ctx: CourseContext, upload: UploadedFile, form: UploadForm,
-               kind: SourceKind, background: BackgroundTasks) -> tuple[Source, Job]
+               kind: SourceKind) -> tuple[Source, Job]
         # kind: student_note | professor_material (instructor only); validates type and 5 MB cap
     def add_website_source(self, course_id: int, doc: FetchedDocument) -> Source     # called by C4
     def remove_website_sources(self, course_id: int) -> None                          # on refresh
     def set_lecture_tags(self, ctx: CourseContext, source_id: int, lecture_ids: list[int]) -> None  # [] = untagged
     def set_anonymity(self, ctx: CourseContext, source_id: int, anonymous: bool) -> None
-    def replace_file(self, ctx: CourseContext, source_id: int, upload: UploadedFile,
-                     background: BackgroundTasks) -> Job                               # keeps ID, ratings, endorsement
+    def replace_file(self, ctx: CourseContext, source_id: int,
+                     upload: UploadedFile) -> Job                                      # keeps ID, ratings, endorsement
     def delete(self, ctx: CourseContext, source_id: int) -> None                       # uploader only; cascades
     def list_sources(self, ctx: CourseContext, filters: SourceFilters) -> list[PublicSource]
     def get_source(self, ctx: CourseContext, source_id: int) -> PublicSourceDetail
@@ -245,8 +246,7 @@ def label_versions(versions: list[VersionSupport], decision: MajorityDecision) -
 
 ```python
 class GuideService:
-    def start_generation(self, ctx: CourseContext, scope: GuideScope,
-                         background: BackgroundTasks) -> Job
+    def start_generation(self, ctx: CourseContext, scope: GuideScope) -> Job
     def generate(self, course_id: int, scope: GuideScope, requester_id: int, job_id: int) -> GuideVersion
         # runs the "guide" profile, validates citations, saves a new version
     def list_guides(self, ctx: CourseContext) -> list[GuideSummary]       # grouped by exam
@@ -260,7 +260,7 @@ class GuideService:
 class CoverageService:
     def coverage_view(self, ctx: CourseContext) -> CoverageView          # course instructors; no-schedule state
     def endorsement_candidates(self, ctx: CourseContext, limit: int = 10) -> list[PublicSource]
-    def start_analysis(self, ctx: CourseContext, background: BackgroundTasks) -> Job
+    def start_analysis(self, ctx: CourseContext) -> Job
     def analyze(self, course_id: int, requester_id: int, job_id: int) -> AnalysisSummary
         # runs the "analyze_course" profile per lecture
 
@@ -292,9 +292,13 @@ class JobService:
     def get_status(self, ctx: CourseContext, job_id: int) -> JobStatusView     # polled by HTMX
 
 class JobRunner:
-    def start(self, background: BackgroundTasks, job: Job,
-              work: Callable[[Session, int], None]) -> None
-        # opens its own Session, runs work, marks succeed/fail, never lets an exception escape
+    # Owns a ThreadPoolExecutor (JOB_MAX_WORKERS, default 4), created at app startup and shut down
+    # at app stop (U1 NFR Design Q1: A, Q2: A). Tests pass an inline executor that runs jobs at once.
+    def start(self, job: Job, work: Callable[[Session, int], None]) -> None
+        # call after the job row is committed; submits the job to the executor and returns at once.
+        # The worker opens its own Session, runs work, marks succeed/fail, never lets an exception escape
+    def shutdown(self) -> None
+        # at app stop: cancel jobs still waiting; jobs left queued or running are failed by startup recovery
 ```
 
 ## C16: Evaluation Harness (`scripts/evaluate.py`)

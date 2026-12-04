@@ -5,6 +5,8 @@
 
 Pages are server-rendered Jinja2 templates with HTMX for partial updates (NFR-6). There is no client-side state beyond what HTMX swaps; "props" below are the template context variables. Every form field has a visible label, errors are shown next to the field as text (not color alone), and every control is keyboard-reachable (NFR-6).
 
+**Forms (U1 NFR Design D5):** every form is a normal `method="post"` form with an `action`, so it works without JavaScript, and also has `hx-post`, `hx-target="this"` and `hx-swap="outerHTML"`. Each form lives in its own partial (for example `partials/signup_form.html`) included by its page. A validation error returns 422 with the form partial (HTMX) or the whole page (no JavaScript); `base.html` configures HTMX to swap 422 responses. Success redirects use 303 (normal) or 204 plus `HX-Redirect` (HTMX).
+
 ---
 
 ## 1. Layout and Shared Partials
@@ -12,7 +14,8 @@ Pages are server-rendered Jinja2 templates with HTMX for partial updates (NFR-6)
 | Template | Context | Behavior |
 |---|---|---|
 | `base.html` | `user?`, `flash_messages`, `course_ctx?` | Header with "Margins", "My courses" and Log out (POST form) when signed in; "Create course" and "Requested courses" only when `user.is_instructor` (BR-7.4). Course pages add a course sub-navigation (Outline; Settings only for course instructors). |
-| `partials/flash.html` | `messages` | Success and info messages, `role="status"` |
+| `partials/flash.html` | `messages` | Success and info messages, `role="status"`, shown inside the `#flash` area of `base.html` (`aria-live="polite"`) |
+| `partials/error_message.html` | `message` | 403, 404, 409 or 500 message for HTMX requests, swapped into `#flash` with `HX-Retarget` and `HX-Reswap` (U1 NFR Design S3) |
 | `partials/form_field.html` | `field`, `value`, `error?` | Label, input, error text linked with `aria-describedby`; keeps the user's input (except passwords) |
 | `partials/job_status.html` | `JobStatusView`, `course_id` | See section 5 |
 | `errors/404.html`, `errors/403.html`, `errors/500.html` | `message` | Messages from business rules 7.2, with a link to "My courses" |
@@ -61,7 +64,7 @@ Signed-in users who open `/signup` or `/login` are redirected to `/courses`. `GE
 |---|---|
 | Route | `GET /courses/{course_id}/jobs/{job_id}` (member of the course; else 404, BR-8.7) |
 | Context | `JobStatusView`: `status`, `latest_message`, `step`, `total`, `events`, `error_message`, `result_ref`, `is_final` |
-| While active | Shows a progress indicator and the latest message with the step counter, for example "Reading linked PDFs (3 of 8)..."; "Starting..." before the first event (BR-8.8). The element has `hx-get` to the same route with `hx-trigger="every 1.5s"` and `hx-swap="outerHTML"` (BR-8.10). The message area is an `aria-live="polite"` region |
+| While active | Shows a progress indicator and the latest message with the step counter, for example "Reading linked PDFs (3 of 8)..."; "Waiting to start..." while the job is queued, and "Starting..." once it is running but has no event yet (BR-8.8). The element has `hx-get` to the same route with `hx-trigger="every 1.5s"` and `hx-swap="outerHTML"` (BR-8.10). The message area is an `aria-live="polite"` region |
 | When final | The returned partial has no polling trigger, so polling stops. Success: "Done" and a link to the result when `result_ref` is set. Failure: the error message and a "Try again" hint (NFR-4). A collapsed `<details>` "Show all steps" lists every event (BR-8.9) |
 | Used by | U2 (site import, source processing), U4 (guide generation), U5 (course analysis). Each feature page embeds the partial after starting a job, or after `JobAlreadyActive` (BR-8.4) |
 | Escaping | All messages are plain text, always escaped (BR-9.3) |

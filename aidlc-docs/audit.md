@@ -526,3 +526,74 @@ Please make these updates and log our answers in audit.md."
 **Context**: CONSTRUCTION - NFR Design (U1), repository housekeeping
 
 ---
+
+## Session Resumption - NFR Design (U1)
+**Timestamp**: 2026-12-04T19:31:15Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point."
+**AI Response**: "Read aidlc-state.md: first unchecked stage is NFR Design (U1), in progress. Opened construction/plans/u1-platform-and-access-nfr-design-plan.md: Steps 1-4 done; first unchecked step is Step 5 (collect answers). All 12 [Answer]: tags (Q1-Q12) are still empty, so the stage cannot proceed. Asked the team to fill in the answers in the plan file (or reply with them in chat). No files other than audit.md changed."
+**Context**: CONSTRUCTION - NFR Design (U1), resuming at Step 5; waiting for answers
+
+---
+
+## NFR Design (U1) - Team Answers Received
+**Timestamp**: 2026-12-04T19:33:39Z
+**User Input**: "Here are our answers. Please copy each answer and its reason into the [Answer]: tags.
+
+Q1 A: a thread pool owned by JobRunner keeps 2-minute jobs independent of the request that started them. Please update JobRunner.start in component-methods.md and log that change in audit.md.
+Q2 A: 4 workers is plenty at demo scale. Because it's a setting (JOB_MAX_WORKERS), we can lower it later if the Gemini free-tier rate limits or a slower laptop like our Chromebook need it.
+Q3 A: no automatic retries in U1. The Gemini client in U2 will handle retries for model calls, and retrying at both levels could multiply our API usage. Users can click retry.
+Q4 A: the final partial simply leaves out the polling trigger, so polling stops without extra JavaScript.
+Q5 A: only the indexes U1's queries actually use; later units add their own.
+Q6 A: HX-Redirect sends a signed-out user to the login page instead of swapping a login form into part of a page.
+Q7 A: a partial unique index enforces one active job per course and kind in the database itself, which also covers two quick clicks. JobAlreadyActive lets us show the running job, as decided in Functional Design Q16.
+Q8 A: unique indexes plus a check against both columns keeps join codes in the courses table, so domain-entities.md doesn't need a new table.
+Q9 A: a redacting log filter is a safety net for the log-capture test from NFR Requirements.
+Q10 A: one save per use case keeps each action all-or-nothing.
+Q11 A: 422 for form errors and a shared #flash area for other errors. HTMX 2 does not swap 4xx responses by default, so the design must configure HTMX to swap 422 responses into the form, and include a test that a failed sign-up shows its error message on the page.
+Q12 A: an injectable Clock and get_settings() let tests check the 7-day session rule and the SESSION_SECRET minimum without waiting or editing .env."
+**AI Response**: "Received answers Q1-Q12 (all A). Copying each answer and reason into the plan's [Answer]: tags, then updating JobRunner.start in component-methods.md as requested."
+**Context**: CONSTRUCTION - NFR Design (U1), Step 5 (collect answers)
+
+---
+
+## NFR Design (U1) - Answers Recorded; component-methods.md Updated; Artifacts Generated; Approval Prompt
+**Timestamp**: 2026-12-04T19:36:59Z
+**User Input**: (none; continuation after the team's answers)
+**AI Response**: "Copied each answer letter and reason into the 12 [Answer]: tags of construction/plans/u1-platform-and-access-nfr-design-plan.md and marked Step 5 done. Ambiguity review: no vague answers; no follow-up questions needed. Changed inception/application-design/component-methods.md C15 as the team asked for Q1: JobRunner.start(background: BackgroundTasks, job, work) became JobRunner.start(job, work), called after the job row is committed and submitting to a ThreadPoolExecutor owned by JobRunner (JOB_MAX_WORKERS, default 4); added JobRunner.shutdown(). Generated construction/u1-platform-and-access/nfr-design/nfr-design-patterns.md (resilience R1-R6, scalability, performance P1-P4, security S1-S7, testability T1-T4, traceability) and logical-components.md (ASCII component diagram with text alternative, L1-L12, key interactions, test fixtures, extension compliance). Design decisions beyond the answers, flagged for team review: D1 queued jobs show 'Waiting to start...' (BR-8.8 and frontend-components.md section 5 not changed yet); D2 add_event refuses to run with uncommitted changes; D3 uniqueness races retried at the use-case level, no savepoints; D4 no duplicate indexes where a unique constraint already leads with the column, plus Membership(course_id) for the members page; D5 U1 core forms use hx-post on top of a normal POST form (frontend-components.md not changed yet); D6 queued jobs cancelled at shutdown stay queued until startup recovery. Other documents that still mention BackgroundTasks, not changed (team decision needed): component-methods.md start_import, SourceService add/replace, GuideService.start_generation, CoverageService.start_analysis signatures; components.md C15; application-design.md AD-9; business-logic-model.md 6.1 step 4. Requirements and stories impact check: no change needed to requirements.md or stories.md (FR-7.5 progress is consistent with D1). Marked plan Steps 6-7 done; updated aidlc-state.md. Presented the NFR Design completion message and asked for approval."
+**Context**: CONSTRUCTION - NFR Design (U1), Steps 5-7; waiting for approval (Step 8)
+
+---
+
+## NFR Design (U1) - Team Review Answers
+**Timestamp**: 2026-12-04T19:38:03Z
+**User Input**: "We reviewed the U1 NFR design. Yes, please update all of them so the documents stay consistent with the thread-pool decision: the background parameters in component-methods.md, components.md C15, application-design.md AD-9, and business-logic-model.md 6.1 step 4.
+
+Our answers to your decisions:
+D1: agreed. Update BR-8.8 and frontend-components.md to include "Waiting to start..." for queued jobs.
+D2: agreed. Progress events should never save half a use case.
+D3: agreed, but cap the rerun at a small fixed number of attempts (for example 3) and then show a clear error, so a persistent collision can never loop forever.
+D4: agreed, no duplicate indexes.
+D5: agreed. Forms that still work without JavaScript are a good fallback for the demo.
+D6: agreed.
+
+Please make these updates and log our answers in audit.md."
+**AI Response**: "Received the team's review. Applying the requested document updates (see next entry)."
+**Context**: CONSTRUCTION - NFR Design (U1), changes requested during review
+
+---
+
+## NFR Design (U1) - Review Changes Applied; Approval Prompt
+**Timestamp**: 2026-12-04T19:39:25Z
+**User Input**: (none; continuation of the team's review entry above)
+**AI Response**: "Applied the team's review. Thread-pool consistency: component-methods.md (removed the background: BackgroundTasks parameter from SiteImportService.start_import, SourceService.upload and replace_file, GuideService.start_generation, CoverageService.start_analysis; added a convention line: services that start jobs take the app's JobRunner in their constructor and call JobRunner.start(job, work) after committing the job row); components.md C15 (thread pool, JobRunner.start(job, work), shutdown()); application-design.md AD-9 (thread pool owned by JobRunner, noting the change from BackgroundTasks in U1 NFR Design Q1/Q2); business-logic-model.md 6.1 step 4. D1: BR-8.8, frontend-components.md section 5 and business-logic-model.md 6.3 now show 'Waiting to start...' while queued. D2, D4, D6: agreed, no further change. D3: added BR-11.1 (new section 11 'Concurrent Saves' at the end of business-rules.md, so section 10 Testable Properties keeps its number): a use case reruns at most 3 times, then RetryLimitReached, nothing saved, 409 with the message 'This couldn't be saved because of a change made at the same moment. Please try again.'; added the 409 row to business rules 7.2; BR-4.2 references the cap; nfr-design-patterns.md R5, S3 (htmx-config now swaps 409 into #flash), S5, S6, traceability and section 7 updated; logical-components.md L6, L8 and the diagram's handler list updated (box widths re-checked). D5: frontend-components.md has a Forms note (POST form plus hx-post, 422 partial, 303 or HX-Redirect), the #flash area and partials/error_message.html; nfr-requirements.md U1-UX-4 wording updated to match. Requirements and stories impact check: no change needed to requirements.md or stories.md. Re-presented the NFR Design completion message and asked for approval."
+**Context**: CONSTRUCTION - NFR Design (U1), review changes applied; waiting for approval (Step 8)
+
+---
+
+## NFR Design (U1) - Approval
+**Timestamp**: 2026-12-04T19:40:54Z
+**User Input**: "I approve. Please commit and push all current changes to the repository."
+**AI Response**: "Recorded approval of the U1 NFR design (nfr-design-patterns.md and logical-components.md in construction/u1-platform-and-access/nfr-design/). Marked plan Steps 8-9 done and updated aidlc-state.md (U1 NFR Design approved; current stage Code Generation - U1, not started). Committed all current changes on branch u1-platform-and-access and pushed to origin, using the same commit identity as the earlier commits on this branch. Requirements and stories impact check for this entry: none."
+**Context**: CONSTRUCTION - NFR Design (U1) approved; repository commit and push
+
+---

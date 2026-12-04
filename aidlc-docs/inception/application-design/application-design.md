@@ -43,7 +43,7 @@ Foundations:      C9 Model Client -> Gemini      C15 Jobs and Progress      SQLi
 | AD-6 | Tools are plain functions with Pydantic argument and result models in a registry that generates Gemini declarations; course ID and viewer are injected | Q6: A | Validated arguments (NFR-4); the model cannot reach another course |
 | AD-7 | One `ModelClient` protocol (`generate`, `generate_structured`, `embed`) with `GeminiClient` and `FakeModelClient` | Q7: A | No live Gemini calls in the test suite (NFR-5) |
 | AD-8 | Routes, then services (taking a `Session`); no repository layer | Q8: A | Matches TechnicalEnvironment.md; fewer layers |
-| AD-9 | Long jobs: `BackgroundTasks` plus a `Job` table plus HTMX polling | Q9: A | Step-by-step progress (FR-7.5) that survives a reload, with no extra infrastructure |
+| AD-9 | Long jobs: a thread pool owned by `JobRunner` (`JOB_MAX_WORKERS`, default 4) plus a `Job` table plus HTMX polling. Originally FastAPI `BackgroundTasks`; changed in U1 NFR Design (Q1: A, Q2: A) so long jobs do not depend on the request that started them | Q9: A; U1 NFR Design Q1, Q2 | Step-by-step progress (FR-7.5) that survives a reload, with no extra infrastructure |
 | AD-10 | Note weights recomputed on every input change and stored | Q10: A | Fast retrieval; the stored value is easy to show and debug |
 | AD-11 | Upload returns at once; parse, chunk, embed and lecture suggestion run as a background job | Q11: C | Keeps uploads under 1 second (NFR-3); reuses AD-9 |
 | AD-12 | Embeddings loaded from SQLite per query | Q12: A | Nothing to keep in sync at demo scale |
