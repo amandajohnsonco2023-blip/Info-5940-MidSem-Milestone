@@ -669,3 +669,11 @@ Before writing any code, commit and push the approved plan on the U1 branch, so 
 **Context**: CONSTRUCTION - Code Generation (U1), Part 2 Steps 10-12
 
 ---
+
+## Code Generation (U1) - Steps 12-18 Done; Approval Prompt
+**Timestamp**: 2026-12-04T20:18:55Z
+**User Input**: (none; continuation)
+**AI Response**: "Step 12: web tests (tests/web/: every U1 story scenario, permissions, sessions and cookies, SESSION_SECRET checks, HTMX S1-S3 including the four S3 tests, P1 job partials, 409 and 500 handling, log capture with the redaction filter removed, redaction, INFO events, PRAGMAs, startup recovery, GET routes never write, no |safe, timed tests at demo scale). Step 13: code/web-and-frontend-summary.md. Steps 12-13 committed and pushed (014a0e5). Step 14: tests/integration/test_cp1.py (seeded instructor creates a course; a background job on a real thread pool builds the outline while its status is polled to the end; student joins and sees the outline; TA joins with the instructor code; non-member gets 404; one request created as a course, one dismissed); passed 10 runs in a row. Step 15: README 'Running Margins Locally' section (demo logins labeled local demo passwords only; existing sections kept). Step 16: .github/workflows/ci.yml (actions/checkout@v7 and astral-sh/setup-uv@v10, the current major releases; uv sync --locked, ruff, pytest with coverage, HYPOTHESIS_PROFILE=ci, TIMING_MARGIN=3, no secrets, contents: read). Step 17: uv lock --check consistent; ruff clean; 282 passed; coverage 95.96%. Step 18: code/code-summary.md; all 10 U1 stories checked in the plan (US-2.1 import start and US-3.5 notes noted as U2/U3 work); aidlc-state.md updated. Layout differences from plan section 1.6 recorded in code-summary.md section 2 (tests/web instead of tests/routes; app fixtures in tests/web/conftest.py). Open items for review: no 'members' page (U1-PERF-2 wording); website import start is U2. Requirements and stories impact check: none. Presented the Code Generation completion message with the two options: Request Changes or Continue to Next Stage."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 2 Steps 12-18; awaiting approval
+
+---

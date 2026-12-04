@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T17:32:00Z
 - **Current Phase**: CONSTRUCTION
-- **Current Stage**: Code Generation - U1 Platform and Access (Part 1 plan approved; Part 2 generation next)
+- **Current Stage**: Code Generation - U1 Platform and Access (Part 2 generation complete; awaiting approval)
 
 ## Input Documents
 - `README.md` - problem, planned LLM integration, scope, team
@@ -13,10 +13,10 @@
 - `TechnicalEnvironment.md` - stack, provider, test tooling, security essentials
 
 ## Workspace State
-- **Existing Code**: No
-- **Programming Languages**: None yet (planned: Python 3.12+)
-- **Build System**: None yet (planned: uv + pyproject.toml)
-- **Project Structure**: Empty
+- **Existing Code**: Yes (U1 on branch `unit/u1-platform-and-access`)
+- **Programming Languages**: Python 3.12
+- **Build System**: uv + pyproject.toml (hatchling)
+- **Project Structure**: `app/` (FastAPI application), `tests/`, `.github/workflows/ci.yml`
 - **Reverse Engineering Needed**: No
 - **Workspace Root**: /home/amandajohnsonco2023/Info-5940-MidSem-Milestone
 
@@ -42,7 +42,7 @@ Units are built one at a time by one driver (final project instructions: one AI-
 
 | Order | Unit | Owner (driver) | Status |
 |---|---|---|---|
-| 1 | U1 Platform and Access | Amanda Johnson | Functional Design, NFR Requirements and NFR Design approved; Code Generation plan approved; generation on branch `unit/u1-platform-and-access` |
+| 1 | U1 Platform and Access | Amanda Johnson | Functional Design, NFR Requirements and NFR Design approved; Code Generation complete on branch `unit/u1-platform-and-access` (282 tests, 96% coverage); awaiting approval, then pull request review |
 | 2 | U2 Content Ingestion (includes C9 Model Client) | TBD | Not started (model check with `gemini-3.5-flash-lite` runs after Functional Design, before NFR Requirements) |
 | 3 | U3 Trust and Retrieval | TBD | Not started |
 | 4 | U4 Agent Core and Study Guides (includes `gaps.py`) | TBD | Not started |
@@ -65,7 +65,7 @@ Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `incepti
 - [ ] NFR Requirements - EXECUTE (units with LLM, fetching, auth or upload work) - U1 approved 2026-12-04 (`construction/u1-platform-and-access/nfr-requirements/`); U2-U5 not started
 - [ ] NFR Design - EXECUTE (same units) - U1 approved 2026-12-04 (`construction/u1-platform-and-access/nfr-design/`); U2-U5 not started
 - [ ] Infrastructure Design - SKIP
-- [ ] Code Generation - EXECUTE - IN PROGRESS: U1 Part 1 approved 2026-12-04; Part 2 next (plan: `construction/plans/u1-platform-and-access-code-generation-plan.md`)
+- [ ] Code Generation - EXECUTE - IN PROGRESS: U1 Part 1 approved 2026-12-04; U1 Part 2 complete 2026-12-04, awaiting approval (plan: `construction/plans/u1-platform-and-access-code-generation-plan.md`; summary: `construction/u1-platform-and-access/code/code-summary.md`)
 - [ ] Build and Test - EXECUTE
 
 ### 🟡 OPERATIONS PHASE
@@ -74,6 +74,6 @@ Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `incepti
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Stage**: Code Generation - U1 Platform and Access
-- **Next Stage**: Code Generation - U1 Part 2, Step 1 (project structure setup)
-- **Status**: U1 Functional Design approved 2026-12-04. U1 NFR Requirements approved 2026-12-04. U1 NFR Design approved 2026-12-04. U1 Code Generation plan approved 2026-12-04 (18 steps); Part 2 starts at Step 1 on branch `unit/u1-platform-and-access`.
+- **Next Stage**: After approval: U1 pull request review and merge, then Functional Design - U2 Content Ingestion (Build and Test runs after all units)
+- **Status**: U1 Functional Design approved 2026-12-04. U1 NFR Requirements approved 2026-12-04. U1 NFR Design approved 2026-12-04. U1 Code Generation plan approved 2026-12-04 (18 steps); Part 2 complete 2026-12-04 (all 18 steps checked; 282 tests pass; coverage 95.96%); awaiting approval.
 - **Milestone note**: The team stops after INCEPTION for the mid-semester milestone; CONSTRUCTION is deferred until after the midpoint.

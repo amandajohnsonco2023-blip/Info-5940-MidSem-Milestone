@@ -34,16 +34,16 @@
 | US-2.6 Act on course requests | Could | 7, 10, 11, 12 | CP1 |
 
 Story checklist (checked when the story's code and tests are written):
-- [ ] US-1.1
-- [ ] US-1.2
-- [ ] US-1.3
-- [ ] US-2.1
-- [ ] US-2.2
-- [ ] US-2.3
-- [ ] US-3.5 (U1 part)
-- [ ] US-2.4
-- [ ] US-2.5
-- [ ] US-2.6
+- [x] US-1.1
+- [x] US-1.2
+- [x] US-1.3
+- [x] US-2.1
+- [x] US-2.2
+- [x] US-2.3
+- [x] US-3.5 (U1 part)
+- [x] US-2.4
+- [x] US-2.5
+- [x] US-2.6
 
 ### 1.3 Dependencies
 - On other units: **none**. U1 is first in the build order.
@@ -97,7 +97,7 @@ tests/
   timing.py            TIMING_MARGIN helper (U1-TEST-7)
   unit/                pure helper tests (properties and examples)
   services/            service and job tests (database-backed)
-  routes/              route, template and HTMX tests
+  web/                 route, template and HTMX tests (planned as routes/; see code-summary.md section 2)
   integration/test_cp1.py
 ```
 
@@ -203,21 +203,22 @@ tests/
 ### Step 13: Web layer and frontend summary (done)
 - [x] `aidlc-docs/construction/u1-platform-and-access/code/web-and-frontend-summary.md`: routes table (method, path, access, template, tests), templates, `data-testid` list, HTMX behavior, design decisions made during Steps 10-12.
 
-### Step 14: CP1 integration test
-- [ ] `tests/integration/test_cp1.py`: seeded instructor logs in and creates a course; a student signs up, logs in, joins with the student code and sees the seeded outline; a TA joins with the instructor code; a non-member is refused; a job runs and its status is polled to the end; a student requests a course and an instructor creates it from the request, and another request is dismissed (CP1, U1-TEST-6).
+### Step 14: CP1 integration test (done)
+- [x] `tests/integration/test_cp1.py`: seeded instructor logs in and creates a course; a student signs up, logs in, joins with the student code and sees the seeded outline; a TA joins with the instructor code; a non-member is refused; a job runs and its status is polled to the end; a student requests a course and an instructor creates it from the request, and another request is dismissed (CP1, U1-TEST-6).
 
-### Step 15: Documentation
-- [ ] `README.md`: add "Running Margins locally" (uv install, `.env` from `.env.example`, `uv run fastapi dev app/main.py`), `uv run seed-demo` with the demo logins labeled **local demo passwords only**, `uv run seed-instructors <file.csv>` with the CSV format, deleting `data/margins.db` when a unit changes a table (U1-REL-3), running tests (`HYPOTHESIS_PROFILE`, `TIMING_MARGIN`), CI. Existing README sections are kept.
+### Step 15: Documentation (done)
+- [x] `README.md`: add "Running Margins locally" (uv install, `.env` from `.env.example`, `uv run fastapi dev app/main.py`), `uv run seed-demo` with the demo logins labeled **local demo passwords only**, `uv run seed-instructors <file.csv>` with the CSV format, deleting `data/margins.db` when a unit changes a table (U1-REL-3), running tests (`HYPOTHESIS_PROFILE`, `TIMING_MARGIN`), CI. Existing README sections are kept.
 
-### Step 16: Deployment artifacts
-- [ ] `.github/workflows/ci.yml` as in `tech-stack-decisions.md` 4.4 (`uv sync --locked`, `ruff check`, `pytest` with coverage, `HYPOTHESIS_PROFILE=ci`, `TIMING_MARGIN=3`, no secrets) (U1-TEST-4). The app is local only; there is nothing else to deploy.
+### Step 16: Deployment artifacts (done)
+- [x] `.github/workflows/ci.yml` as in `tech-stack-decisions.md` 4.4 (`uv sync --locked`, `ruff check`, `pytest` with coverage, `HYPOTHESIS_PROFILE=ci`, `TIMING_MARGIN=3`, no secrets) (U1-TEST-4). The app is local only; there is nothing else to deploy.
 
-### Step 17: Local verification
-- [ ] Run `uv run ruff check` and `uv run pytest --cov` (with `HYPOTHESIS_PROFILE=ci`) locally. Fix failures in this stage. Record the results (tests passed, coverage percentage) in the code summary. Build and Test repeats this formally later.
+### Step 17: Local verification (done)
+- [x] Run `uv run ruff check` and `uv run pytest --cov` (with `HYPOTHESIS_PROFILE=ci`) locally. Fix failures in this stage. Record the results (tests passed, coverage percentage) in the code summary. Build and Test repeats this formally later.
+  - Result (2026-12-04): `uv lock --check` consistent; `ruff check` clean; `HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 uv run pytest --cov`: 282 passed, coverage 95.96% (gate 80%).
 
-### Step 18: Unit summary and progress
-- [ ] `aidlc-docs/construction/u1-platform-and-access/code/code-summary.md`: files created, stories covered, P-x to test mapping, PBT compliance, how to run, open items for U2.
-- [ ] Check off the stories in section 1.2; update `aidlc-state.md`.
+### Step 18: Unit summary and progress (done)
+- [x] `aidlc-docs/construction/u1-platform-and-access/code/code-summary.md`: files created, stories covered, P-x to test mapping, PBT compliance, how to run, open items for U2.
+- [x] Check off the stories in section 1.2; update `aidlc-state.md`.
 
 ---
 

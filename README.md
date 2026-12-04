@@ -24,6 +24,85 @@ Anushka Vijay (asv48)
 | `CLAUDE.md`, `.aidlc-rule-details/` | AI-DLC v1.0.1 rule files for Claude Code |
 | `aidlc-docs/inception/` | Inception artifacts: requirements, user stories, plans, application design, units of work |
 | `aidlc-docs/audit.md`, `aidlc-docs/aidlc-state.md` | AI-DLC record of our inputs, approvals, and stage progress |
+| `aidlc-docs/construction/` | Construction artifacts per unit: functional design, NFR requirements and design, code generation plans and summaries |
+| `app/` | The Margins application (FastAPI, SQLite, Jinja2 templates, HTMX) |
+| `tests/` | Unit, service, web, integration and property-based tests (pytest, Hypothesis) |
+
+## Running Margins Locally
+
+Margins runs on your own machine. It needs Python 3.12 or newer and [uv](https://docs.astral.sh/uv/). No internet connection is needed for unit U1: Pico.css and HTMX are committed under `app/static/`.
+
+1. Install the dependencies:
+   ```bash
+   uv sync
+   ```
+2. Create your `.env` from the example and set a session secret of at least 32 characters:
+   ```bash
+   cp .env.example .env
+   python -c "import secrets; print(secrets.token_urlsafe(32))"
+   ```
+   Paste the printed value into `SESSION_SECRET`. `.env` is git-ignored; never commit it. `GEMINI_API_KEY` is not needed until unit U2.
+3. Start the app:
+   ```bash
+   uv run fastapi dev app/main.py
+   ```
+   Then open <http://127.0.0.1:8000>. The database is created at `data/margins.db` the first time the app starts.
+
+### Demo data
+
+```bash
+uv run seed-demo
+```
+
+This creates a demo course, "Applied Machine Learning (Demo)" (DEMO 5940, Fall 2026), with 12 lectures and three exams (one with an incomplete lecture range), and these accounts. **These are local demo passwords only. Never use them for a real account.**
+
+| Role | Email | Password |
+|---|---|---|
+| Instructor | `demo.instructor@margins.example` | `demo-instructor-pw` |
+| Student | `demo.student1@margins.example` | `demo-student-pw` |
+| Student | `demo.student2@margins.example` | `demo-student-pw` |
+
+Running it again changes nothing. The command also prints the course's join codes.
+
+### Instructor accounts
+
+Instructor accounts are created by the team, never through the website. Write a CSV file with the header `email,display_name`:
+
+```csv
+email,display_name
+ada.lovelace@example.edu,Prof. Lovelace
+```
+
+Then run:
+
+```bash
+uv run seed-instructors instructors.csv
+```
+
+The whole file is checked first; if any row is invalid, the command lists every problem with its line number and changes nothing. A new email gets an instructor account with a temporary password, **printed once** in the terminal; hand it to the instructor directly. An existing account keeps its password and is marked as an instructor. Running the command again with the same file changes nothing.
+
+### When a unit changes the database
+
+Margins creates its tables at startup and has no migration tool. When a new unit adds or changes a table, stop the app, delete the database and start again (then run `uv run seed-demo` again if you want the demo data):
+
+```bash
+rm data/margins.db*
+```
+
+### Running the tests
+
+```bash
+uv run ruff check
+uv run pytest --cov
+```
+
+- `HYPOTHESIS_PROFILE=ci` runs the property-based tests with more examples and a fixed seed (as CI does). The default `dev` profile is faster.
+- `TIMING_MARGIN=3` multiplies the time limits of the timed tests (marked `timed`). Use it on a slower machine; CI sets it to 3. Skip them with `-m "not timed"`.
+- Tests use their own temporary databases and a throwaway session secret. They never need `.env` or a Gemini key.
+
+### Continuous integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs `uv sync --locked`, `ruff check` and `pytest` with coverage (at least 80%) on every push and pull request, using `HYPOTHESIS_PROFILE=ci` and `TIMING_MARGIN=3`. It uses no repository secrets.
 
 ## Problem and Why an LLM Fits It
 

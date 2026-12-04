@@ -1,0 +1,29 @@
+# CI for Margins (tech-stack-decisions.md 4.4; U1-TEST-4). No repository secrets are used:
+# tests set their own throwaway SESSION_SECRET, and GEMINI_API_KEY is never set.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HYPOTHESIS_PROFILE: ci
+      TIMING_MARGIN: "3"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check
+      - name: Tests with coverage
+        run: uv run pytest --cov --cov-report=term-missing
