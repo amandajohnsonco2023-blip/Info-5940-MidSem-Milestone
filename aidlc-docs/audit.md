@@ -213,3 +213,136 @@
 **Context**: INCEPTION - Units Generation complete (Steps 17-19); INCEPTION phase complete
 
 ---
+
+## Session Resumption - CONSTRUCTION Start
+**Timestamp**: 2026-12-04T18:42:17Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point. This is a new session on a new machine, so update the Workspace Root if needed."
+**AI Response**: "Read aidlc-state.md. First unchecked item: CONSTRUCTION - Functional Design (every unit). Corresponding plan: execution-plan.md (Functional Design: EXECUTE for every unit). Updated Workspace Root from /home/user/Info-5940-MidSem-Milestone to /home/amandajohnsonco2023/Info-5940-MidSem-Milestone. Fixed stale checkboxes in execution-plan.md (Workflow Planning, Application Design and Units Generation marked completed, matching aidlc-state.md). Loaded unit-of-work.md, unit-of-work-story-map.md, components.md, component-methods.md, stories.md, requirements.md and the Property-Based Testing extension rules (enabled, full). Started Functional Design with U1 Platform and Access (first in build order; its M0 contracts are needed by every other unit). Unit owners are still recorded as TBD. Created aidlc-docs/construction/plans/u1-platform-and-access-functional-design-plan.md with plan checkboxes and 18 questions (accounts and sessions, courses and membership, course requests, course structure and exam ranges, jobs and progress). Awaiting answers (GATE)."
+**Context**: CONSTRUCTION - Functional Design (U1), Steps 1-4
+**Extension check**: Security Baseline disabled (skipped); Resiliency Baseline disabled (skipped); Property-Based Testing enabled (PBT-01 Testable Properties section planned for Step 6).
+
+---
+
+## Construction Sequencing - Impact Assessment Request
+**Timestamp**: 2026-12-04T18:45:00Z
+**User Input**: "Do not update any documents yet. Our team has assigned the U1 owner: Amanda Johnson. Owners for U2, U3, U4, and U5 are still TBD and will be assigned before each unit's Functional Design begins. Our course's final project instructions also require one AI-DLC workflow with one driver at a time, so we will build the units one at a time in this workflow instead of in parallel on separate branches. Assess the impact on unit-of-work.md, unit-of-work-dependency.md, and the execution plan, including the M0 to M3 milestones and the order in which units should be built."
+**AI Response**: "Assessment only; no documents changed, as the user asked (this entry was logged afterwards, at the user's next request). Findings: units, stories and dependencies themselves are unchanged; the parallel assumptions are not (M0 cross-unit contracts, M1 cross-unit walking skeleton, parallel feature branches, 'units can be built in parallel' in the execution plan). Recommended: (1) build order U1 -> U2 -> U3 -> U4 -> U5, following the dependencies; (2) move C9 Model Client from U4 to U2 and gaps.py from U5 to U4, removing the dependencies that point forward in build order (U2 and U3 needed U4's ModelClient; U4 needed U5's gaps.py); (3) retire M0-M3 and use one integration checkpoint per unit; (4) design Could stories (US-2.5, US-2.6, US-9.3) with their units but build them in an optional step after U5, because cited chat (the core of the key journey) is in the last unit; (5) one branch per unit, merged after teammate review, with each unit adding its checkpoint integration test. Noted risk: sequential effort is about 10-20 working sessions, and chat arrives last. Noted that no unit has started design or code, so artifacts are modified in place; no Units Generation restart is needed (workflow-changes.md, scenario 8)."
+**Context**: CONSTRUCTION - Functional Design (U1) paused; workflow change assessment
+
+---
+
+## Construction Sequencing - Decision Approved and Documents Updated
+**Timestamp**: 2026-12-04T18:46:53Z
+**User Input**: "Please make those updates and log this decision and our reasons in audit.md."
+**AI Response**: "Treated the request as approval of all five recommendations. Updated unit-of-work.md, unit-of-work-dependency.md, unit-of-work-story-map.md, execution-plan.md, component-dependency.md (note in section 6), unit-of-work-plan.md (post-approval change note; original answers kept), aidlc-state.md (Unit Sequence section) and the U1 functional design plan header. Correction to the assessment: besides the three blocking forward dependencies, several stories have contributions from units built later (for example U3 weights and badges on U2's note lists, U4 '(removed note)' citations for US-4.5, U5's coverage-view entry point for US-8.2). These do not block the earlier unit; they are marked 'L' in the dependency matrix, and the story map's new Checkpoint column shows when each story is fully accepted."
+**Context**: CONSTRUCTION - workflow change (Units Generation artifacts modified in place; no stage restarted)
+
+### Decision Record
+| # | Decision | Reason |
+|---|---|---|
+| D1 | U1 owner is Amanda Johnson; U2-U5 owners are assigned before each unit's Functional Design begins. The unit owner is the driver for that unit's AI-DLC stages and approvals. | Team assignment; one driver at a time. |
+| D2 | Build units one at a time in this one workflow, in the order U1 -> U2 -> U3 -> U4 -> U5, instead of in parallel on separate branches. | The course's final project instructions require one AI-DLC workflow with one driver at a time. The order follows the dependencies: every unit needs U1; retrieval needs ingestion; the agent and guides need retrieval, weights and conflicts; chat and coverage need the agent. |
+| D3 | Move C9 Model Client from U4 to U2, and gaps.py (pure module of C13) from U5 to U4. | Removes every dependency on a unit built later: U2 is the first unit to call Gemini (embeddings, site extraction) and already runs NFR stages; gaps.py is a small pure function and US-7.3 is a U4 story. Avoids writing stubs for units before their own Functional Design and before they have owners. |
+| D4 | Retire milestones M0-M3; replace them with one integration checkpoint per unit (CP1-CP5). | M0 (all units publish contracts together) and M1 (all units build a thin slice together) assumed parallel teams. Checkpoints give a working, tested part of the key journey after every unit. |
+| D5 | Design Could stories (US-2.5, US-2.6, US-9.3) with their units, but build them in an optional step after U5 that can be cut. | Cited chat, the core of the key journey, is built last (U5). Holding back Could work protects time for it. |
+| D6 | One branch per unit, merged to main after teammate review; each unit adds the integration test for its checkpoint; U5 adds the full key-journey test and keeps the evaluation harness. | Fits one driver at a time, keeps main runnable, and finds integration problems as each unit lands instead of at the end. |
+
+**Changes to Units Generation answers (kept as the original record in unit-of-work-plan.md):** Q4 A, Q5 A, Q7 B, Q8 A and Q9 A are revised as above.
+**Impact on approved stages:** no unit had started design or code, so no stage was restarted. U1 Functional Design questions (Q1-Q18) are unaffected.
+**Extension check**: Property-Based Testing (enabled) - unaffected; per-unit Testable Properties (PBT-01) still apply, and gaps.py property tests move with it to U4. Security and Resiliency baselines disabled (skipped).
+
+---
+
+## Construction Sequencing - Could Stories Restored to Unit Build Order
+**Timestamp**: 2026-12-04T18:52:58Z
+**User Input**: "Our team does not want to plan any story cuts at this point. Please keep the Could stories (US-2.5, US-2.6, US-9.3) in their own units' build order, after each unit's Must and Should stories, as in the original plan, and remove the optional step after U5. If we fall behind later, we will decide on any cuts through the workflow. Update the affected documents and log this in audit.md."
+**AI Response**: "Reversed decision D5. Removed the deferred, optional Could step after U5 everywhere. US-2.5 and US-2.6 are built in U1 after its Must and Should stories (checkpoint CP1); US-9.3 is built in U5 after its Must and Should stories (checkpoint CP5). Updated unit-of-work.md (revision note, story-order rule, U1 and U5 build order, readiness table: row for the Could step removed, 'Must and Should' qualifiers removed), unit-of-work-dependency.md (revision note, checkpoint diagram and text alternative now CP5 -> Build and Test, CP1 and CP5 definitions include the Could stories, Could-step row and branch removed), unit-of-work-story-map.md (Checkpoint column: US-2.5 and US-2.6 -> CP1, US-9.3 -> CP5; counts now CP1 9, CP2 7, CP3 8, CP4 8, CP5 7 = 39), execution-plan.md (Unit Sequence table and timeline; Could-step row removed; build rule Must, then Should, then Could; risk note now says cuts are decided through the workflow), unit-of-work-plan.md (post-approval note), aidlc-state.md (stages to execute; Could-step row removed) and the U1 functional design plan header. Decisions D1-D4 and D6 are unchanged."
+**Context**: CONSTRUCTION - workflow change (Units Generation artifacts modified in place; no stage restarted)
+
+### Decision Record Update
+| # | Decision | Reason |
+|---|---|---|
+| D5 (revised) | Could stories (US-2.5, US-2.6, US-9.3) stay in their own unit's build order, after that unit's Must and Should stories, as in the original Units Generation answer Q3: A. There is no optional step after U5. No story cuts are planned. | The team does not want to plan story cuts at this point. If the team falls behind later, any cut will be decided through the workflow as a change request and logged here. |
+
+**Impact:** U1 builds 10 stories (CP1 now covers 9 stories, including US-2.5 and US-2.6; US-3.5 completes at CP3). U5 builds 6 stories (CP5 covers 7, including US-9.3 and U3's US-8.2). The sequential estimate of about 10-20 working sessions stays the same, because the Could stories were already counted within their units. The U1 Functional Design questions are unaffected (Q13 already covers course requests).
+
+---
+
+## Construction Sequencing - Consistency Check of Component Moves
+**Timestamp**: 2026-12-04T18:53:30Z
+**User Input**: "Do not change anything yet. Verify that moving the Model Client (C9) to U2 and gaps.py to U4 is reflected consistently across application-design.md, components.md, component-dependency.md, unit-of-work.md, unit-of-work-dependency.md, and unit-of-work-story-map.md. List any inconsistencies you find."
+**AI Response**: "Verification only; no documents changed, as the user asked (this entry was logged afterwards, at the user's next request). The three unit documents were consistent with each other. application-design.md and components.md are unit-agnostic, so they did not contradict the move. Found 5 inconsistencies: (1) component-dependency.md section 6 still listed C9 in step 1, before C2 and C3; (2) section 6 also differed from the unit order in ways its note didn't explain (C7 before C4, C11 alongside C10, C13 in step 6 despite gaps.py being built in U4); (3) component-dependency.md and unit-of-work.md said study guides (C12) use gaps.py, but the matrix has no C12 -> C13 link (guides reach gaps.py through C10's tool); (4) components.md C13 did not note that gaps.py is owned by U4; (5) unit-of-work.md did not say where gaps.py's property tests live. Related finding: the matrix's C5 Sources -> C7 Trust edge points from an earlier unit (U2) to a later one (U3), and component-dependency.md did not explain how that is handled."
+**Context**: CONSTRUCTION - workflow change verification
+
+---
+
+## Construction Sequencing - Consistency Fixes Applied
+**Timestamp**: 2026-12-04T18:54:50Z
+**User Input**: "Please fix those inconsistencies and log the fix in audit.md."
+**AI Response**: "Fixed all five inconsistencies and the related finding. component-dependency.md section 6: replaced the dated note with a revision that keeps the original dependency-implied list as the Application Design record, adds a table of the actual component build order by unit with the differences from the list (fixes 1 and 2), states that C12 reaches gaps.py only through C10's tool (fix 3), and explains the one remaining dependency on a later unit, C5 Sources -> C7 Trust: C5 works without it until U3 adds the TrustService/WeightService calls to C5's flows, listed in U3's code generation plan and reviewed by the U2 owner (related finding). components.md C13: added a unit-split note saying gaps.py is built and owned by U4 and the rest of C13 by U5 (fix 4). unit-of-work.md U4: reworded the gaps.py responsibility to say guides use it only through the agent's find_coverage_gaps tool (fix 3); code tree and package rules: tests/coverage/test_gaps.py is owned by U4, the rest of tests/coverage/ by U5 (fix 5). No change to application-design.md, unit-of-work-dependency.md or unit-of-work-story-map.md (no inconsistencies found there). Checked the full component matrix under the new order: C5 -> C7 is the only dependency on a component built in a later unit."
+**Context**: CONSTRUCTION - workflow change (documentation consistency fix; no stage restarted)
+
+---
+
+## Construction Process Rule - Requirements and Stories Impact Checks
+**Timestamp**: 2026-12-04T18:55:49Z
+**User Input**: "For the rest of Construction: every time you update a document, check whether the change impacts the requirements document and user stories, and prompt me if it does. When you make a design decision during code generation, always make sure the documentation reflects this change before proceeding."
+**AI Response**: "Adopted two process rules for the rest of CONSTRUCTION: (1) after every document update, check requirements.md and stories.md for impact and prompt the user if there is any; (2) when a design decision is made during Code Generation, update the documentation to reflect it before continuing. Applied rule 1 to today's changes (sequential unit order, C9 moved to U2, gaps.py moved to U4, checkpoints CP1-CP5 replacing M0-M3, Could stories kept in their units, consistency fixes): no impact. requirements.md and stories.md do not mention units, owners, build order, milestones or component ownership; story priorities, scope and acceptance criteria are unchanged. Applied rule 1 to this audit entry: no impact."
+**Context**: CONSTRUCTION - process rule (applies to all remaining Construction stages)
+
+---
+
+## Model Change - Impact Assessment Request
+**Timestamp**: 2026-12-04T18:57:00Z
+**User Input**: "Do not update any documents yet. We tested our Gemini API keys: gemini-2.5-flash returns 404 "no longer available to new users" for our new Google AI Studio project, and gemini-3.8-flash timed out after 30 seconds. gemini-3.5-flash-lite works, and Google recommends it for new projects. gemini-embedding-001 also works and stays the same. Assess the impact of switching the study-guide agent and chat model from gemini-2.5-flash to gemini-3.5-flash-lite on TechnicalEnvironment.md, requirements.md, the README, and the application design."
+**AI Response**: "Assessment only; no documents changed, as the user asked (this entry was logged afterwards, at the user's next request). Found gemini-2.5-flash in TechnicalEnvironment.md section 3, requirements.md FR-7.2 and NFR-1, components.md C9, and Vision.md (assumption, dependency, open question 3); stories.md names no model (no story impact). Flagged the requirements.md impact for approval under the standing Construction rule. Incorrectly reported that README.md does not name the model: the search output was cut short on README.md's long line 38 (corrected by the user in the next message). Raised two decisions: (1) one model for every text-generation call, not only the agent and chat; (2) model IDs as .env settings. Risks: tool-calling and citation reliability of a lite model (mitigated by code-checked citations, loop caps and Pydantic validation; recommended a two-call check before U2's NFR Requirements); the 30-second timeout result as input to U2's NFR timeout decisions; evaluation harness and an earlier spot check at CP4. No stage restart needed."
+**Context**: CONSTRUCTION - workflow change assessment (technology)
+
+---
+
+## Model Change - Approved and Documents Updated
+**Timestamp**: 2026-12-04T18:58:51Z
+**User Input**: "Approved, with these answers and one correction.
+
+1. Switch every text-generation call to gemini-3.5-flash-lite: the guide agent, chat, analyze_course, site outline extraction, conflict grouping, and lecture suggestions. Reason: it is the only generation model that currently works with our keys, and one model means one set of rate limits and one test path.
+
+2. Yes, make the model IDs settings: GEMINI_MODEL and GEMINI_EMBEDDING_MODEL in .env, with the current values in .env.example. Reason: gemini-2.5-flash was closed to new users, so the next model change should be a config edit, not a code change.
+
+3. Correction: README.md does name the model. The "Planned LLM Integration" section says we will use gemini-2.5-flash for the study-guide agent and chat and gemini-embedding-001 for semantic search. Please update that sentence too.
+
+4. Update Vision.md in all three places. Leave requirement-clarification-questions.md as it is, since it records our past answers.
+
+5. We agree with your risk notes. Add the two-call check (one function-calling round trip and one structured-output call with our key) as a step before U2's NFR Requirements stage, and plan a manual spot check of a generated guide at CP4.
+
+Please make these updates and log this change, our test results, and these answers in audit.md."
+**AI Response**: "Confirmed the README correction (README.md line 38 names gemini-2.5-flash; the earlier miss was the AI's error). Updated: README.md (Planned LLM Integration sentence: gemini-3.5-flash-lite for the agent, chat and all other text generation, why it was chosen, function calling to be confirmed by a test call, model IDs as .env settings); TechnicalEnvironment.md section 3 (model, scope of use, settings, date and reason for the change); requirements.md (FR-7.2, NFR-1 provider line plus a new model-settings line, new decision D10 in section 5); Vision.md (assumption, dependency line, open question 3 with the planned checks); components.md (config.py settings list; C9 GeminiClient reads GEMINI_MODEL for generate and generate_structured and GEMINI_EMBEDDING_MODEL for embed, no hard-coded model ID); component-methods.md (GeminiClient comment); execution-plan.md (U2 row gains the model check, U4 row the CP4 spot check, two new bullets in Unit Sequence); unit-of-work.md (U2 model check; U4 manual spot check at CP4); unit-of-work-dependency.md (CP4 definition includes the spot check); aidlc-state.md (U2 status note). Left requirement-clarification-questions.md and requirement-verification-questions.md unchanged as records of past answers. Remaining mentions of gemini-2.5-flash are intentional (change history in TechnicalEnvironment.md and D10, and the two question records)."
+**Context**: CONSTRUCTION - workflow change (technology; approved INCEPTION documents modified in place; no stage restarted)
+
+### Team Test Results (reported by the user, 2026-12-04)
+| Model | Result with the team's new Google AI Studio project |
+|---|---|
+| `gemini-2.5-flash` | 404 "no longer available to new users" |
+| `gemini-3.8-flash` | Timed out after 30 seconds |
+| `gemini-3.5-flash-lite` | Works; Google recommends it for new projects |
+| `gemini-embedding-001` | Works; unchanged |
+
+### Decision Record
+| # | Decision | Reason |
+|---|---|---|
+| M1 | Every text-generation call (guide agent, chat, analyze_course, site outline extraction, conflict grouping, lecture suggestions) uses `gemini-3.5-flash-lite`. Embeddings stay on `gemini-embedding-001`. Recorded as requirements decision D10. | It is the only generation model that currently works with the team's keys, and one model means one set of rate limits and one test path. |
+| M2 | Model IDs are settings: `GEMINI_MODEL` and `GEMINI_EMBEDDING_MODEL` in `.env`, current values in `.env.example`. | `gemini-2.5-flash` was closed to new users, so the next model change should be a config edit, not a code change. |
+| M3 | README.md and Vision.md (all three places) are updated; requirement-clarification-questions.md is left as is. | Keep the public documents accurate; the question files record past answers. |
+| M4 | A model check (one function-calling round trip and one structured-output call with the team's key) runs after U2's Functional Design and before its NFR Requirements; a manual spot check of a live-generated guide is planned at CP4. | The team agrees with the risk notes: a lighter model raises the tool-calling and citation reliability risk already listed in Vision.md. |
+
+**Requirements and stories impact check (standing Construction rule):** requirements.md changed with the user's approval (FR-7.2, NFR-1, D10). stories.md: no impact; stories refer to "the Gemini API" generically and their acceptance criteria do not depend on the model.
+**Unit impact:** U1 unaffected (it creates config.py and .env.example; the two new settings are listed in components.md). U2 gains the model check and builds GeminiClient on settings. U4 gains the CP4 spot check.
+
+---
+
+## Repository - Commit and Push
+**Timestamp**: 2026-12-04T19:00:50Z
+**User Input**: "Please commit and push all current changes to the repository."
+**AI Response**: "Committed all current changes on a new branch, u1-platform-and-access (decision D6: one branch per unit, merged to main through a PR reviewed by a teammate), instead of committing directly to main, and pushed it to origin. No git identity was configured on this machine, so the commit uses the identity from this user's earlier commits in the repository (amandajohnsonco2023-blip), set for this commit only. Requirements and stories impact check for this audit entry: none."
+**Context**: CONSTRUCTION - Functional Design (U1), repository housekeeping
+
+---

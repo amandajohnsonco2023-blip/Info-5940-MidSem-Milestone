@@ -149,18 +149,20 @@ Phase 3: OPERATIONS
 - [x] Reverse Engineering (SKIPPED, greenfield)
 - [x] Requirements Analysis (COMPLETED)
 - [x] User Stories (COMPLETED)
-- [x] Workflow Planning (IN PROGRESS)
-- [ ] Application Design: **EXECUTE**
+- [x] Workflow Planning (COMPLETED)
+- [x] Application Design: **EXECUTE** (COMPLETED)
   - **Rationale:** Every component is new. The design needs to settle:
     - the service boundaries (weighting, coverage, conflicts, guides, chat)
     - the agent's tool set and its contract with the model client
     - how progress is reported for long jobs
     - component dependencies the four teammates will build against
-- [ ] Units Generation: **EXECUTE**
+- [x] Units Generation: **EXECUTE** (COMPLETED)
   - **Rationale:** Four teammates need separate units of work with clear interfaces. The system has several modules (ingestion, trust and ranking, agent features, web and accounts) with a real dependency order: the agent needs retrieval, and retrieval needs ingestion and weights.
+  - **Note (2026-12-04):** units are now built one at a time by one driver, not in parallel. See "Unit Sequence" below.
 
 ### 🟢 CONSTRUCTION PHASE
-- [ ] Functional Design: **EXECUTE (every unit)**
+- [ ] Functional Design: **EXECUTE (every unit)** (IN PROGRESS: U1)
+  - **Order (2026-12-04):** the per-unit stages run for one unit at a time, in the order U1 → U2 → U3 → U4 → U5 (see "Unit Sequence" below).
   - **Rationale:**
     - The data model is new.
     - The business rules are not obvious: the weight formula and its constants, agreement-score smoothing, majority and ties, conflict resolution precedence, coverage thresholds, exam-range selection, and anonymity rules.
@@ -209,7 +211,28 @@ Phase 3: OPERATIONS
   - Inception: 2 (Application Design, Units Generation)
   - Construction, per unit: up to 4 (Functional Design, NFR Requirements, NFR Design, Code Generation)
   - Then: 1 (Build and Test)
-- **Rough effort:** Application Design and Units Generation take about 1-2 working sessions together. Each unit takes about 2-4 sessions from design through code. Units can be built in parallel by different teammates once Units Generation fixes the interfaces. The actual dates depend on the course deadlines, which this plan doesn't know.
+- **Rough effort:** Application Design and Units Generation take about 1-2 working sessions together. Each unit takes about 2-4 sessions from design through code. ~~Units can be built in parallel by different teammates once Units Generation fixes the interfaces.~~ **Revised 2026-12-04:** units are built one at a time by one driver, so the effort adds up: about 5 units × 2-4 sessions = **10-20 working sessions in sequence**, plus Build and Test. Check this against the final project deadline before each unit starts. The actual dates depend on the course deadlines, which this plan doesn't know.
+
+## Unit Sequence (revised 2026-12-04)
+
+**Why:** the final project instructions require one AI-DLC workflow with one driver at a time, so units are built one at a time in this workflow instead of in parallel on separate branches.
+
+| Order | Unit | Owner (driver) | Stages | Checkpoint |
+|---|---|---|---|---|
+| 1 | U1 Platform and Access | Amanda Johnson | Functional Design, NFR Requirements, NFR Design, Code Generation | CP1 Platform |
+| 2 | U2 Content Ingestion (now includes C9 Model Client) | TBD | Functional Design, **model check**, NFR Requirements, NFR Design, Code Generation | CP2 Content |
+| 3 | U3 Trust and Retrieval | TBD | Functional Design, Code Generation | CP3 Trust and Retrieval |
+| 4 | U4 Agent Core and Study Guides (now includes `gaps.py`) | TBD | Functional Design, NFR Requirements, NFR Design, Code Generation | CP4 Guides, plus a manual spot check of a live guide |
+| 5 | U5 Chat, Coverage and Evaluation | TBD | Functional Design, NFR Requirements, NFR Design, Code Generation | CP5 Key journey |
+| 6 | Build and Test | TBD | Build and Test | all quality gates |
+
+- Owners for U2-U5 are assigned before each unit's Functional Design begins.
+- A unit's checkpoint integration test must pass, and its branch must be merged to `main` after teammate review, before the next unit starts.
+- The M0-M3 milestones from Units Generation are retired. Checkpoint definitions are in `unit-of-work-dependency.md` section 3.
+- Within each unit, stories are built Must, then Should, then Could. No story cuts are planned.
+- **Model check before U2's NFR Requirements (2026-12-04, requirements D10):** **model check** (one function-calling round trip and one structured-output call with `gemini-3.5-flash-lite` and the team's key, run by hand; results recorded in `audit.md` and used as input to NFR Requirements). If either call fails, stop and decide the model through the workflow before NFR Requirements.
+- **Guide spot check at CP4:** a team member generates one guide with the live model and checks by hand that citations point to the right passages, conflicts are shown, and gaps are reported. Findings are logged in `audit.md`.
+- **Main risk:** cited chat, the core of the key journey, arrives last (CP5). If the team falls behind, any cuts are decided through the workflow and logged in `audit.md`.
 
 ## Success Criteria
 - **Primary goal:** a working local Margins MVP in which the key journey works end to end. A student signs up, joins a course, uploads notes, and gets cited chat answers. Study guides with conflicts and coverage gaps, and the instructor coverage view, also work.

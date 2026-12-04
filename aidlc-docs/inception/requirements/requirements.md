@@ -119,7 +119,7 @@ Where a clarification answer replaces an earlier answer, the clarification wins 
   - an **exam**, when exams were extracted, which selects that exam's lecture range
   - a **custom lecture range**
   - **whole course / by topic**, when there is no schedule
-- **FR-7.2** The agent is a function-calling loop written by the team on `google-genai` with `gemini-2.5-flash`, with no LangChain or LlamaIndex (TE-3, TE-5).
+- **FR-7.2** The agent is a function-calling loop written by the team on `google-genai` with `gemini-3.5-flash-lite` (the model set in `GEMINI_MODEL`; D10), with no LangChain or LlamaIndex (TE-3, TE-5).
   - It chooses which tools to call, in what order, and when it has enough evidence.
   - Planned tools: `get_course_outline`, `list_sources_for_lecture`, `retrieve_passages`, `compare_passages`, `find_coverage_gaps`, `get_source_weights`, `cite_source`.
   - The loop has a hard cap on steps and tool calls.
@@ -175,7 +175,8 @@ Where a clarification answer replaces an earlier answer, the clarification wins 
 ### NFR-1 Technology Constraints (TE-1 to TE-5, CQ1)
 - Python 3.12+, managed with uv, configured in `pyproject.toml`, with `uv.lock` committed
 - FastAPI and Pydantic v2; Jinja2 and HTMX; SQLModel and SQLite (no other datastore)
-- **LLM provider: Google Gemini only** (`gemini-2.5-flash`, `gemini-embedding-001`) through `google-genai` (CQ1: A)
+- **LLM provider: Google Gemini only** (`gemini-3.5-flash-lite` for every text-generation call, `gemini-embedding-001` for embeddings) through `google-genai` (CQ1: A; model changed by D10)
+- Model IDs are settings, `GEMINI_MODEL` and `GEMINI_EMBEDDING_MODEL` in `.env`, with the current values in `.env.example` (D10)
 - Runs locally only, with `uv run fastapi dev app/main.py` on `127.0.0.1:8000`
 - Not used: LangChain/LlamaIndex, other LLM providers, ChromaDB/Postgres, Flask/Django/Streamlit, React/npm, `eval`/`exec`/`pickle` on user or model content
 
@@ -242,6 +243,7 @@ The Security Baseline extension is **not** enforced (Q21: B). These essentials a
 | D7 | Exams are extracted and guides can be scoped by exam | CQ11: A | Vision.md features 2 and 6 |
 | D8 | Instructors can resolve conflicts | CQ10: B | Vision.md feature 8 |
 | D9 | Hypothesis is added for property-based testing | Q23: A | TechnicalEnvironment.md section 4 |
+| D10 | Every text-generation call uses `gemini-3.5-flash-lite` instead of `gemini-2.5-flash`; model IDs become `.env` settings (decided 2026-12-04 in Construction) | Team test of API keys: `gemini-2.5-flash` returns 404 "no longer available to new users" for the new Google AI Studio project; `gemini-3.8-flash` timed out after 30 seconds; `gemini-3.5-flash-lite` works and Google recommends it for new projects | README.md (Planned LLM Integration), TechnicalEnvironment.md section 3, Vision.md (assumption, dependency, open question 3), `components.md` (C9, `config.py`) |
 
 ---
 

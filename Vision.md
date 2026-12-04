@@ -310,7 +310,7 @@ The most important demo path is Journey 2 followed by Journey 4: a student signs
 
 - **Assumption:** Students already take typed notes or can export them as Markdown, text, or text-based PDF. **Risk if wrong:** Few notes can be uploaded and guides are thin.
 - **Assumption:** The demo courses' public websites are server-rendered and list a schedule clearly enough to extract lectures. **Risk if wrong:** The course runs in topic-only mode, with no per-lecture structure or coverage report.
-- **Assumption:** `gemini-2.5-flash` can reliably call tools and follow citation instructions. **Risk if wrong:** Guides lose citations or skip steps; the agent loop needs more guardrails.
+- **Assumption:** `gemini-3.5-flash-lite` can reliably call tools and follow citation instructions. **Risk if wrong:** Guides lose citations or skip steps; the agent loop needs more guardrails.
 - **Assumption:** One team member's Gemini API key, within its free or low-cost limits, is enough for demo-scale use. **Risk if wrong:** Development or the demo stalls on rate limits.
 - **Assumption:** Students are willing to share notes with their class. **Risk if wrong:** The pool is too small to be useful.
 - **Accepted Limitation:** One course at a time, with up to about 200 notes, not thousands.
@@ -352,7 +352,7 @@ The most important demo path is Journey 2 followed by Journey 4: a student signs
 
 ### External Dependencies
 
-- Google Gemini API (`gemini-2.5-flash` for the agent and chat, `gemini-embedding-001` for embeddings) through the `google-genai` SDK - Google - required; one team member's API key
+- Google Gemini API (`gemini-3.5-flash-lite` for the agent, chat and all other text generation, `gemini-embedding-001` for embeddings) through the `google-genai` SDK - Google - required; one team member's API key
 - Public course websites for the demo courses - course instructors - to be chosen by the team
 - Team members' own lecture notes and sample instructor material for the evaluation set - project team - to be collected before Construction
 
@@ -374,6 +374,6 @@ These were open when the vision was first written and were settled during Requir
 ### Open Questions
 
 - [ ] **Sending notes to a provider.** Students' notes and course-site text are sent to the Google Gemini API. Do users need to be told, or asked to agree, when they join a course page?
-- [ ] **Model reliability and limits.** Can `gemini-2.5-flash` call tools reliably and produce well-cited output within its free or low-cost limits? Errors and rate limits are handled with clear, retryable messages (NFR-4), but the model's reliability still has to be tested in Construction.
+- [ ] **Model reliability and limits.** Can `gemini-3.5-flash-lite` call tools reliably and produce well-cited output within its free or low-cost limits? Errors and rate limits are handled with clear, retryable messages (NFR-4), but the model's reliability still has to be tested in Construction: a two-call check (one function-calling round trip, one structured-output call) before U2's NFR Requirements, a manual spot check of a generated guide at CP4, and the evaluation harness.
 - [ ] **Weight constants and thresholds.** The exact weight constants and the "thin" coverage threshold are to be set in Functional Design.
 - [ ] **Evaluation.** Is the planned evaluation set (one or two courses, about 30 notes, planted gaps and conflicts) large enough to judge guide quality?

@@ -19,8 +19,10 @@
 
 - **Local only**: started with `uv run fastapi dev app/main.py`, served at `127.0.0.1:8000`; nothing hosted or deployed
 - **Google Gemini API** as the only external service, via the official `google-genai` Python SDK
-  - **`gemini-2.5-flash`**: study-guide agent and cited chat (supports function calling)
+  - **`gemini-3.5-flash-lite`**: every text-generation call: study-guide agent, cited chat, course analysis, site outline extraction, conflict grouping and lecture suggestions. Function calling and structured output are confirmed by a two-call check before U2's NFR Requirements stage.
   - **`gemini-embedding-001`**: embeddings for semantic search
+  - Model IDs are settings, not code: `GEMINI_MODEL` and `GEMINI_EMBEDDING_MODEL` in `.env`, with the current values in `.env.example`
+  - Changed 2026-12-04 from `gemini-2.5-flash`, which returns 404 "no longer available to new users" for new Google AI Studio projects
 
 ## 4. Test Tooling
 
