@@ -14,7 +14,7 @@ Feature packages hold the web-facing domains: each has its own routes, service(s
 ```
 app/
   main.py              # FastAPI app, router registration, startup
-  config.py            # Settings from .env (GEMINI_API_KEY, SESSION_SECRET, caps)
+  config.py            # Settings from .env (GEMINI_API_KEY, GEMINI_MODEL, GEMINI_EMBEDDING_MODEL, SESSION_SECRET, caps)
   db.py                # engine, get_session dependency, background session factory
   templating.py        # Jinja2 environment, Markdown filter (raw HTML off)
   web/                 # C1: auth dependencies, session cookie, error pages, layout
@@ -197,7 +197,7 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 
 **Responsibilities**
 - One protocol with three methods: `generate` (chat turn with optional tools), `generate_structured` (Pydantic schema output) and `embed`.
-- `GeminiClient` implements it with `google-genai` (`gemini-2.5-flash`, `gemini-embedding-001`), timeouts, retries with backoff on rate limits and transient errors, and one clear `ModelUnavailableError` for everything else (NFR-4).
+- `GeminiClient` implements it with `google-genai`, using the model IDs from settings: `GEMINI_MODEL` (currently `gemini-3.5-flash-lite`) for every `generate` and `generate_structured` call, and `GEMINI_EMBEDDING_MODEL` (currently `gemini-embedding-001`) for `embed`. No model ID is hard-coded (requirements D10). It adds timeouts, retries with backoff on rate limits and transient errors, and one clear `ModelUnavailableError` for everything else (NFR-4).
 - `FakeModelClient` with scripted responses for tests; the regular suite never calls live Gemini (NFR-5).
 - Never logs the API key or full prompts containing secrets.
 
@@ -263,6 +263,8 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 
 **Interface:** `CoverageService`; pure module `gaps.py`.
 **Owns entities:** none.
+
+**Unit split (2026-12-04):** the pure module `gaps.py` (`find_coverage_gaps`) is built and owned by unit U4, before the agent's `find_coverage_gaps` tool uses it; the rest of C13 is built by U5. See `unit-of-work.md`.
 
 ---
 

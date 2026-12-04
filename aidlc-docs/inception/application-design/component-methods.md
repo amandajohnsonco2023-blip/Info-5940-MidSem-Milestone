@@ -175,7 +175,8 @@ class ModelClient(Protocol):
                             system: str | None = None) -> T
     def embed(self, texts: list[str]) -> list[list[float]]
 
-class GeminiClient(ModelClient): ...      # google-genai; timeouts; retries; raises ModelUnavailableError
+class GeminiClient(ModelClient): ...      # google-genai; model IDs from settings (GEMINI_MODEL, GEMINI_EMBEDDING_MODEL);
+                                          # timeouts; retries; raises ModelUnavailableError
 class FakeModelClient(ModelClient): ...   # scripted turns, structured outputs and deterministic embeddings
 ```
 

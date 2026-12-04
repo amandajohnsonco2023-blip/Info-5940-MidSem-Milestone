@@ -4,8 +4,8 @@
 - **Project Name**: Margins
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T17:32:00Z
-- **Current Phase**: INCEPTION
-- **Current Stage**: INCEPTION complete (paused before CONSTRUCTION for the mid-semester milestone)
+- **Current Phase**: CONSTRUCTION
+- **Current Stage**: Functional Design - U1 Platform and Access (Part B questions awaiting answers)
 
 ## Input Documents
 - `README.md` - problem, planned LLM integration, scope, team
@@ -18,7 +18,7 @@
 - **Build System**: None yet (planned: uv + pyproject.toml)
 - **Project Structure**: Empty
 - **Reverse Engineering Needed**: No
-- **Workspace Root**: /home/user/Info-5940-MidSem-Milestone
+- **Workspace Root**: /home/amandajohnsonco2023/Info-5940-MidSem-Milestone
 
 ## Code Location Rules
 - **Application Code**: Workspace root (NEVER in aidlc-docs/)
@@ -34,8 +34,21 @@
 
 ## Execution Plan Summary
 - **Total Stages**: 13 (7 Inception, 6 Construction) plus the Operations placeholder
-- **Stages to Execute**: Application Design; Units Generation; per unit: Functional Design, NFR Requirements and NFR Design (units with LLM, fetching, auth or upload work), Code Generation; then Build and Test
+- **Stages to Execute**: Application Design; Units Generation; per unit, one unit at a time (U1 → U5): Functional Design, NFR Requirements and NFR Design (units with LLM, fetching, auth or upload work), Code Generation (Must, then Should, then Could stories); then Build and Test
 - **Stages to Skip**: Reverse Engineering (greenfield); Infrastructure Design (local only, SQLite, no cloud)
+
+## Unit Sequence (revised 2026-12-04)
+Units are built one at a time by one driver (final project instructions: one AI-DLC workflow, one driver at a time).
+
+| Order | Unit | Owner (driver) | Status |
+|---|---|---|---|
+| 1 | U1 Platform and Access | Amanda Johnson | Functional Design in progress |
+| 2 | U2 Content Ingestion (includes C9 Model Client) | TBD | Not started (model check with `gemini-3.5-flash-lite` runs after Functional Design, before NFR Requirements) |
+| 3 | U3 Trust and Retrieval | TBD | Not started |
+| 4 | U4 Agent Core and Study Guides (includes `gaps.py`) | TBD | Not started |
+| 5 | U5 Chat, Coverage and Evaluation | TBD | Not started |
+
+Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `inception/application-design/unit-of-work-dependency.md` section 3).
 
 ## Stage Progress
 ### 🔵 INCEPTION PHASE
@@ -48,7 +61,7 @@
 - [x] Units Generation (approved)
 
 ### 🟢 CONSTRUCTION PHASE
-- [ ] Functional Design - EXECUTE (every unit)
+- [ ] Functional Design - EXECUTE (every unit) - IN PROGRESS: U1 (plan: `construction/plans/u1-platform-and-access-functional-design-plan.md`)
 - [ ] NFR Requirements - EXECUTE (units with LLM, fetching, auth or upload work)
 - [ ] NFR Design - EXECUTE (same units)
 - [ ] Infrastructure Design - SKIP
@@ -59,8 +72,8 @@
 - [ ] Operations - PLACEHOLDER
 
 ## Current Status
-- **Lifecycle Phase**: INCEPTION (complete)
-- **Current Stage**: INCEPTION complete
-- **Next Stage**: CONSTRUCTION - Functional Design for each unit (deferred until after the mid-semester milestone; unit owners to be assigned first)
-- **Status**: All INCEPTION stages approved. Paused for the mid-semester milestone.
+- **Lifecycle Phase**: CONSTRUCTION
+- **Current Stage**: Functional Design - U1 Platform and Access
+- **Next Stage**: NFR Requirements - U1 (after U1 Functional Design approval)
+- **Status**: All INCEPTION stages approved. CONSTRUCTION resumed 2026-12-04; U1 functional design plan created, waiting for answers to Q1-Q18.
 - **Milestone note**: The team stops after INCEPTION for the mid-semester milestone; CONSTRUCTION is deferred until after the midpoint.

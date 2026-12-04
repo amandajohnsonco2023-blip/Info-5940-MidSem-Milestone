@@ -193,6 +193,8 @@ Answers were given interactively in a chat session with the AI on 2026-11-19 and
 
 **Follow-up questions:** none needed.
 
+**Post-approval change (2026-12-04).** The answers above are kept as the original record. The final project instructions require one AI-DLC workflow with one driver at a time, so the team revised: Q4 (contracts first, then parallel) → units built one at a time, U1 → U2 → U3 → U4 → U5; Q5 (walking skeleton first) → one integration checkpoint per unit, with the full key journey at CP5; Q7 → U1 owner is Amanda Johnson, U2-U5 owners assigned before each unit's Functional Design; Q8 (short feature branches) → one branch per unit, merged after teammate review; Q9 → each unit adds its own checkpoint integration test, U5 adds the full key-journey test and keeps the evaluation harness. C9 Model Client moved from U4 to U2 and `gaps.py` from U5 to U4. Could stories stay in their own unit's build order after its Must and Should stories, as in Q3: A (a proposal to defer them to an optional step after U5 was withdrawn the same day; no cuts are planned). Details are in `unit-of-work.md`, `unit-of-work-dependency.md`, `unit-of-work-story-map.md` and `audit.md`.
+
 ---
 
 ## Part B: Generation Checklist

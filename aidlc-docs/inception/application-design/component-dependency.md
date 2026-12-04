@@ -221,3 +221,15 @@ RetrievalService later reads the stored Passages and embeddings.
 7. C16 Evaluation Harness
 
 Units Generation will turn this order into units of work and decide which can be built in parallel.
+
+**Revision (2026-12-04): actual build order.** The list above is the order implied by component dependencies alone, kept as the Application Design record. Construction does **not** follow it step by step. Units are built one at a time in the order U1 → U2 → U3 → U4 → U5 (see `unit-of-work.md`), so components are built in this order instead:
+
+| Unit (order) | Components built | Differences from the list above |
+|---|---|---|
+| U1 (1) | C1, C15, C2, C3 | C9 is **not** built with the foundations; C2 and C3 come before it |
+| U2 (2) | C9, C5, C6, C4 | C9 is built here, before its first users (C6 embeddings, C4 extraction); C4 is built before C7 |
+| U3 (3) | C7, C8, C11 | C7 comes after C4; C11 is built before C10 rather than alongside it |
+| U4 (4) | C13's `gaps.py`, C10, C12 | `gaps.py` is built here, before C10's `find_coverage_gaps` tool uses it; C12 reaches `gaps.py` only through that tool |
+| U5 (5) | C13 (except `gaps.py`), C14, C16 | none beyond the `gaps.py` split |
+
+The component dependencies in sections 1-5 are unchanged. Under this order, every dependency in the matrix points to a component built earlier or in the same unit, with **one exception: C5 Sources → C7 Trust**. C5 (U2) is built before C7 (U3). Until U3 is built, C5 works without it: `Source.weight` stays at its default and there are no trust rows to clean up on delete. During U3 Code Generation, U3 adds the `TrustService`/`WeightService` calls to C5's upload, delete and replace flows; that change is listed in U3's code generation plan and reviewed by the U2 owner (see `unit-of-work-dependency.md` sections 1 and 4).
