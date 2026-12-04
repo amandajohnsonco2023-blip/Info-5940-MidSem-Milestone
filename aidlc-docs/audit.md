@@ -450,3 +450,79 @@ Please make these updates and log our answers, the US-2.1 change, and your earli
 **Context**: CONSTRUCTION - NFR Requirements (U1), repository housekeeping
 
 ---
+
+## Session Resumption - NFR Requirements (U1)
+**Timestamp**: 2026-12-04T19:20:26Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point.Our team is ready to begin Construction with U1 Platform and Access. Please ask any questions you have before proceeding."
+**AI Response**: "Read aidlc-state.md. Construction for U1 is already under way: U1 Functional Design is approved, and the first unchecked stage is NFR Requirements (U1). In construction/plans/u1-platform-and-access-nfr-requirements-plan.md, Steps 1-4 are done and the first unchecked step is Step 5 (collect answers). All 16 [Answer]: tags in Part B are empty. Asked the team to fill them in the plan file (questions stay in the .md file, not in chat). No new questions added. Requirements and stories impact check: none."
+**Context**: CONSTRUCTION - NFR Requirements (U1), Step 5; waiting for answers
+
+---
+
+## NFR Requirements (U1) - Answers Received
+**Timestamp**: 2026-12-04T19:21:57Z
+**User Input**: "Here are our answers. Please copy each answer and its reason into the [Answer]: tags.
+
+Q1 A: passlib is unmaintained and breaks with recent bcrypt, so we use bcrypt directly.
+Q2 A: cost 12 is safe for real logins; cost 4 in tests keeps the suite fast.
+Q3 A: Starlette sessions plus our 7-day check is enough. Refusing a short SESSION_SECRET at startup protects teammates from a weak .env.
+Q4 A: the app runs only on our laptops and the Security Baseline is off, so SameSite cookies plus POST-only changes are enough.
+Q5 A: the simple rule from Functional Design, with no extra dependency.
+Q6 A: background jobs write while pages read, and we don't want \"database is locked\" errors during the demo.
+Q7 A: demo data is disposable, so rebuilding the database is simpler than setting up Alembic.
+Q8 A: a one-command demo course makes the fresh-laptop README test and the video demo much easier. Yes, update TechnicalEnvironment.md to mention it.
+Q9 A: console logging at INFO, and never log passwords, session secrets, or API keys.
+Q10 A: a committed HTMX copy works offline and keeps all five laptops on the same version.
+Q11 A: our users are at Cornell, so show times in America/New_York.
+Q12 B: Pico.css gives a polished look with almost no styling work, which matters for the demo.
+Q13 A: a fixed-seed profile makes failing property tests reproducible (PBT-08).
+Q14 A: add a GitHub Actions workflow so property tests run in CI as PBT-08 requires. CI must use FakeModelClient and need no Gemini key or other secrets. Yes, update TechnicalEnvironment.md to mention it.
+Q15 A: services and pure logic are what NFR-5 means by business logic.
+Q16 A: minimum versions in pyproject.toml and exact versions in uv.lock keep all five laptops identical."
+**AI Response**: "Copied each answer letter and reason into the 16 [Answer]: tags of construction/plans/u1-platform-and-access-nfr-requirements-plan.md and marked Step 5 done. Ambiguity review: no vague answers; no follow-up questions needed. Proceeding to Step 6 (generate nfr-requirements.md and tech-stack-decisions.md) and the TechnicalEnvironment.md updates the team approved for Q8 and Q14."
+**Context**: CONSTRUCTION - NFR Requirements (U1), Step 5 complete
+
+---
+
+## NFR Requirements (U1) - Artifacts Generated; Approval Prompt
+**Timestamp**: 2026-12-04T19:24:06Z
+**User Input**: (none; continuation after the team's answers)
+**AI Response**: "Generated construction/u1-platform-and-access/nfr-requirements/nfr-requirements.md (performance, security, reliability, logging, usability, maintainability and testing requirements, each with a check and a trace to NFR-x, BR-x, P-x or Q-x) and tech-stack-decisions.md (dependency bounds, component settings, Hypothesis profiles, coverage, CI, alternatives not chosen). Decisions made in this stage beyond the 16 answers, flagged for team review: (1) pydantic-settings for loading and validating settings (enforces the 32-character SESSION_SECRET); (2) tzdata on Windows only, for America/New_York; (3) seed-demo uses fixed demo passwords listed in the README, and goes through seed_instructors, CourseService and replace_structure; (4) Pico classless build v2 and HTMX 2.x, exact versions recorded at Code Generation; (5) ruff rule set. Updated TechnicalEnvironment.md as approved: demo data command (section 3) and GitHub Actions CI (section 4). Marked plan Steps 6-7 done; updated aidlc-state.md. Requirements and stories impact check: no conflict with requirements.md or stories.md; seed-demo keeps US-1.3 / FR-1.3 because it flags the instructor through the seeding code. Asked the team whether to add a D11 row to requirements.md section 5 recording the TechnicalEnvironment.md changes (not changed yet). Presented the NFR Requirements completion message and asked for approval."
+**Context**: CONSTRUCTION - NFR Requirements (U1), Steps 6-7; waiting for approval (Step 8)
+
+---
+
+## NFR Requirements (U1) - Changes Requested During Review
+**Timestamp**: 2026-12-04T19:26:09Z
+**User Input**: "We reviewed the U1 NFR requirements. Our answers:
+
+1. pydantic-settings: agreed.
+2. tzdata: please add it on every platform, not only Windows. Our team runs on a Chromebook Linux container, and minimal Linux and CI images can lack the time zone database. It's a tiny dependency, so we'd rather not risk a time zone error during the fresh-laptop README test.
+3. seed-demo fixed passwords: agreed, since they keep the README test and video repeatable. Make sure the README labels them as local demo passwords only.
+4. Recording HTMX and Pico versions at Code Generation: agreed.
+
+Timed tests: the limits are right, but the tests may fail randomly on slower laptops like our Chromebook or on shared GitHub Actions runners. Please give the timing checks a safety margin in CI (for example 3x the target), so a slow machine doesn't fail the build when the app is actually fine.
+
+D11: yes, add the row to the decisions table in requirements.md.
+
+Please make these updates and log our answers in audit.md."
+**AI Response**: "Applied the requested changes. (1) pydantic-settings and (4) asset versions: agreed, no change. (2) tech-stack-decisions.md: tzdata is now a dependency on every platform (no Windows marker), with the reason; section 3.7 updated. (3) nfr-requirements.md U1-MAINT-4: the README labels the fixed demo passwords as local demo passwords only, the command prints the same warning, and Build and Test checks the README label. Timed tests: new U1-TEST-7; U1-PERF-2 and U1-PERF-3 keep their 1 s and 0.1 s targets, multiplied by TIMING_MARGIN (default 1; CI sets 3; a teammate on a slow machine may set it locally); each timed test takes the fastest of 3 runs after a warm-up, and failures print the measured time, target and margin. tech-stack-decisions.md CI step 5 sets TIMING_MARGIN=3. requirements.md section 5: added row D11 (seed-demo command and GitHub Actions CI; source U1 NFR Q8: A and Q14: A, PBT-08; documents changed: TechnicalEnvironment.md sections 3 and 4). Requirements and stories impact check: requirements.md changed only by the approved D11 row; no FR or NFR text changed; stories.md not affected. Re-presented the NFR Requirements completion message and asked for approval."
+**Context**: CONSTRUCTION - NFR Requirements (U1), changes requested during review; waiting for approval
+
+---
+
+## NFR Requirements (U1) - Approval
+**Timestamp**: 2026-12-04T19:27:44Z
+**User Input**: "Approve & Continue"
+**AI Response**: "Recorded approval of the U1 NFR requirements (nfr-requirements.md and tech-stack-decisions.md in construction/u1-platform-and-access/nfr-requirements/). Marked plan Steps 8-9 done and updated aidlc-state.md (U1 NFR Requirements approved; current stage NFR Design - U1). Starting NFR Design for U1: loaded construction/nfr-design.md and created construction/plans/u1-platform-and-access-nfr-design-plan.md with 12 questions covering all five required categories (resilience: job executor, concurrency, retries; scalability: N/A except job concurrency, with justification; performance: polling stop, indexes; security: HTMX signed-out redirect, single active job race, join-code uniqueness, log redaction; logical components: transaction boundary, HTMX error responses, clock and settings injection). Requirements and stories impact check: none from the plan; Q1 option A would change JobRunner.start in component-methods.md and Q8 option B would change domain-entities.md, to be raised after the answers."
+**Context**: CONSTRUCTION - NFR Requirements (U1) approved; NFR Design (U1) Steps 1-4; waiting for answers
+
+---
+
+## Repository - Commit and Push
+**Timestamp**: 2026-12-04T19:29:41Z
+**User Input**: "Please commit and push all current changes to the repository."
+**AI Response**: "Committed all current changes on branch u1-platform-and-access (U1 NFR requirements plan with answers, nfr-requirements.md, tech-stack-decisions.md, TechnicalEnvironment.md seed-demo and CI notes, requirements.md D11 row, U1 NFR design plan, state and audit updates) and pushed to origin, using the same commit identity as the earlier commits on this branch. Requirements and stories impact check for this audit entry: none."
+**Context**: CONSTRUCTION - NFR Design (U1), repository housekeeping
+
+---

@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T17:32:00Z
 - **Current Phase**: CONSTRUCTION
-- **Current Stage**: NFR Requirements - U1 Platform and Access (plan questions awaiting answers)
+- **Current Stage**: NFR Design - U1 Platform and Access (plan questions awaiting answers)
 
 ## Input Documents
 - `README.md` - problem, planned LLM integration, scope, team
@@ -42,7 +42,7 @@ Units are built one at a time by one driver (final project instructions: one AI-
 
 | Order | Unit | Owner (driver) | Status |
 |---|---|---|---|
-| 1 | U1 Platform and Access | Amanda Johnson | Functional Design approved; NFR Requirements in progress |
+| 1 | U1 Platform and Access | Amanda Johnson | Functional Design and NFR Requirements approved; NFR Design in progress |
 | 2 | U2 Content Ingestion (includes C9 Model Client) | TBD | Not started (model check with `gemini-3.5-flash-lite` runs after Functional Design, before NFR Requirements) |
 | 3 | U3 Trust and Retrieval | TBD | Not started |
 | 4 | U4 Agent Core and Study Guides (includes `gaps.py`) | TBD | Not started |
@@ -62,8 +62,8 @@ Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `incepti
 
 ### 🟢 CONSTRUCTION PHASE
 - [ ] Functional Design - EXECUTE (every unit) - U1 approved 2026-12-04 (`construction/u1-platform-and-access/functional-design/`); U2-U5 not started
-- [ ] NFR Requirements - EXECUTE (units with LLM, fetching, auth or upload work) - IN PROGRESS: U1 (plan: `construction/plans/u1-platform-and-access-nfr-requirements-plan.md`)
-- [ ] NFR Design - EXECUTE (same units)
+- [ ] NFR Requirements - EXECUTE (units with LLM, fetching, auth or upload work) - U1 approved 2026-12-04 (`construction/u1-platform-and-access/nfr-requirements/`); U2-U5 not started
+- [ ] NFR Design - EXECUTE (same units) - IN PROGRESS: U1 (plan: `construction/plans/u1-platform-and-access-nfr-design-plan.md`)
 - [ ] Infrastructure Design - SKIP
 - [ ] Code Generation - EXECUTE
 - [ ] Build and Test - EXECUTE
@@ -73,7 +73,7 @@ Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `incepti
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: NFR Requirements - U1 Platform and Access
-- **Next Stage**: NFR Design - U1 (after U1 NFR Requirements approval)
-- **Status**: U1 Functional Design approved 2026-12-04. U1 NFR Requirements plan created; waiting for answers.
+- **Current Stage**: NFR Design - U1 Platform and Access
+- **Next Stage**: Code Generation - U1 (after U1 NFR Design approval)
+- **Status**: U1 Functional Design approved 2026-12-04. U1 NFR Requirements approved 2026-12-04. U1 NFR Design plan created; waiting for answers.
 - **Milestone note**: The team stops after INCEPTION for the mid-semester milestone; CONSTRUCTION is deferred until after the midpoint.
