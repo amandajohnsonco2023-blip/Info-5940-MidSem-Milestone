@@ -11,8 +11,8 @@ from sqlmodel import Session
 
 from app.accounts.models import User
 from app.config import Settings
+from app.factory import create_app
 from app.jobs.runner import InlineExecutor
-from app.main import create_app
 from tests.helpers import TEST_BCRYPT_ROUNDS, TEST_PASSWORD, TEST_SECRET, FixedClock
 
 HTMX = {"HX-Request": "true"}

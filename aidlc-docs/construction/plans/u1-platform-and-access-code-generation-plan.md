@@ -62,7 +62,8 @@ pyproject.toml, uv.lock, .env.example, .gitignore, README.md
 .github/workflows/ci.yml
 app/
   __init__.py
-  main.py              create_app, lifespan, router and handler registration (L3)
+  main.py              entry point for `fastapi dev app/main.py`: app = create_app() (L3)
+  factory.py           create_app, lifespan, router and handler registration (L3)
   config.py            Settings, get_settings (L1)
   clock.py             Clock, SystemClock (L2)
   db.py                engine, PRAGMAs, session_factory, get_session, init_db (L4)
@@ -179,6 +180,7 @@ tests/
 - [x] `web/htmx.py`: `is_htmx`, `redirect` (303 or 204 plus `HX-Redirect`), `render_page_or_partial` (S2, S3). Implemented as `render(request, page, ctx, partial=...)`, plus `flash`/`pop_flashes` (session-stored messages) and `current_page`.
 - [x] `web/handlers.py`: handlers for `NotSignedIn` (303 or 204 plus `HX-Redirect` using `HX-Current-URL`), `NotFound`, `PermissionDenied`, `ValidationFailed` (422), `JobAlreadyActive`, `RetryLimitReached` (409), `Exception` (500); HTMX errors go to `#flash` with `HX-Retarget` and `HX-Reswap` (business rules 7.2, S1, S3, R6).
 - [x] `main.py`: `create_app(settings=None, clock=None, executor=None)`, `SessionMiddleware` settings from `tech-stack-decisions.md` 3.2, lifespan (logging, `init_db`, startup recovery, executor; shutdown) (L3, R4).
+  - Review fix (2026-12-04): the first version built `app` lazily through a module `__getattr__`, which the FastAPI CLI cannot find, so `uv run fastapi dev app/main.py` failed. `create_app` moved to `app/factory.py`; `app/main.py` is now `app = create_app()`; tests import `app.factory`.
 - [x] Routes from `frontend-components.md`: `accounts/routes.py` (sign-up, login, logout), `courses/routes.py` (My courses, join, create course, course page, lecture page, settings, regenerate), `courses/request_routes.py` (request, list, dismiss), `jobs/routes.py` (job status), `web/routes.py` (`/`). Every state change is a POST (U1-SEC-5).
 - [x] `accounts/cli.py` and `demo/cli.py` entry points (seed-instructors, seed-demo; the demo command prints the "local demo passwords only" warning).
 
@@ -198,6 +200,7 @@ tests/
 - [x] Every GET route leaves the database unchanged (U1-SEC-5); templates contain no `|safe` (U1-SEC-10).
 - [x] Logging: log-capture test for sign-up, failed login, seeding and a forced 500 shows no secret (U1-SEC-9); redaction of a secret in a message and a traceback (S4); INFO events for login failure and job failure (U1-LOG-2).
 - [x] Startup: PRAGMAs read back from an app connection (U1-REL-1); unhandled error gives the 500 page and the server keeps serving (U1-REL-6).
+- [x] Start command (added at review, 2026-12-04): `tests/integration/test_start_command.py` runs `fastapi dev app/main.py` in a subprocess from a temporary folder (no `.env`) and gets 200 from `/login`; without `SESSION_SECRET` it exits with the help text (U1-SEC-4).
 - [x] Timed tests with `tests/timing.py` (fastest of 3 after a warm-up, limit x `TIMING_MARGIN`) on demo-scale data: every U1 page under 1 s; job status under 0.1 s with 200 events (U1-PERF-2, U1-PERF-3, U1-TEST-7).
 
 ### Step 13: Web layer and frontend summary (done)
@@ -213,8 +216,9 @@ tests/
 - [x] `.github/workflows/ci.yml` as in `tech-stack-decisions.md` 4.4 (`uv sync --locked`, `ruff check`, `pytest` with coverage, `HYPOTHESIS_PROFILE=ci`, `TIMING_MARGIN=3`, no secrets) (U1-TEST-4). The app is local only; there is nothing else to deploy.
 
 ### Step 17: Local verification (done)
-- [x] Run `uv run ruff check` and `uv run pytest --cov` (with `HYPOTHESIS_PROFILE=ci`) locally. Fix failures in this stage. Record the results (tests passed, coverage percentage) in the code summary. Build and Test repeats this formally later.
+- [x] Run `uv run ruff check` and `uv run pytest --cov` (with `HYPOTHESIS_PROFILE=ci`) locally, and start the app with the documented command `uv run fastapi dev app/main.py` and load `/login` (added at review, 2026-12-04). Fix failures in this stage. Record the results (tests passed, coverage percentage) in the code summary. Build and Test repeats this formally later.
   - Result (2026-12-04): `uv lock --check` consistent; `ruff check` clean; `HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 uv run pytest --cov`: 282 passed, coverage 95.96% (gate 80%).
+  - Result after the review fix (2026-12-04): 284 passed, coverage 96.08%; `uv run fastapi dev app/main.py` from the repository root serves `/login` with 200.
 
 ### Step 18: Unit summary and progress (done)
 - [x] `aidlc-docs/construction/u1-platform-and-access/code/code-summary.md`: files created, stories covered, P-x to test mapping, PBT compliance, how to run, open items for U2.

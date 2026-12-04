@@ -19,11 +19,11 @@ from app.config import SECRET_HELP, Settings, get_settings
 from app.courses.enums import CourseRole
 from app.courses.models import Lecture
 from app.db import init_db, make_engine, make_session_factory
+from app.factory import ROUTERS, SESSION_COOKIE
 from app.jobs.enums import JobKind, JobStatus
 from app.jobs.models import Job
 from app.jobs.services import MSG_INTERRUPTED, JobService
 from app.logging_setup import REDACTED, RedactingFilter, install_redaction
-from app.main import ROUTERS, SESSION_COOKIE
 from app.templating import TEMPLATE_DIR
 from tests.helpers import TEST_PASSWORD, TEST_SECRET, add_member, make_course, make_user
 from tests.web.conftest import TEST_GEMINI_KEY, start, text
@@ -97,9 +97,10 @@ def test_missing_session_secret_is_refused(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)  # no .env here
     monkeypatch.delenv("SESSION_SECRET", raising=False)
     get_settings.cache_clear()
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError) as error:
         get_settings()
     get_settings.cache_clear()
+    assert "secrets.token_urlsafe(32)" in str(error.value)
 
 
 def test_settings_from_the_environment(monkeypatch, tmp_path):

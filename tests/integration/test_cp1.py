@@ -27,9 +27,9 @@ from app.courses.models import (
     ExtractedOutline,
 )
 from app.courses.structure import CourseStructureService
+from app.factory import create_app
 from app.jobs.enums import JobKind
 from app.jobs.services import JobService
-from app.main import create_app
 from tests.helpers import FixedClock
 from tests.web.conftest import HTMX, make_settings
 

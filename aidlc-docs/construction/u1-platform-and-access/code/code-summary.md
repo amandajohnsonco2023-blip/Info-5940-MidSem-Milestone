@@ -13,9 +13,10 @@
 |---|---|
 | `uv lock --check` | Consistent (76 packages) |
 | `uv run ruff check` | Clean |
-| `HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 uv run pytest --cov` | **282 passed**, 0 failed |
-| Coverage (gate 80%; `main.py`, routes and CLIs are excluded from the gate but still tested) | **95.96%** |
+| `HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 uv run pytest --cov` | **284 passed**, 0 failed |
+| Coverage (gate 80%; `main.py`, routes and CLIs are excluded from the gate but still tested) | **96.08%** |
 | CP1 integration test | Passes; ran 10 times in a row without failure |
+| Documented start command `uv run fastapi dev app/main.py` | Serves `/login` with 200, run by hand from the repository root and by `tests/integration/test_start_command.py` (review fix) |
 
 One warning remains in the test output: a `DeprecationWarning` raised inside FastAPI's telemetry module when it imports `opentelemetry._logs`. It comes from a third-party package, and Margins turns that telemetry off.
 
@@ -24,16 +25,17 @@ One warning remains in the test output: a `DeprecationWarning` raised inside Fas
 | Area | Files |
 |---|---|
 | Project | `pyproject.toml`, `uv.lock`, `.gitignore`, `.env.example`, `README.md` (new "Running Margins Locally" section; existing sections kept), `.github/workflows/ci.yml` |
-| Application (48 Python modules) | `app/main.py`, `config.py`, `clock.py`, `db.py`, `dbtypes.py`, `logging_setup.py`, `errors.py`, `rerun.py`, `forms.py`, `services_base.py`, `templating.py`; `app/accounts/` (rules, models, forms, passwords, services, seed, routes, cli); `app/courses/` (enums, rules, models, forms, services, requests, structure, routes, request_routes); `app/jobs/` (enums, models, services, runner, routes); `app/web/` (deps, htmx, handlers, routes, permissions, timefmt, markdown); `app/demo/` (service, cli); package `__init__.py` files |
+| Application (49 Python modules) | `app/main.py` (entry point), `factory.py`, `config.py`, `clock.py`, `db.py`, `dbtypes.py`, `logging_setup.py`, `errors.py`, `rerun.py`, `forms.py`, `services_base.py`, `templating.py`; `app/accounts/` (rules, models, forms, passwords, services, seed, routes, cli); `app/courses/` (enums, rules, models, forms, services, requests, structure, routes, request_routes); `app/jobs/` (enums, models, services, runner, routes); `app/web/` (deps, htmx, handlers, routes, permissions, timefmt, markdown); `app/demo/` (service, cli); package `__init__.py` files |
 | Templates (28) | 11 pages, 12 partials and 5 error pages under `app/templates/` (list in `web-and-frontend-summary.md` section 4) |
 | Static (3) | `htmx.min.js` 2.0.11, `pico.classless.min.css` 2.1.1 (SHA-256 in `tech-stack-decisions.md` 3.6), `app.css` |
-| Tests (27 Python files) | `tests/conftest.py`, `helpers.py`, `strategies.py`, `timing.py`; `tests/unit/` (4 test files), `tests/services/` (5), `tests/web/` (`conftest.py` and 6 test files), `tests/integration/test_cp1.py` |
+| Tests (28 Python files) | `tests/conftest.py`, `helpers.py`, `strategies.py`, `timing.py`; `tests/unit/` (4 test files), `tests/services/` (5), `tests/web/` (`conftest.py` and 6 test files), `tests/integration/` (`test_cp1.py`, `test_start_command.py`) |
 
 **Layout differences from plan section 1.6:**
 - Web tests are in `tests/web/`, not `tests/routes/`.
 - The app, client and settings fixtures are in `tests/web/conftest.py`. The shared `tests/conftest.py` keeps the Hypothesis profiles and the clock and database fixtures.
 - Value objects and enums live in `models.py` and `enums.py` (plan Step 6 note).
 - `dbtypes.py`, `forms.py` and `services_base.py` are small shared modules the layout did not list.
+- `create_app` lives in `app/factory.py`; `app/main.py` is only the entry point (review fix, section 7).
 
 ## 3. Stories
 
@@ -89,6 +91,8 @@ See the README section "Running Margins Locally":
 ## 7. Design Decisions Made During Code Generation
 
 All of these are recorded in the design documents and `audit.md`. Lists: `business-logic-summary.md` section 5 and `web-and-frontend-summary.md` section 6.
+
+**Review fix (Request Changes round 1, 2026-12-04):** the documented start command `uv run fastapi dev app/main.py` (README, `TechnicalEnvironment.md`, `requirements.md` line 180) failed with "Could not find FastAPI app in module". Cause: `app/main.py` built `app` lazily through a module `__getattr__`, which the FastAPI CLI cannot see. Fix: `create_app` moved to `app/factory.py`, and `app/main.py` became `app = create_app()`. The review also found that a missing `SESSION_SECRET` (as opposed to a short one) stopped startup without the help text that U1-SEC-4 requires; it now goes through the same check. Added `tests/integration/test_start_command.py`. Recorded in `logical-components.md` L3, `nfr-requirements.md` U1-SEC-4 (verification), the plan (Steps 10, 12, 17) and `web-and-frontend-summary.md` section 1.
 
 Requirements and stories impact: **none**. `requirements.md` and `stories.md` were not changed; every decision refines a U1 design document.
 

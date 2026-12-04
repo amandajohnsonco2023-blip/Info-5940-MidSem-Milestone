@@ -6,14 +6,15 @@
 
 ---
 
-## 1. Application Factory (`app/main.py`)
+## 1. Application Factory (`app/factory.py`) and Entry Point (`app/main.py`)
 
 - `create_app(settings=None, clock=None, executor=None)` builds the engine, session factory, templates and `JobRunner` and stores them on `app.state`. Tests pass a temporary database, a `FixedClock` and an `InlineExecutor`.
 - Lifespan: `configure_logging` (with the redacting filter), `init_db`, `JobService.recover_interrupted`, one INFO startup line (database path, WAL, number of interrupted jobs). On shutdown, `job_runner.shutdown()` and `engine.dispose()` run.
 - `SessionMiddleware`: cookie `margins_session`, `max_age` 7 days, `SameSite=Lax`, HttpOnly, not Secure (U1-SEC-2).
 - `/docs`, `/redoc` and `/openapi.json` are off. FastAPI's built-in telemetry is off (section 6).
 - `ROUTERS` lists every router. The GET-route test reads it, so a new GET route has to be added to that test.
-- Running locally: `uv run fastapi dev app/main.py`. The module-level `app` is built on first access, so importing `create_app` in tests needs no `.env`.
+- Entry point: `app/main.py` contains only `app = create_app()`, so `uv run fastapi dev app/main.py` finds it. Settings come from the environment and `.env`; a missing or short `SESSION_SECRET` stops startup with the help text. Tests import `app.factory` and never `app.main`, so they need no `.env`. `tests/integration/test_start_command.py` runs the documented command in a subprocess.
+- Review fix (2026-12-04): the first version built `app` lazily through a module `__getattr__` so tests could import the module without `.env`. The FastAPI CLI looks for `app` in `dir(module)`, where a lazy attribute does not appear, so the documented command failed. No test ran the command; the start-command tests now do.
 
 ## 2. Routes
 

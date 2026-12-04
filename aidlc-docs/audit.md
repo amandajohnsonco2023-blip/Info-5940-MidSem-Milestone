@@ -677,3 +677,27 @@ Before writing any code, commit and push the approved plan on the U1 branch, so 
 **Context**: CONSTRUCTION - Code Generation (U1), Part 2 Steps 12-18; awaiting approval
 
 ---
+
+## Code Generation (U1) - Review Finding: Documented Start Command Fails
+**Timestamp**: 2026-12-04T20:24:56Z
+**User Input**: "Do not update any documents yet. I have discovered issue: running \"uv run fastapi dev app/main.py\", the start command in our README (line 47) and TechnicalEnvironment.md, fails with \"Could not find FastAPI app in module, try using --app\". uv run seed-demo works. Your tests passed, so none of them cover the documented start command. Review the design and help me understand where this needs to be addressed."
+**AI Response**: "Confirmed and explained without changing files. Cause: app/main.py built the app lazily through a module-level __getattr__ (so tests could import create_app without .env), but the FastAPI CLI looks up 'app' in dir(module), where a lazy attribute does not appear; '--app app' fails the same way. Not caught because every test and smoke check called create_app() through TestClient and Step 17 ran only ruff and pytest. Traced to: code (Step 10 shortcut), NFR design logical-components.md L3 (entry-point wiring and the SESSION_SECRET-versus-test-import conflict not specified), code generation plan (no start-command check in Steps 12 and 17), and the two code summaries (claimed the command works). Proposed: move create_app to app/factory.py, make app/main.py 'app = create_app()', add tests that start the app with the documented command and that a missing secret stops startup, then update the documents."
+**Context**: CONSTRUCTION - Code Generation (U1), review finding (Request Changes)
+
+---
+
+## Code Generation (U1) - Fix Approved
+**Timestamp**: 2026-12-04T20:24:56Z
+**User Input**: "go ahead"
+**AI Response**: "Implementing the fix: app/factory.py, app/main.py with a module-level app, start-command tests, then document updates and requirements/stories impact check."
+**Context**: CONSTRUCTION - Code Generation (U1), Request Changes round 1
+
+---
+
+## Code Generation (U1) - Review Fix Done; Approval Prompt
+**Timestamp**: 2026-12-04T20:27:00Z
+**User Input**: (none; continuation of "go ahead")
+**AI Response**: "Fix: create_app, lifespan and ROUTERS moved from app/main.py to app/factory.py (git mv); app/main.py now holds only 'app = create_app()'; tests import app.factory. Added tests/integration/test_start_command.py: runs 'fastapi dev app/main.py' in a subprocess from a temporary folder (no .env) and gets 200 from /login; and runs it without SESSION_SECRET and expects a non-zero exit with the help text. The second test found a further gap: a missing SESSION_SECRET stopped startup with pydantic's 'Field required' but without the U1-SEC-4 help text (only a short secret got it). Fixed in app/config.py (a missing secret defaults to an empty value and fails the same check); the settings unit test now checks the help text for a missing secret too. Verification: ruff clean; HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 pytest --cov: 284 passed, coverage 96.08%; 'uv run fastapi dev app/main.py' from the repository root (scratch database) served /login with 200. Documents updated: logical-components.md L3 (entry point wiring), nfr-requirements.md U1-SEC-4 verification column, code generation plan (layout 1.6, Step 10 fix note, new Step 12 start-command item, Step 17 now includes starting the app, result after fix), web-and-frontend-summary.md section 1, code-summary.md (results, files, layout, review fix). Requirements and stories impact check: requirements.md line 180 names the same command and is now met; stories.md does not mention it; neither changed. README and TechnicalEnvironment.md unchanged. Presented the Code Generation completion message again (Request Changes or Continue to Next Stage)."
+**Context**: CONSTRUCTION - Code Generation (U1), Request Changes round 1 complete; awaiting approval
+
+---
