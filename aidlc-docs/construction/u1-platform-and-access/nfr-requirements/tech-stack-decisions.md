@@ -119,11 +119,13 @@ In `pyproject.toml`:
 
 ### 4.4 CI (Q14: A)
 `.github/workflows/ci.yml`, on `push` and `pull_request`:
-1. `actions/checkout`
-2. `astral-sh/setup-uv` (with Python 3.12)
+1. `actions/checkout@v7.0.1`
+2. `astral-sh/setup-uv@v10.4.2` (with Python 3.12)
 3. `uv sync --locked`
 4. `uv run ruff check`
 5. `uv run pytest --cov --cov-report=term-missing` with `HYPOTHESIS_PROFILE=ci` and `TIMING_MARGIN=3` (timed tests allow 3x their target on shared runners; U1-TEST-7)
+
+**Pinning rule** (team decision at Code Generation review, 2026-12-04): every action is pinned to an **exact release tag** (`vX.Y.Z`), never a bare major tag (`vX`) or a branch. Not every action publishes bare major tags: `astral-sh/setup-uv` has none after `v7`, so `@v10` could not be resolved and CI failed before running any step. Exact tags keep CI reproducible like `uv.lock` and stay readable. Commit SHAs were considered and not chosen: more protection than a local class project with the Security Baseline off needs. Before using a new tag, check that it exists (`gh api repos/<owner>/<action>/git/ref/tags/<tag>`). Version bumps are made by hand in a reviewed pull request.
 
 No repository secrets are used. `GEMINI_API_KEY` is not set, so any accidental live model call fails instead of spending quota; later units use `FakeModelClient` in tests. Tests set their own throwaway `SESSION_SECRET`.
 

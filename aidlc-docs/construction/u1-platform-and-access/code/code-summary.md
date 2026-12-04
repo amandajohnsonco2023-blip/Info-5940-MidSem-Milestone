@@ -16,6 +16,7 @@
 | `HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 uv run pytest --cov` | **284 passed**, 0 failed |
 | Coverage (gate 80%; `main.py`, routes and CLIs are excluded from the gate but still tested) | **96.08%** |
 | CP1 integration test | Passes; ran 10 times in a row without failure |
+| GitHub Actions CI (`.github/workflows/ci.yml`) | Passes on GitHub: push run 47420751682 (commit a6ea5fd) and both checks on PR #10. Earlier runs failed in "Set up job" because of the nonexistent `setup-uv@v10` tag (review fix, section 7). |
 | Documented start command `uv run fastapi dev app/main.py` | Serves `/login` with 200, run by hand from the repository root and by `tests/integration/test_start_command.py` (review fix) |
 
 One warning remains in the test output: a `DeprecationWarning` raised inside FastAPI's telemetry module when it imports `opentelemetry._logs`. It comes from a third-party package, and Margins turns that telemetry off.
@@ -24,7 +25,7 @@ One warning remains in the test output: a `DeprecationWarning` raised inside Fas
 
 | Area | Files |
 |---|---|
-| Project | `pyproject.toml`, `uv.lock`, `.gitignore`, `.env.example`, `README.md` (new "Running Margins Locally" section; existing sections kept), `.github/workflows/ci.yml` |
+| Project | `pyproject.toml`, `uv.lock`, `.gitignore`, `.env.example`, `README.md` (new "Running Margins Locally" section; existing sections kept), `.github/workflows/ci.yml` (actions pinned to exact release tags) |
 | Application (49 Python modules) | `app/main.py` (entry point), `factory.py`, `config.py`, `clock.py`, `db.py`, `dbtypes.py`, `logging_setup.py`, `errors.py`, `rerun.py`, `forms.py`, `services_base.py`, `templating.py`; `app/accounts/` (rules, models, forms, passwords, services, seed, routes, cli); `app/courses/` (enums, rules, models, forms, services, requests, structure, routes, request_routes); `app/jobs/` (enums, models, services, runner, routes); `app/web/` (deps, htmx, handlers, routes, permissions, timefmt, markdown); `app/demo/` (service, cli); package `__init__.py` files |
 | Templates (28) | 11 pages, 12 partials and 5 error pages under `app/templates/` (list in `web-and-frontend-summary.md` section 4) |
 | Static (3) | `htmx.min.js` 2.0.11, `pico.classless.min.css` 2.1.1 (SHA-256 in `tech-stack-decisions.md` 3.6), `app.css` |
@@ -93,6 +94,8 @@ See the README section "Running Margins Locally":
 All of these are recorded in the design documents and `audit.md`. Lists: `business-logic-summary.md` section 5 and `web-and-frontend-summary.md` section 6.
 
 **Review fix (Request Changes round 1, 2026-12-04):** the documented start command `uv run fastapi dev app/main.py` (README, `TechnicalEnvironment.md`, `requirements.md` line 180) failed with "Could not find FastAPI app in module". Cause: `app/main.py` built `app` lazily through a module `__getattr__`, which the FastAPI CLI cannot see. Fix: `create_app` moved to `app/factory.py`, and `app/main.py` became `app = create_app()`. The review also found that a missing `SESSION_SECRET` (as opposed to a short one) stopped startup without the help text that U1-SEC-4 requires; it now goes through the same check. Added `tests/integration/test_start_command.py`. Recorded in `logical-components.md` L3, `nfr-requirements.md` U1-SEC-4 (verification), the plan (Steps 10, 12, 17) and `web-and-frontend-summary.md` section 1.
+
+**Review fix (Request Changes round 3, 2026-12-04):** CI failed on GitHub for every push and on PR #10 because `ci.yml` used `astral-sh/setup-uv@v10`, a tag that does not exist (setup-uv publishes exact tags such as `v10.4.2`; its last bare major tag is `v7`). The local verification could not show this, and an earlier note in this summary's completion message wrongly suggested GitHub Actions might be disabled. Fix: actions pinned to exact release tags (`actions/checkout@v7.0.1`, `astral-sh/setup-uv@v10.4.2`); pinning rule added to `tech-stack-decisions.md` 4.4; plan Steps 16 and 17 now check that tags exist and that the GitHub run passes after pushing.
 
 Requirements and stories impact: **none**. `requirements.md` and `stories.md` were not changed; every decision refines a U1 design document.
 

@@ -745,3 +745,11 @@ Yes, also make the other fixes you listed: add the pinning rule to tech-stack-de
 **Context**: CONSTRUCTION - Code Generation (U1), Request Changes round 3
 
 ---
+
+## Code Generation (U1) - CI Fix Done; Correction; Approval Prompt
+**Timestamp**: 2026-12-04T20:40:37Z
+**User Input**: (none; continuation)
+**AI Response**: "Fix committed and pushed first (a6ea5fd): ci.yml pins actions/checkout@v7.0.1 and astral-sh/setup-uv@v10.4.2; both tags confirmed to exist with gh api. GitHub push run 47420751682 succeeded on every step (284 passed, coverage 96.08%); both checks on PR #10 pass. Documents: tech-stack-decisions.md 4.4 lists the exact tags and adds the pinning rule (exact release tags only, no bare major tags or branches; check the tag exists; bumps by hand in a reviewed PR; SHAs considered and not chosen, with the team's reason). Plan Step 16: review-fix note and a new item to confirm each tag exists; Step 17: new item to confirm the CI run passes on GitHub after pushing, with the result. code-summary.md: CI result row, ci.yml pinning noted, review fix round 3 described. CORRECTION to earlier entries: (1) the Steps 12-18 entry said Step 16 used 'the current major releases'; setup-uv@v10 was not a valid tag, so that workflow never ran successfully; (2) the completion message after Step 18 suggested GitHub Actions might need enabling because 'gh run list' was empty; that was wrong: no run had started yet when checked, and the runs that followed failed on the bad tag. Requirements and stories impact check: requirements.md D11 describes the CI workflow's contents (ruff, pytest with coverage, fixed-seed Hypothesis profile, no secrets) without action versions, so it still holds; stories.md does not mention CI; neither changed. Presented the Code Generation completion message again."
+**Context**: CONSTRUCTION - Code Generation (U1), Request Changes round 3 complete; awaiting approval
+
+---

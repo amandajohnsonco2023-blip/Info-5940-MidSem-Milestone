@@ -214,11 +214,15 @@ tests/
 
 ### Step 16: Deployment artifacts (done)
 - [x] `.github/workflows/ci.yml` as in `tech-stack-decisions.md` 4.4 (`uv sync --locked`, `ruff check`, `pytest` with coverage, `HYPOTHESIS_PROFILE=ci`, `TIMING_MARGIN=3`, no secrets) (U1-TEST-4). The app is local only; there is nothing else to deploy.
+  - Review fix (2026-12-04): the first version used `astral-sh/setup-uv@v10`, a tag that does not exist, so every GitHub run failed in "Set up job". Actions are now pinned to exact release tags (`actions/checkout@v7.0.1`, `astral-sh/setup-uv@v10.4.2`) under the pinning rule in `tech-stack-decisions.md` 4.4.
+- [x] Confirm that each action tag exists on GitHub before committing the workflow (added at review, 2026-12-04).
 
 ### Step 17: Local verification (done)
 - [x] Run `uv run ruff check` and `uv run pytest --cov` (with `HYPOTHESIS_PROFILE=ci`) locally, and start the app with the documented command `uv run fastapi dev app/main.py` and load `/login` (added at review, 2026-12-04). Fix failures in this stage. Record the results (tests passed, coverage percentage) in the code summary. Build and Test repeats this formally later.
   - Result (2026-12-04): `uv lock --check` consistent; `ruff check` clean; `HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 uv run pytest --cov`: 282 passed, coverage 95.96% (gate 80%).
   - Result after the review fix (2026-12-04): 284 passed, coverage 96.08%; `uv run fastapi dev app/main.py` from the repository root serves `/login` with 200.
+- [x] After pushing, confirm the CI run passes on GitHub (`gh run watch <run-id> --exit-status` or `gh pr checks <pr>`); a local run does not prove the workflow itself works (added at review, 2026-12-04).
+  - Result (2026-12-04): push run 47420751682 for commit a6ea5fd succeeded (every step; 284 passed, coverage 96.08%); both checks on PR #10 pass.
 
 ### Step 18: Unit summary and progress (done)
 - [x] `aidlc-docs/construction/u1-platform-and-access/code/code-summary.md`: files created, stories covered, P-x to test mapping, PBT compliance, how to run, open items for U2.
