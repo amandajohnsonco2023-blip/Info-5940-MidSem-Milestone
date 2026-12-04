@@ -727,3 +727,21 @@ Please make these updates, log them in audit.md, and commit and push to the U1 b
 **Context**: CONSTRUCTION - Code Generation (U1), Request Changes round 2 complete; awaiting approval
 
 ---
+
+## Code Generation (U1) - Review Finding: CI Fails on PR #10
+**Timestamp**: 2026-12-04T20:38:58Z
+**User Input**: "Do not update any documents yet. I have discovered issue: both CI checks on PR #10 fail. .github/workflows/ci.yml uses astral-sh/setup-uv@v10, but setup-uv publishes no bare \"v10\" tag (only full versions like v10.4.2; the last bare major tag is v7), so GitHub cannot resolve the action. The same steps pass locally. Review the design and help me understand where this needs to be addressed."
+**AI Response**: "Confirmed without changing files. CI log: 'Unable to resolve action astral-sh/setup-uv@v10, unable to find version v10'; the job fails in 'Set up job' before any project step, on PR #10 and on every push since Step 16. Tag check: setup-uv has v10.4.2 and v7 but no v10; actions/checkout has v7 and v7.0.1 (so checkout@v7 resolves). Cause: in Step 16 I looked up the latest releases and assumed bare major tags exist. Correction: the earlier audit entry calling these 'the current major releases' was wrong for setup-uv, and the empty 'gh run list' was not about Actions being disabled; no run had started yet, and every run since has failed. Traced to: code (ci.yml), tech-stack-decisions.md 4.4 (no pinning rule for CI actions), plan Steps 16-17 (no check that CI passes on GitHub), code-summary.md (presented CI as done). Options: exact version tags, commit SHAs, or setup-uv@v7."
+**Context**: CONSTRUCTION - Code Generation (U1), review finding (Request Changes round 3)
+
+---
+
+## Code Generation (U1) - CI Pinning Decision
+**Timestamp**: 2026-12-04T20:38:58Z
+**User Input**: "Option 1: exact version tags, astral-sh/setup-uv@v10.4.2 and actions/checkout@v7.0.1. Reason: it is reproducible like the rest of our locked stack and easy for teammates to read. Commit SHAs are more protection than a local class project with the Security Baseline off needs.
+
+Yes, also make the other fixes you listed: add the pinning rule to tech-stack-decisions.md 4.4, add a step to the plan (Steps 16 and 17) that confirms the CI run passes on GitHub after pushing, correct code-summary.md, and log a correction in audit.md. Check whether requirements.md or stories.md are affected."
+**AI Response**: "Pinning ci.yml to actions/checkout@v7.0.1 and astral-sh/setup-uv@v10.4.2, pushing, and confirming the GitHub run passes before updating the documents."
+**Context**: CONSTRUCTION - Code Generation (U1), Request Changes round 3
+
+---

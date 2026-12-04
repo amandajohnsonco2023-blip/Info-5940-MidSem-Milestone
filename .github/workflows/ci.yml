@@ -17,8 +17,9 @@ jobs:
       HYPOTHESIS_PROFILE: ci
       TIMING_MARGIN: "3"
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      # Exact release tags, never bare majors (tech-stack-decisions.md 4.4).
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.12"
       - name: Install dependencies
