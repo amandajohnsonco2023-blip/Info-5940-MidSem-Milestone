@@ -761,3 +761,27 @@ Yes, also make the other fixes you listed: add the pinning rule to tech-stack-de
 **Context**: CONSTRUCTION - Code Generation (U1), ci.yml regeneration
 
 ---
+
+## Code Generation (U1) - CI Result for ci.yml Regeneration
+**Timestamp**: 2026-12-04T20:44:43Z
+**User Input**: (none; completes the previous entry)
+**AI Response**: "Result of the ci.yml regeneration request: commit e1e2916 pushed to unit/u1-platform-and-access; GitHub push run 47421317174 and pull-request run 47421327542 both succeeded; both checks on PR #10 passed at head e1e2916."
+**Context**: CONSTRUCTION - Code Generation (U1), ci.yml regeneration result
+
+---
+
+## Code Generation (U1) - Approval (PR #10 Merged)
+**Timestamp**: 2026-12-04T20:44:43Z
+**User Input**: "The U1 pull request has been reviewed and merged into main. Please confirm audit.md and aidlc-state.md are up to date, then commit and push all current changes to the repository."
+**AI Response**: "Confirmed on GitHub: PR #10 (unit/u1-platform-and-access -> main) MERGED 2026-12-04T20:43:50Z, merge commit 4aa6f13; the U1 branch has no commits beyond main. Recorded as approval of U1 Code Generation (the completion message's 'Continue to Next Stage' option was conditioned on the PR being reviewed and merged). aidlc-state.md updated: U1 complete (CP1), Code Generation approved for U1 (stage stays in progress for U2-U5), existing code on main, next stage Functional Design - U2 Content Ingestion. audit.md completed with the missing CI result of the previous entry. U2 is not started; it waits for the team to name the U2 driver and start it."
+**Context**: CONSTRUCTION - Code Generation (U1) approved; U1 complete
+
+---
+
+## Code Generation (U1) - Push Target
+**Timestamp**: 2026-12-04T20:45:09Z
+**User Input**: "Push to main directly (Recommended)" (answer to: where to push the audit.md and aidlc-state.md updates: main directly, or a new branch and PR)
+**AI Response**: "Committing the two documentation updates on main and pushing to origin/main."
+**Context**: CONSTRUCTION - U1 complete; repository bookkeeping
+
+---

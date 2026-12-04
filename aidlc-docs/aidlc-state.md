@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T17:32:00Z
 - **Current Phase**: CONSTRUCTION
-- **Current Stage**: Code Generation - U1 Platform and Access (Part 2 generation complete; awaiting approval)
+- **Current Stage**: Code Generation - U1 Platform and Access approved (PR #10 merged into `main` 2026-12-04); next: Functional Design - U2 Content Ingestion
 
 ## Input Documents
 - `README.md` - problem, planned LLM integration, scope, team
@@ -13,7 +13,7 @@
 - `TechnicalEnvironment.md` - stack, provider, test tooling, security essentials
 
 ## Workspace State
-- **Existing Code**: Yes (U1 on branch `unit/u1-platform-and-access`)
+- **Existing Code**: Yes (U1 merged into `main` through PR #10)
 - **Programming Languages**: Python 3.12
 - **Build System**: uv + pyproject.toml (hatchling)
 - **Project Structure**: `app/` (FastAPI application), `tests/`, `.github/workflows/ci.yml`
@@ -42,7 +42,7 @@ Units are built one at a time by one driver (final project instructions: one AI-
 
 | Order | Unit | Owner (driver) | Status |
 |---|---|---|---|
-| 1 | U1 Platform and Access | Amanda Johnson | Functional Design, NFR Requirements and NFR Design approved; Code Generation complete on branch `unit/u1-platform-and-access` (282 tests, 96% coverage); awaiting approval, then pull request review |
+| 1 | U1 Platform and Access | Amanda Johnson | **Complete** (CP1): Functional Design, NFR Requirements, NFR Design and Code Generation approved; PR #10 reviewed and merged into `main` 2026-12-04 (284 tests, 96.08% coverage, CI passing) |
 | 2 | U2 Content Ingestion (includes C9 Model Client) | TBD | Not started (model check with `gemini-3.5-flash-lite` runs after Functional Design, before NFR Requirements) |
 | 3 | U3 Trust and Retrieval | TBD | Not started |
 | 4 | U4 Agent Core and Study Guides (includes `gaps.py`) | TBD | Not started |
@@ -65,7 +65,7 @@ Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `incepti
 - [ ] NFR Requirements - EXECUTE (units with LLM, fetching, auth or upload work) - U1 approved 2026-12-04 (`construction/u1-platform-and-access/nfr-requirements/`); U2-U5 not started
 - [ ] NFR Design - EXECUTE (same units) - U1 approved 2026-12-04 (`construction/u1-platform-and-access/nfr-design/`); U2-U5 not started
 - [ ] Infrastructure Design - SKIP
-- [ ] Code Generation - EXECUTE - IN PROGRESS: U1 Part 1 approved 2026-12-04; U1 Part 2 complete 2026-12-04, awaiting approval (plan: `construction/plans/u1-platform-and-access-code-generation-plan.md`; summary: `construction/u1-platform-and-access/code/code-summary.md`)
+- [ ] Code Generation - EXECUTE - IN PROGRESS: U1 approved 2026-12-04 (Part 1 plan and Part 2 code; review rounds 1-3; PR #10 merged into `main`; plan: `construction/plans/u1-platform-and-access-code-generation-plan.md`; summary: `construction/u1-platform-and-access/code/code-summary.md`); U2-U5 not started
 - [ ] Build and Test - EXECUTE
 
 ### 🟡 OPERATIONS PHASE
@@ -73,7 +73,7 @@ Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `incepti
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: Code Generation - U1 Platform and Access
-- **Next Stage**: After approval: U1 pull request review and merge, then Functional Design - U2 Content Ingestion (Build and Test runs after all units)
-- **Status**: U1 Functional Design approved 2026-12-04. U1 NFR Requirements approved 2026-12-04. U1 NFR Design approved 2026-12-04. U1 Code Generation plan approved 2026-12-04 (18 steps); Part 2 complete 2026-12-04 (all 18 steps checked; 282 tests pass; coverage 95.96%); awaiting approval.
+- **Current Stage**: U1 complete; U2 not started
+- **Next Stage**: Functional Design - U2 Content Ingestion (driver to be named; U2 records the automatic website import on course creation for US-2.1). Build and Test runs after all units.
+- **Status**: U1 Functional Design, NFR Requirements, NFR Design and Code Generation approved 2026-12-04. U1 code (18 plan steps, three review rounds: start command, members page and US-2.1 scope, CI action pinning) merged into `main` through PR #10 (merge commit 4aa6f13); 284 tests pass, coverage 96.08%, CI passing on GitHub. CP1 reached.
 - **Milestone note**: The team stops after INCEPTION for the mid-semester milestone; CONSTRUCTION is deferred until after the midpoint.
