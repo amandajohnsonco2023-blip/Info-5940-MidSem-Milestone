@@ -190,18 +190,18 @@ tests/
 - [x] `data-testid` on every interactive element, named `{component}-{element-role}` (for example `signup-form-submit-button`) (code-generation automation rule).
 - [x] No `|safe` on user or model content (U1-SEC-10).
 
-### Step 12: Web layer and frontend tests
-- [ ] Example route tests for every acceptance scenario of US-1.1, US-1.2, US-1.3, US-2.1 to US-2.6 and the U1 part of US-3.5 (PBT-10).
-- [ ] Permissions: signed-out redirect with `next`; non-member 404; student 403 on instructor pages; no instructor flag 403; no join code in any student response (BR-4.4, BR-7.x).
-- [ ] Sessions: cookie flags (U1-SEC-2); expired after 7 days with `FixedClock`; tampered cookie signed out (U1-SEC-3); short `SESSION_SECRET` refused (U1-SEC-4).
-- [ ] HTMX: signed-out HTMX request gives 204 with `HX-Redirect` (S1); success redirects for HTMX (S2); the four S3 tests (failed sign-up 422 partial with message and kept inputs; same as a normal POST; `htmx-config` first-match check including 409; `PermissionDenied` to `#flash`); active and final job partials (P1).
-- [ ] Every GET route leaves the database unchanged (U1-SEC-5); templates contain no `|safe` (U1-SEC-10).
-- [ ] Logging: log-capture test for sign-up, failed login, seeding and a forced 500 shows no secret (U1-SEC-9); redaction of a secret in a message and a traceback (S4); INFO events for login failure and job failure (U1-LOG-2).
-- [ ] Startup: PRAGMAs read back from an app connection (U1-REL-1); unhandled error gives the 500 page and the server keeps serving (U1-REL-6).
-- [ ] Timed tests with `tests/timing.py` (fastest of 3 after a warm-up, limit x `TIMING_MARGIN`) on demo-scale data: every U1 page under 1 s; job status under 0.1 s with 200 events (U1-PERF-2, U1-PERF-3, U1-TEST-7).
+### Step 12: Web layer and frontend tests (done)
+- [x] Example route tests for every acceptance scenario of US-1.1, US-1.2, US-1.3, US-2.1 to US-2.6 and the U1 part of US-3.5 (PBT-10).
+- [x] Permissions: signed-out redirect with `next`; non-member 404; student 403 on instructor pages; no instructor flag 403; no join code in any student response (BR-4.4, BR-7.x).
+- [x] Sessions: cookie flags (U1-SEC-2); expired after 7 days with `FixedClock`; tampered cookie signed out (U1-SEC-3); short `SESSION_SECRET` refused (U1-SEC-4).
+- [x] HTMX: signed-out HTMX request gives 204 with `HX-Redirect` (S1); success redirects for HTMX (S2); the four S3 tests (failed sign-up 422 partial with message and kept inputs; same as a normal POST; `htmx-config` first-match check including 409; `PermissionDenied` to `#flash`); active and final job partials (P1).
+- [x] Every GET route leaves the database unchanged (U1-SEC-5); templates contain no `|safe` (U1-SEC-10).
+- [x] Logging: log-capture test for sign-up, failed login, seeding and a forced 500 shows no secret (U1-SEC-9); redaction of a secret in a message and a traceback (S4); INFO events for login failure and job failure (U1-LOG-2).
+- [x] Startup: PRAGMAs read back from an app connection (U1-REL-1); unhandled error gives the 500 page and the server keeps serving (U1-REL-6).
+- [x] Timed tests with `tests/timing.py` (fastest of 3 after a warm-up, limit x `TIMING_MARGIN`) on demo-scale data: every U1 page under 1 s; job status under 0.1 s with 200 events (U1-PERF-2, U1-PERF-3, U1-TEST-7).
 
-### Step 13: Web layer and frontend summary
-- [ ] `aidlc-docs/construction/u1-platform-and-access/code/web-and-frontend-summary.md`: routes table (method, path, access, template, tests), templates, `data-testid` list, HTMX behavior, design decisions made during Steps 10-12.
+### Step 13: Web layer and frontend summary (done)
+- [x] `aidlc-docs/construction/u1-platform-and-access/code/web-and-frontend-summary.md`: routes table (method, path, access, template, tests), templates, `data-testid` list, HTMX behavior, design decisions made during Steps 10-12.
 
 ### Step 14: CP1 integration test
 - [ ] `tests/integration/test_cp1.py`: seeded instructor logs in and creates a course; a student signs up, logs in, joins with the student code and sees the seeded outline; a TA joins with the instructor code; a non-member is refused; a job runs and its status is polled to the end; a student requests a course and an instructor creates it from the request, and another request is dismissed (CP1, U1-TEST-6).

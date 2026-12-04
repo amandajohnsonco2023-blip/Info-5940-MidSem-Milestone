@@ -30,6 +30,7 @@ log = logging.getLogger(__name__)
 
 STATIC_DIR = TEMPLATE_DIR.parent / "static"
 SESSION_COOKIE = "margins_session"
+ROUTERS = (web_router, accounts_router, courses_router, requests_router, jobs_router)
 TELEMETRY_OFF = {"tracing": False, "metrics": False, "logs": False}
 
 
@@ -96,7 +97,7 @@ def create_app(
     )
     register_handlers(app)
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
-    for router in (web_router, accounts_router, courses_router, requests_router, jobs_router):
+    for router in ROUTERS:
         app.include_router(router)
     return app
 

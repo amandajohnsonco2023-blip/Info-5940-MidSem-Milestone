@@ -13,7 +13,7 @@ Pages are server-rendered Jinja2 templates with HTMX for partial updates (NFR-6)
 
 | Template | Context | Behavior |
 |---|---|---|
-| `base.html` | `user?`, `flash_messages`, `course_ctx?` | Header with "Margins", "My courses" and Log out (POST form) when signed in; "Create course" and "Requested courses" only when `user.is_instructor` (BR-7.4). Course pages add a course sub-navigation (Outline; Settings only for course instructors). |
+| `base.html` | `user?`, `flash_messages`, `course_ctx?` | Header with "Margins", "My courses" and Log out (POST form) when signed in; "Create course" and "Requested courses" only when `user.is_instructor` (BR-7.4). Course pages add a course sub-navigation (Outline; Settings only for course instructors). Flash messages set before a redirect wait in the signed session cookie and are removed when the next full page shows them (Code Generation note, 2026-12-04). |
 | `partials/flash.html` | `messages` | Success and info messages, `role="status"`, shown inside the `#flash` area of `base.html` (`aria-live="polite"`) |
 | `partials/error_message.html` | `message` | 403, 404, 409 or 500 message for HTMX requests, swapped into `#flash` with `HX-Retarget` and `HX-Reswap` (U1 NFR Design S3) |
 | `partials/form_field.html` | `field`, `value`, `error?` | Label, input, error text linked with `aria-describedby`; keeps the user's input (except passwords) |

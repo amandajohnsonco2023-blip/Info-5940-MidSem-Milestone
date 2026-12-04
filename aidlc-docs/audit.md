@@ -661,3 +661,11 @@ Before writing any code, commit and push the approved plan on the U1 branch, so 
 **Context**: CONSTRUCTION - Code Generation (U1), Part 2 Steps 8-10
 
 ---
+
+## Code Generation (U1) - Steps 10-11 Done; Step 12 Design Clarification Recorded
+**Timestamp**: 2026-12-04T20:12:52Z
+**User Input**: (none; continuation)
+**AI Response**: "Steps 10-11 committed and pushed (0143671): create_app with lifespan, exception handlers, routes for every U1 page, templates with data-testid and accessible form fields. Step 12 (web tests) in progress. Design clarification found while writing session tests: success messages shown after a redirect ('Course created', join messages, 'Request sent to Margins instructors') must be stored somewhere between the POST and the next page; they are kept in the signed session cookie under '_flash' and removed when the next full page renders. U1-SEC-2 said the session holds only user_id and login_at, so its wording now adds 'plus pending flash messages (plain user-facing text, never secrets)'; recorded in nfr-requirements.md U1-SEC-2, frontend-components.md (base.html row) and logical-components.md L6 (which also now names app/web/handlers.py and render(..., partial=...), matching the code generation plan). Requirements and stories impact check: none (requirements.md and stories.md do not describe session contents)."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 2 Steps 10-12
+
+---
