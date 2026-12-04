@@ -146,32 +146,32 @@ tests/
 - [x] Import check test: pure modules import no `sqlmodel`, `sqlalchemy`, `fastapi`, `starlette` or `app.clock` (U1-MAINT-1).
 - Traces: PBT-02 to PBT-05, PBT-07, PBT-08, PBT-10.
 
-### Step 6: Data models
-- [ ] Enums (`CourseRole`, `JoinCodeKind`, `Season`, `OutlineStatus`, `ExamRangeStatus`, `CourseRequestStatus`, `JobKind`, `JobStatus`) stored as their lowercase values.
-- [ ] `accounts/models.py`: `User`. `courses/models.py`: `Course`, `Membership`, `CourseRequest`, `Lecture`, `Exam`. `jobs/models.py`: `Job`, `JobEvent`. Fields, unique constraints, partial unique indexes (`CourseRequest` open per user and URL key; `Job` active exclusive kind) and the P3 indexes (`Membership(course_id)`, `Job(course_id, kind, status)`, `JobEvent(job_id, id)`, `CourseRequest(status, created_at)`).
-- [ ] Value objects: `CourseContext`, `CourseWithRole`, `CourseOutline`, `ExtractedLecture`, `ExtractedExam`, `ExtractedOutline`, `StructureChange`, `GuideScope` variants, `JobStatusView`, `SeedReport`, and the forms (`SignUpForm`, `LoginForm`, `CourseForm`, `JoinForm`, `CourseRequestForm`) with types and length limits.
+### Step 6: Data models (done)
+- [x] Enums (`CourseRole`, `JoinCodeKind`, `Season`, `OutlineStatus`, `ExamRangeStatus`, `CourseRequestStatus`, `JobKind`, `JobStatus`) stored as their lowercase values.
+- [x] `accounts/models.py`: `User`. `courses/models.py`: `Course`, `Membership`, `CourseRequest`, `Lecture`, `Exam`. `jobs/models.py`: `Job`, `JobEvent`. Fields, unique constraints, partial unique indexes (`CourseRequest` open per user and URL key; `Job` active exclusive kind) and the P3 indexes (`Membership(course_id)`, `Job(course_id, kind, status)`, `JobEvent(job_id, id)`, `CourseRequest(status, created_at)`).
+- [x] Value objects: `CourseContext`, `CourseWithRole`, `CourseOutline`, `ExtractedLecture`, `ExtractedExam`, `ExtractedOutline`, `StructureChange`, `GuideScope` variants, `JobStatusView`, `SeedReport`, and the forms (`SignUpForm`, `LoginForm`, `CourseForm`, `JoinForm`, `CourseRequestForm`) with types and length limits. Done as: tables in `*/models.py` with `UTCDateTime` (`app/dbtypes.py`; SQLite keeps no offset); views as frozen dataclasses, `Extracted*` as Pydantic models; forms in `accounts/forms.py` and `courses/forms.py` with `app/forms.py:parse_form` giving the exact BR messages; `SeedReport` in `accounts/seed.py` (Step 7).
 - Traces: `domain-entities.md`, P3, S5, S6.
 
-### Step 7: Services and jobs
-- [ ] `accounts/passwords.py`: `hash_password`, `verify_password` with `bcrypt` and `BCRYPT_ROUNDS` (U1-SEC-1).
-- [ ] `accounts/services.py`: `AccountService(session, clock, settings)`: `sign_up` (EmailTaken also on a race), `authenticate` (one generic failure), `get` (US-1.1, US-1.2).
-- [ ] `accounts/seed.py`: `seed_instructors(session, path)` with whole-file validation, one transaction, temporary passwords printed once (BR-2.13 to BR-2.18; US-1.3).
-- [ ] `courses/services.py`: `CourseService` (`create_course` with membership and two codes in one use case and `run_with_rerun` for code collisions, `get_course`, `list_my_courses`, `regenerate_join_code`) and `MembershipService` (`join_by_code` with `resolve_join`, `get_role`) (US-2.1 to US-2.4).
-- [ ] `courses/requests.py`: `CourseRequestService` (`submit`, `list_open`, `list_mine`, `create_from_request`, `dismiss`) (US-2.5, US-2.6).
-- [ ] `courses/structure.py`: `CourseStructureService` (`get_outline`, `replace_structure` with `before_remove` in the same transaction, `lectures_for_scope`) (US-3.5; used by U2 and U4).
-- [ ] `jobs/services.py`: `JobService` (`create` with `JobAlreadyActive` and rerun, `mark_running`, `add_event` refusing pending changes, `succeed`, `fail`, `get_status` with "Waiting to start..." / "Starting...", `recover_interrupted`) (BR-8.x, D1, D2).
-- [ ] `jobs/runner.py`: `JobRunner(executor, session_factory, clock)` with `start(job, work)`, `_run` (R3 steps), `shutdown()`; `InlineExecutor` (R1-R3).
-- [ ] `demo/service.py`: `seed_demo(session, clock, settings)` through the existing services, idempotent, fixed local demo passwords (U1-MAINT-4).
-- [ ] Every service commits once per use case and rolls back on exceptions; every service re-checks `can()` (R5, BR-7.5).
+### Step 7: Services and jobs (done)
+- [x] `accounts/passwords.py`: `hash_password`, `verify_password` with `bcrypt` and `BCRYPT_ROUNDS` (U1-SEC-1).
+- [x] `accounts/services.py`: `AccountService(session, clock, settings)`: `sign_up` (EmailTaken also on a race), `authenticate` (one generic failure), `get` (US-1.1, US-1.2).
+- [x] `accounts/seed.py`: `seed_instructors(session, path)` with whole-file validation, one transaction, temporary passwords printed once (BR-2.13 to BR-2.18; US-1.3).
+- [x] `courses/services.py`: `CourseService` (`create_course` with membership and two codes in one use case and `run_with_rerun` for code collisions, `get_course`, `list_my_courses`, `regenerate_join_code`) and `MembershipService` (`join_by_code` with `resolve_join`, `get_role`) (US-2.1 to US-2.4).
+- [x] `courses/requests.py`: `CourseRequestService` (`submit`, `list_open`, `list_mine`, `create_from_request`, `dismiss`) (US-2.5, US-2.6).
+- [x] `courses/structure.py`: `CourseStructureService` (`get_outline`, `replace_structure` with `before_remove` in the same transaction, `lectures_for_scope`) (US-3.5; used by U2 and U4).
+- [x] `jobs/services.py`: `JobService` (`create` with `JobAlreadyActive` and rerun, `mark_running`, `add_event` refusing pending changes, `succeed`, `fail`, `get_status` with "Waiting to start..." / "Starting...", `recover_interrupted`) (BR-8.x, D1, D2).
+- [x] `jobs/runner.py`: `JobRunner(executor, session_factory, clock)` with `start(job, work)`, `_run` (R3 steps), `shutdown()`; `InlineExecutor` (R1-R3).
+- [x] `demo/service.py`: `seed_demo(session, clock, settings)` through the existing services, idempotent, fixed local demo passwords (U1-MAINT-4).
+- [x] Every service commits once per use case and rolls back on exceptions; every service re-checks `can()` (R5, BR-7.5).
 
-### Step 8: Services and jobs tests
-- [ ] Property tests: **P-2.3** (low bcrypt cost, few examples), **P-2.6**, **P-3.11**, **P-3.12**, **P-15.1** (stateful `RuleBasedStateMachine`, PBT-06), **P-15.2**, **P-15.3**; `deadline=None` with a comment only where `tech-stack-decisions.md` 4.2 allows.
-- [ ] Example tests for every business rule scenario in sections 2-8 and 11 not covered by a property (PBT-10), including: duplicate email, wrong password, seeding file errors with line numbers, duplicate course, join outcomes from BR-4.6, regenerate makes the old code fail, request duplicates and already-handled requests, `lectures_for_scope` messages, `replace_structure` with `None`.
-- [ ] Reliability tests: forced failure midway leaves nothing written (U1-REL-7); job writes while status reads run in another thread without "database is locked" (U1-REL-2); two threads creating the same exclusive job get one job (S5); a forced join-code collision redraws (S6); a use case that always collides runs 3 times then `RetryLimitReached` (D3); `add_event` with pending changes raises (D2); startup recovery (U1-REL-4); job failure logs the traceback at ERROR (U1-REL-5).
-- [ ] `seed_demo` run twice gives the same rows and includes an `incomplete` exam (U1-MAINT-4).
+### Step 8: Services and jobs tests (done)
+- [x] Property tests: **P-2.3** (low bcrypt cost, few examples), **P-2.6**, **P-3.11**, **P-3.12**, **P-15.1** (stateful `RuleBasedStateMachine`, PBT-06), **P-15.2**, **P-15.3**; `deadline=None` with a comment only where `tech-stack-decisions.md` 4.2 allows.
+- [x] Example tests for every business rule scenario in sections 2-8 and 11 not covered by a property (PBT-10), including: duplicate email, wrong password, seeding file errors with line numbers, duplicate course, join outcomes from BR-4.6, regenerate makes the old code fail, request duplicates and already-handled requests, `lectures_for_scope` messages, `replace_structure` with `None`.
+- [x] Reliability tests: forced failure midway leaves nothing written (U1-REL-7); job writes while status reads run in another thread without "database is locked" (U1-REL-2); two threads creating the same exclusive job get one job (S5); a forced join-code collision redraws (S6); a use case that always collides runs 3 times then `RetryLimitReached` (D3); `add_event` with pending changes raises (D2); startup recovery (U1-REL-4); job failure logs the traceback at ERROR (U1-REL-5).
+- [x] `seed_demo` run twice gives the same rows and includes an `incomplete` exam (U1-MAINT-4).
 
-### Step 9: Business logic summary
-- [ ] `aidlc-docs/construction/u1-platform-and-access/code/business-logic-summary.md`: modules, public functions, which P-x and BR-x each test covers, locked dependency versions, and any design decision made during Steps 3-8.
+### Step 9: Business logic summary (done)
+- [x] `aidlc-docs/construction/u1-platform-and-access/code/business-logic-summary.md`: modules, public functions, which P-x and BR-x each test covers, locked dependency versions, and any design decision made during Steps 3-8.
 
 ### Step 10: Web layer (routes and dependencies)
 - [ ] `templating.py`: Jinja2 environment with autoescape and filters.

@@ -40,10 +40,14 @@ class AccountService:
     def sign_up(self, form: SignUpForm) -> User                      # student account; raises EmailTaken
     def authenticate(self, email: str, password: str) -> User | None # None on any failure (one generic message)
     def get(self, user_id: int) -> User
+    def find_by_email(self, email: str) -> User | None              # added at U1 Code Generation
 
 def hash_password(password: str) -> str
 def verify_password(password: str, password_hash: str) -> bool
-def seed_instructors(session: Session, list_file: Path) -> SeedReport  # CLI: create/flag instructor accounts
+def seed_instructors(session: Session, list_file: Path, clock: Clock, bcrypt_rounds: int) -> SeedReport
+    # CLI `uv run seed-instructors <file.csv>`: create/flag instructor accounts
+def seed_instructor_rows(session, rows: list[SeedRow], clock, bcrypt_rounds) -> SeedReport
+    # same logic without a file; used by seed-demo (U1 Code Generation)
 ```
 
 ## C3: Courses and Membership (`app/courses/`)
@@ -56,17 +60,21 @@ class CourseService:
     def regenerate_join_code(self, ctx: CourseContext, kind: JoinCodeKind) -> str  # "student" | "instructor"
 
 class MembershipService:
-    def join_by_code(self, user: User, code: str) -> Membership                 # role decided by which code matched
+    def join_by_code(self, user: User, code: str) -> JoinResult                 # role decided by which code matched
+        # JoinResult(course, membership, message): the route needs the course and the BR-4.6 message
     def get_role(self, user: User, course_id: int) -> CourseRole | None
 
 class CourseRequestService:
     def submit(self, user: User, form: CourseRequestForm) -> CourseRequest
     def list_open(self, viewer: User) -> list[CourseRequest]                    # instructor flag required
+    def list_mine(self, user: User) -> list[CourseRequest]                      # BR-5.9 (added at U1 Code Generation)
+    def get_open(self, viewer: User, request_id: int) -> CourseRequest          # form prefill; resolved -> already handled
     def create_from_request(self, viewer: User, request_id: int, form: CourseForm) -> Course
     def dismiss(self, viewer: User, request_id: int) -> None
 
 class CourseStructureService:
     def get_outline(self, course_id: int) -> CourseOutline                     # lectures, exams, has_schedule
+    def get_lecture_page(self, course_id: int, lecture_id: int) -> LecturePage  # lecture plus prev/next IDs (added at U1 Code Generation)
     def replace_structure(self, course_id: int, outline: ExtractedOutline | None,
                           before_remove: Callable[[list[int]], None] | None = None) -> StructureChange
         # None = no schedule; lectures matched by number so IDs survive a refresh;
@@ -286,15 +294,20 @@ class ChatService:
 class JobService:
     def create(self, course_id: int, requester_id: int, kind: JobKind) -> Job
         # raises JobAlreadyActive(job_id) for site_import / course_analysis when one is active (U1 BR-8.4)
-    def add_event(self, job_id: int, message: str) -> None
+    def mark_running(self, job_id: int) -> None
+    def add_event(self, job_id: int, message: str, step: int | None = None,
+                  total: int | None = None) -> JobEvent
+        # commits; refuses to run with uncommitted changes in the session (NFR design D2)
     def succeed(self, job_id: int, result_ref: str | None = None) -> None
     def fail(self, job_id: int, user_message: str) -> None
     def get_status(self, ctx: CourseContext, job_id: int) -> JobStatusView     # polled by HTMX
+    def recover_interrupted(self) -> int                                        # startup (BR-8.6)
 
 class JobRunner:
     # Owns a ThreadPoolExecutor (JOB_MAX_WORKERS, default 4), created at app startup and shut down
     # at app stop (U1 NFR Design Q1: A, Q2: A). Tests pass an inline executor that runs jobs at once.
-    def start(self, job: Job, work: Callable[[Session, int], None]) -> None
+    def start(self, job: Job, work: Callable[[Session, int], str | None]) -> Future
+        # work returns the result_ref (or None) used by succeed (BR-8.3); changed at U1 Code Generation
         # call after the job row is committed; submits the job to the executor and returns at once.
         # The worker opens its own Session, runs work, marks succeed/fail, never lets an exception escape
     def shutdown(self) -> None

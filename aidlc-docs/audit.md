@@ -645,3 +645,11 @@ Before writing any code, commit and push the approved plan on the U1 branch, so 
 **Context**: CONSTRUCTION - Code Generation (U1), Part 2 Steps 1-4
 
 ---
+
+## Code Generation (U1) - Steps 5-7 Done; Interface Details Recorded
+**Timestamp**: 2026-12-04T19:58:13Z
+**User Input**: (none; continuation)
+**AI Response**: "Step 5: Hypothesis profiles, tests/strategies.py, 17 property tests (P-1.1, P-1.2, P-2.1, P-2.2, P-2.4, P-2.5, P-3.1 to P-3.10, P-3.13) and example tests; 138 tests pass under dev and ci profiles; ruff clean. Committed and pushed (362aba8). Step 6: models with UTCDateTime (SQLite keeps no offset), constraints and the P3 indexes (schema checked), value objects, forms with exact BR messages via app/forms.py parse_form. Step 7: AccountService, seeding, CourseService, MembershipService, CourseRequestService, CourseStructureService, JobService, JobRunner with InlineExecutor, seed-demo service and both CLIs. Interface details decided while coding and recorded before Step 8: work functions return result_ref (component-methods JobRunner.start; business-logic-model 6.2); join_by_code returns JoinResult(course, membership, message); added AccountService.find_by_email, seed_instructor_rows (used by seed-demo), CourseRequestService.list_mine and get_open, CourseStructureService.get_lecture_page, JobService.mark_running and recover_interrupted; seed command is 'uv run seed-instructors' (business-logic-model 2.5); term order within a year Winter, Spring, Summer, Fall (business-logic-model 3.2); EmailTaken, CourseExists, duplicate request and already-handled are ValidationFailed subclasses (business rules 7.2). Open item for review: U1-PERF-2 mentions a 'members' page, but frontend-components.md has no members page, so none was built. Requirements and stories impact check: none."
+**Context**: CONSTRUCTION - Code Generation (U1), Part 2 Steps 5-7
+
+---

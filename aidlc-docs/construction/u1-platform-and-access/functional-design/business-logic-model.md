@@ -45,7 +45,7 @@ New pure helpers (all in U1, all property-tested): `classify_exam_range`, `norma
 1. POST `/logout` clears the cookie and redirects to the login page (BR-2.10).
 
 ### 2.5 Seeding instructors (US-1.3)
-Command: `uv run python -m app.accounts.seed <file.csv>` (entry point `seed-instructors`).
+Command: `uv run seed-instructors <file.csv>` (module `app.accounts.cli`; the logic is in `app.accounts.seed`).
 1. Read the CSV; require the header `email,display_name`.
 2. Validate every row and check for duplicate normalized emails (BR-2.13, BR-2.14). Any problem: print all problems with line numbers, exit non-zero, change nothing.
 3. In one transaction, for each row: new email: create an instructor account with a random 16-character temporary password (BR-2.15). Existing, not flagged: set the flag (BR-2.16). Already flagged: unchanged.
@@ -64,7 +64,7 @@ Command: `uv run python -m app.accounts.seed <file.csv>` (entry point `seed-inst
 6. Redirect to the course page. U2 later adds: if a website URL was given, start the site import job here (BR-3.5).
 
 ### 3.2 My courses (US-1.2)
-1. `CourseService.list_my_courses` returns each membership's course with the role, sorted by term (newest first), then code.
+1. `CourseService.list_my_courses` returns each membership's course with the role, sorted by term (newest first), then code. Within one year the season order is Winter, Spring, Summer, Fall (Winter session is in January), so Fall is the newest.
 2. The page also shows the user's own course requests and their status (BR-5.9), and, for instructor-flagged users, "Create course" and "Requested courses" links (BR-7.4).
 
 ### 3.3 Join by code (US-2.3, US-2.4)
@@ -143,8 +143,8 @@ Returns `CourseOutline(status, lectures sorted by number, exams sorted by date t
 ### 6.2 Run (inside the background task)
 1. Open a new database session (never the request's session).
 2. Mark the job `running` with `started_at` (BR-8.1).
-3. Call `work(session, job_id)`; the work reports progress with `JobService.add_event(job_id, message, step, total)` (BR-8.2).
-4. Work returns: mark `succeeded` with its `result_ref` (BR-8.3).
+3. Call `work(session, job_id)`; the work reports progress with `JobService.add_event(job_id, message, step, total)` (BR-8.2) between its use cases, each of which commits.
+4. Work returns its `result_ref` (or `None`): anything it left uncommitted is discarded, and the job is marked `succeeded` with that `result_ref` (BR-8.3).
 5. Work raises: roll back the work's changes, then mark `failed` with the `UserFacingError` message or the generic message, and log the details on the server (BR-8.5). Never re-raise.
 6. Close the session.
 

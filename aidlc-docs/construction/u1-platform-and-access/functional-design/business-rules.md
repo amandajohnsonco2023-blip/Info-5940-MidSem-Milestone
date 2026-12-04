@@ -206,7 +206,7 @@ Rule IDs (BR-x.y) are referenced by the code generation plan and by tests. The f
 | Not signed in or session expired | 303 to `/login?next=...` | Login page |
 | `NotFound` (including non-member course access) | 404 | "Course not found" or "Page not found" page with a link to My courses |
 | `PermissionDenied` | 403 | Message from BR-7.3 or BR-7.4, with a link back |
-| `ValidationFailed` | 422 | The same form, with field errors and the user's inputs kept |
+| `ValidationFailed` | 422 | The same form, with field errors and the user's inputs kept. Includes the rule errors `EmailTaken` (BR-2.3), `CourseExists` (BR-3.2), duplicate request (BR-5.3) and "This request was already handled" (BR-5.8), which are subclasses |
 | `JobAlreadyActive(job_id)` | 200 | The page shows the existing job's progress instead of starting a new one (BR-8.4) |
 | `RetryLimitReached` | 409 | "This couldn't be saved because of a change made at the same moment. Please try again." Nothing was saved (BR-11.1) |
 | Any other exception | 500 | "Something went wrong. Please try again." Details go to the server log only (no secrets, BR-2.11) |
