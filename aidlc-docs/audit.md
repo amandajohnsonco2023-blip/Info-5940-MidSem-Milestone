@@ -1522,3 +1522,35 @@ Conclusion: gemini-3.5-flash-lite and gemini-embedding-001 work for U2 and later
 **Context**: CONSTRUCTION - Code Generation (U2), Step 21 complete; awaiting explicit approval
 
 ---
+
+## Code Generation (U2) - Driver Question About U1 Edits
+**Timestamp**: 2026-12-08T21:34:44Z
+**User Input**: "no no dont modify any u1 files list me why they were edit"
+**AI Response**: "Did not change any file. Listed every U1-owned file changed on unit/u2-content-ingestion (compared with origin/main) and why, grouped by whether U2 needs it to work, and asked the driver to choose whether to keep, revert, or reduce them. No approval of Code Generation recorded."
+**Context**: CONSTRUCTION - Code Generation (U2), awaiting the driver's decision on U1 edits
+
+---
+
+## Code Generation (U2) - Driver Reply About U1 Edits and Real Internet in Tests
+**Timestamp**: 2026-12-08T21:38:06Z
+**User Input**: "no so keep it if its required but like i am fine if the tests use real internet whats wrong with that"
+**AI Response**: "No files changed. Required U1 edits (groups 1 and 2) are kept. Explained why the regular tests use a fake model and fake internet (approved requirement NFR-5 and U2-TEST-1: no live Gemini in the regular suite; CI has no key; quota, speed, flakiness and load on Cornell servers), and that live behavior is covered by scripts/check_model.py and the manual live run. Asked the driver to confirm keeping the offline test setup and whether to keep or revert the optional U1 logging bug fix."
+**Context**: CONSTRUCTION - Code Generation (U2), awaiting the driver's decision
+
+---
+
+## Code Generation (U2) - Driver Decision on U1 Edits
+**Timestamp**: 2026-12-08T21:39:52Z
+**User Input**: "keep the offline tests and keep the logging fix"
+**AI Response**: "Recorded the decision: all U1 edits on unit/u2-content-ingestion are kept, including the offline test setup (fake model, fake internet, network guard; NFR-5, U2-TEST-1) and the U1 logging fix (CD20). No files changed. The U1 edits remain listed in code-summary.md section 2 for U1-owner review in the PR. Code Generation approval is still pending."
+**Context**: CONSTRUCTION - Code Generation (U2), awaiting explicit approval
+
+---
+
+## Code Generation (U2) - Approval
+**Timestamp**: 2026-12-08T21:40:46Z
+**User Input**: "commit and push, then continue to next stage - U3 is not mine so dont start that"
+**AI Response**: "Recorded approval of U2 Code Generation; all U2 stages (Functional Design, NFR Requirements, NFR Design, Code Generation) are approved. Updated aidlc-state.md: current stage is CP2 review and merge (pull request from unit/u2-content-ingestion to main, with U1-owner review of the U1 file edits); next is U3 Functional Design by U3's owner. U3 is not started, per the driver. Committed and pushed."
+**Context**: CONSTRUCTION - Code Generation (U2) approved; CP2 review and merge next
+
+---
