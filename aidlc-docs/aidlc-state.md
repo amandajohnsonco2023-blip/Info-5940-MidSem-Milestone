@@ -73,7 +73,7 @@ Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `incepti
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: Code Generation - U2, Part 2 Generation complete (22 steps; 680 tests pass, coverage 96.38%; manual live run done); awaiting CI on GitHub and the driver's approval. Driver Namra Shah; branch `unit/u2-content-ingestion`.
+- **Current Stage**: Code Generation - U2, Part 2 Generation complete (22 steps; 680 tests pass, coverage 96.38%; manual live run done; CI passing on GitHub, run 48165087093); awaiting the driver's approval. Driver Namra Shah; branch `unit/u2-content-ingestion`.
 - **Next Stage**: CP2 checkpoint and U2 review/merge, then U3 Functional Design. Build and Test runs after all units.
 - **Status**: U1 Functional Design, NFR Requirements, NFR Design and Code Generation approved 2026-12-04. U1 code (18 plan steps, three review rounds: start command, members page and US-2.1 scope, CI action pinning) merged into `main` through PR #10 (merge commit 4aa6f13); 284 tests pass, coverage 96.08%, CI passing on GitHub. CP1 reached.
 - **Milestone note**: The team stops after INCEPTION for the mid-semester milestone; CONSTRUCTION is deferred until after the midpoint.

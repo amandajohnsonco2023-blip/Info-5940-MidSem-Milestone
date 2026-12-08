@@ -234,7 +234,8 @@ U1 files modified (edits to U1 code, reviewed by the U1 owner in the PR): `app/c
 - [x] `README.md`: Gemini key setup (shared privately, `.env` only), `scripts/check_model.py`, uploading notes, importing a course site, Refresh, known limitations L-1 to L-4.
 
 ### Step 21: Deployment artifacts and local verification
-- [ ] CI workflow unchanged (no key, no network); confirm it still passes on the U2 branch after pushing (`gh run watch` / `gh pr checks`).
+- [x] CI workflow unchanged (no key, no network); confirm it still passes on the U2 branch after pushing (`gh run watch` / `gh pr checks`).
+  - Result (2026-12-08): GitHub Actions run 48165087093 for commit 0c37d6c succeeded (checked through the GitHub API; `gh` is not installed on the driver's machine).
 - [x] Local: `uv lock --check`, `uv run ruff check`, `HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 uv run pytest --cov` (gate 80%); start `uv run fastapi dev app/main.py` and load `/login`. Record results in the code summary.
 - [x] Manual live run by the driver (outside pytest, NFR-5): `scripts/check_model.py`; create a course with the CS 2110 Fall 2026 site and time the import (U2-PERF-4: fetch ≤ 5 min, total ≤ 7 min); upload a team-written CS 2110 note and time indexing plus suggestion (U2-PERF-3: ≤ 15 s); create a course with the CS 3780 site and confirm "No lecture schedule was found". Results logged in `audit.md`.
 
