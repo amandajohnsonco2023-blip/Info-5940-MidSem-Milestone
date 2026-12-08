@@ -169,6 +169,7 @@ As a course instructor, I want Margins to read our public course website and bui
 - **Given** a link points to a private, loopback or link-local address, or to a non-http(s) scheme, **when** the import runs, **then** that link is skipped and logged, and the import continues.
 - **Given** the site times out or is unreachable, **when** the import runs, **then** I see "We couldn't reach the course website. Try Refresh later." and the course stays usable.
 - **Given** the Gemini API fails during extraction, **when** the import runs, **then** I see a retryable error and the previous outline (if any) is kept.
+- *Built in U2:* the crawl stays in the entered page's folder, takes at most 20 pages and 15 PDFs, respects `robots.txt`, and lists what it skipped, for example "Skipped 2 of 15 PDFs (too large)".
 
 **Rules**
 - [ ] Timeouts and per-response size caps apply to every fetch
@@ -182,7 +183,7 @@ As a student, I want the course page to list the exams and which lectures they c
 
 **Scenarios**
 - **Given** the site lists exams such as "Prelim 1: Lectures 1-10", **when** the import finishes, **then** the course page lists each exam's name, date and lecture range.
-- **Given** an exam's range can't be determined, **when** it is listed, **then** it shows "Lecture range unknown" and cannot be used as a guide scope.
+- **Given** an exam's range can't be determined, **when** it is listed, **then** it shows the reason, for example "Lecture range not listed on the course website", and cannot be used as a guide scope. (Ranges are taken only from what the site states.)
 - **Given** the site lists no exams, **when** the import finishes, **then** no exam section is shown.
 
 ### US-3.3 Refresh the course website import
@@ -193,7 +194,7 @@ As a course instructor, I want to re-import the website when the schedule change
 **Scenarios**
 - **Given** I am a course instructor, **when** I click Refresh, **then** the import runs again and replaces the outline, exams and website sources.
 - **Given** notes were tagged to a lecture that still exists after refresh (same number), **when** the refresh finishes, **then** the tags are kept.
-- **Given** a tagged lecture no longer exists, **when** the refresh finishes, **then** the affected notes become untagged and their uploaders see a "Re-tag needed" badge.
+- **Given** a tagged lecture no longer exists, **when** the refresh finishes, **then** that tag is removed; notes left with no lectures become untagged and their uploaders see a "Re-tag needed" badge (notes that keep another lecture show no badge).
 
 **Rules**
 - [ ] Students cannot trigger Refresh
@@ -236,6 +237,8 @@ As a student contributor, I want to upload my typed notes with a title, so that 
 - **Given** a file over 5 MB, **when** I upload it, **then** I see "Notes must be 5 MB or smaller." and nothing is saved.
 - **Given** an unsupported type, or a PDF with no extractable text (for example a scan), **when** I upload it, **then** I see a clear message naming the problem and nothing is saved.
 - **Given** the embedding call to Gemini fails, **when** I upload, **then** the note is saved as "Indexing pending", I see a retryable message, and the note is excluded from search until indexing succeeds.
+- **Given** a note is "Indexing pending", **when** its uploader or a course instructor clicks **Retry indexing**, **then** indexing runs again. *(Added in U2.)*
+- *Built in U2:* text files must be UTF-8, PDFs need real text and at most 300 pages, and a note can hold about 250,000 characters.
 
 **Rules**
 - [ ] The title is 1 to 200 characters
@@ -248,7 +251,7 @@ As a student contributor, I want to upload my typed notes with a title, so that 
 As a student contributor, I want Margins to suggest which lecture my note covers and let me confirm, change or skip it, so that my note counts toward the right lectures.
 
 **Scenarios**
-- **Given** the course has an outline, **when** the upload finishes, **then** I see a suggested lecture (or "No suggestion" if the system is unsure), plus options to accept it, choose one or more lectures, or leave the note untagged.
+- **Given** the course has an outline, **when** the upload finishes, **then** I see up to two suggested lectures (or "No suggestion" if the system is unsure), plus options to accept them, choose one or more lectures, or leave the note untagged.
 - **Given** I leave the note untagged, **when** I save, **then** the note is still searchable and usable in guides and chat, but it does not count toward any lecture's coverage.
 - **Given** the suggestion call fails or times out, **when** the upload finishes, **then** I see "No suggestion" and can tag by hand.
 - **Given** I own a note, **when** I edit its tags later, **then** coverage counts update.
@@ -259,7 +262,7 @@ As a student contributor, I want Margins to suggest which lecture my note covers
 As a student contributor, I want to choose between showing my name and appearing as "Anonymous classmate", so that I can share notes without exposing myself.
 
 **Scenarios**
-- **Given** I am uploading, **when** I choose "Anonymous classmate", **then** students see that label on the note, in guide citations and in chat citations.
+- **Given** I am uploading, **when** I keep "Anonymous classmate" (the default), **then** students see that label on the note, in guide citations and in chat citations.
 - **Given** an anonymous note, **when** a course instructor views it, **then** they see my real display name.
 - **Given** I own a note, **when** I change the setting later, **then** all displays use the new choice, including saved guides when they are viewed again.
 
@@ -274,6 +277,7 @@ As a student studier, I want to browse and open any note in the course, so that 
 **Scenarios**
 - **Given** I am a member, **when** I open a note, **then** I see its title, uploader (or "Anonymous classmate"), source type, lectures, badges, upvote count, "Last updated" time and rendered content.
 - **Given** I am not a member of the course, **when** I open a note URL, **then** I get a 403 or 404.
+- *Built in U2:* a Notes page lists every note and instructor material newest first, with filters for one lecture, "Not tied to a lecture" and instructor material; website pages and PDFs are listed separately under "Course website".
 
 ### US-4.5 Delete my note
 **Personas:** SC, TA, IN | **Priority:** Should | **Traces to:** FR-4.6
@@ -300,7 +304,7 @@ As a student contributor, I want to upload a corrected file for an existing note
 As a course instructor, I want to upload slides, handouts or my own notes as instructor material, so that the study tools treat them as authoritative.
 
 **Scenarios**
-- **Given** I am a course instructor, **when** I upload a file through the note flow, **then** it is saved with type "Instructor material", shows that badge everywhere, and can be tagged to lectures.
+- **Given** I am a course instructor, **when** I upload a file through the note flow, **then** it is saved with type "Instructor material" with my name, shows that badge everywhere, and can be tagged to lectures (with suggested lectures, like notes).
 - **Given** a student uploads, **when** the upload form is shown, **then** there is no option to mark the file as instructor material.
 
 **Rules**

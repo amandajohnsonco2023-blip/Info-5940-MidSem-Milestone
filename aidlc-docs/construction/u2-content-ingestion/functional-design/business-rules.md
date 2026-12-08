@@ -15,7 +15,7 @@ Checks run in this order; the first failure is shown and **nothing is saved**.
 
 | ID | Rule | Message |
 |---|---|---|
-| BR-U2-1.1 | Title is required, trimmed, 1-200 chars. Titles need **not** be unique in a course (Q1: A); lists and citations tell same-titled notes apart by author label and date (BR-U2-15.2) | "Enter a title (up to 200 characters)" |
+| BR-U2-1.1 | Title is required, trimmed with inner runs of whitespace collapsed to one space (added at Code Generation), 1-200 chars. Titles need **not** be unique in a course (Q1: A); lists and citations tell same-titled notes apart by author label and date (BR-U2-15.2) | "Enter a title (up to 200 characters)" |
 | BR-U2-1.2 | A file is required | "Choose a file to upload" |
 | BR-U2-1.3 | `validate_upload(filename, size)`: the extension, compared case-insensitively, is `.md`, `.txt` or `.pdf` | "Only .md, .txt and .pdf files can be uploaded." |
 | BR-U2-1.4 | Size is 1 byte to 5 MB (5 × 1024 × 1024 bytes). The server stops reading at 5 MB + 1 byte | Over: "Notes must be 5 MB or smaller." Empty: "This file is empty." |
@@ -54,7 +54,7 @@ Checks run in this order; the first failure is shown and **nothing is saved**.
 |---|---|
 | BR-U2-3.1 | `normalize_text(s)`: remove a leading byte-order mark; convert `\r\n` and `\r` to `\n`; remove NUL and other control characters except `\n`, `\t` and `\f`; strip trailing spaces on each line; strip leading and trailing blank lines. Idempotent. The stored `Source.text` is always normalized. |
 | BR-U2-3.2 | `decode_text(data)` for `.md` and `.txt`: **UTF-8 only**, a leading BOM allowed (Q11: A). Invalid UTF-8, or a NUL byte, is refused with "This file isn't UTF-8 text. Save it as UTF-8 and try again." A text with no non-whitespace character is refused with "This file has no text." |
-| BR-U2-3.3 | `extract_pdf_text(data)`: text is extracted page by page and pages are joined with `\f`; `page_starts` records each page's start offset. A file that does not start with `%PDF-`, cannot be opened, or is encrypted is refused with "This PDF couldn't be read. Check that it isn't damaged or password-protected." |
+| BR-U2-3.3 | `extract_pdf_text(data)`: text is extracted page by page and pages are joined with `\f`; `page_starts` records each page's start offset. A file that does not start with `%PDF-`, cannot be opened, or is encrypted with a real password is refused with (a PDF "encrypted" with an empty user password opens without one, so it is read normally; CD4) "This PDF couldn't be read. Check that it isn't damaged or password-protected." |
 | BR-U2-3.4 | `has_extractable_text(text)` is true when the whole text has **at least 200 non-whitespace characters** (Q10: A). Otherwise the upload is refused with "This PDF has no text we can read (it may be a scan). Upload a typed PDF, .md or .txt file." The same rule skips website PDFs (`no_text`). |
 
 ### 3.2 Chunking (Q9: A)
@@ -66,7 +66,7 @@ Checks run in this order; the first failure is shown and **nothing is saved**.
 | BR-U2-3.5 | Every passage is a span of the normalized text: `passage.text == text[start:end]`, with 1 ≤ `len` ≤ `max_chars`, and it contains at least one non-whitespace character. |
 | BR-U2-3.6 | **Blocks.** The text is first split into blocks at: Markdown heading lines (a line starting with 1-6 `#` and a space), blank lines (paragraph breaks), and PDF page breaks (`\f`). |
 | BR-U2-3.7 | **Packing.** Blocks are added to the current passage in order while it stays within `max_chars`. A heading block starts a new passage when the current passage already has at least `min_chars` characters, so passages follow the note's sections without becoming tiny. |
-| BR-U2-3.8 | **Long blocks.** A single block longer than `max_chars` is split at sentence ends (`.`, `?`, `!` followed by whitespace); a sentence longer than `max_chars` is split at the last whitespace before the limit, or at exactly `max_chars` if there is none. |
+| BR-U2-3.8 | **Long blocks.** A single block longer than `max_chars - overlap` (850 characters) is split, so a size break always has room for the overlap (CD2): at sentence ends (`.`, `?`, `!` followed by whitespace); a sentence longer than that limit is split at the last whitespace before it, or exactly at it if there is none. |
 | BR-U2-3.9 | **Overlap.** Each passage after the first that was started because of the size limit (not at a heading, BR-U2-3.7) starts up to `overlap` characters before the previous passage's end, moved forward to the next word start, so a sentence cut at a boundary appears in both. Starts and ends both strictly increase. |
 | BR-U2-3.10 | **Coverage.** Every non-whitespace character of the text lies in at least one passage. A text of `max_chars` or fewer characters gives exactly one passage, even if it has headings (clarified at Code Generation, 2026-12-08). A passage started at a heading has no overlap, so citations begin at the section title. |
 | BR-U2-3.11 | For PDFs, `page_from` and `page_to` are computed from `page_starts` and the passage span. |
@@ -288,6 +288,10 @@ Checks run in this order; the first failure is shown and **nothing is saved**.
 | Entry page disallowed by robots.txt | "The course website asks automated tools not to read this page, so it can't be imported." |
 | Entry page is not a web page | "The course website address must point to a web page." |
 | Outline extraction failed | "We couldn't read the schedule because the AI service didn't respond. The previous outline is kept. Try Refresh later." |
+| Refresh while an import runs | "An import of the course website is already running." (with that import's progress on the course page; WD5) |
+| Import started | "Importing the course website. Progress is shown below." |
+| Retry on a note that is already indexed | "This note is already indexed." |
+| Retry started | "Indexing started again" |
 | Model unavailable (general) | "The AI service isn't available right now. Please try again later." |
 | No schedule found | U1 BR-6.11 text |
 

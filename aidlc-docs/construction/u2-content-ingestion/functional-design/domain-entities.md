@@ -29,7 +29,7 @@ Conventions (same as U1): every `id` is an auto-increment integer primary key; e
 
 | Field | Type | Constraints |
 |---|---|---|
-| `id` | int | PK; **stable across replace** (FR-4.6) |
+| `id` | int | PK; **stable across replace** (FR-4.6); never reused after a delete (SQLite `AUTOINCREMENT`, CD14), so old citations can't point at a new note |
 | `course_id` | FK `Course.id` | Required |
 | `kind` | `SourceKind` | Required; never changes |
 | `uploader_id` | FK `User.id` or null | Required for `student_note` and `professor_material`; null for `website` |
@@ -73,7 +73,7 @@ Constraints: **unique** (`source_id`, `lecture_id`). A source has 0 or more tags
 
 | Field | Type | Constraints |
 |---|---|---|
-| `id` | int | PK; new IDs on every re-index (replace or retry) |
+| `id` | int | PK; new IDs on every re-index (replace or retry), never reused (`AUTOINCREMENT`, CD14) |
 | `source_id` | FK `Source.id` | Required |
 | `course_id` | FK `Course.id` | Copied from the source, so retrieval (U3) filters by course without a join |
 | `ordinal` | int | 0-based position in the source; unique per source |

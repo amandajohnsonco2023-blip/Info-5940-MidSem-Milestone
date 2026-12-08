@@ -27,7 +27,7 @@ U1's course page gains these sections; U1 reserved space for them (U1 BR-6.13).
 
 | Section | Shown to | Context | Behavior |
 |---|---|---|---|
-| Import status | every member while a `site_import` job is active; course instructors always | `import_job: JobStatusView?`, `outline_updated_at`, `last_import_outcome` | Active: the job-status partial with live progress (BR-U2-15.6). Course instructors also see "Last imported <date>", the latest outcome (summary with skipped counts, or the failure message) and a **Refresh** button (`POST /courses/{id}/import`), shown only when the course has a website URL. Refresh while a job is active shows that job |
+| Import status | every member while a `site_import` job is active; course instructors always | `import_job: JobStatusView?`, `outline_updated_at`, `last_import_outcome` | Active: the job-status partial with live progress (BR-U2-15.6). Course instructors also see "Last imported <date>", the latest outcome (summary with skipped counts, or the failure message) and a **Refresh** button (`POST /courses/{id}/import`), shown only when the course has a website URL. Refresh while a job is active shows "An import of the course website is already running." and that job's progress (WD5) |
 | Re-tag notice | the uploader, when `count_retag_needed > 0` | `retag_count` | "N of your notes need new lecture tags" with a link to the Notes page |
 | Lecture list counts | every member | `counts: dict[lecture_id, LectureNoteCounts]` | Next to each lecture: "3 notes · 1 instructor material" or "No notes yet" (BR-U2-15.1) |
 | Not tied to a lecture | every member, when the course has a schedule | `untagged: list[PublicSource]` | `source_list` with empty message "Every note is tied to a lecture." (US-3.5) |

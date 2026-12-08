@@ -29,7 +29,7 @@ Added to U1's `Settings` (pydantic-settings) and to `.env.example` with these de
 
 | Setting | Default | Rule | Source |
 |---|---|---|---|
-| `GEMINI_API_KEY` | (empty) | Secret (`SecretStr`), never logged; shared privately within the team | U1, clarification 2: A |
+| `GEMINI_API_KEY` | (empty) | Secret (`SecretStr`), never logged; shared privately within the team; an empty value means "no key" (the app then uses `UnavailableModelClient`; CD10) | U1, clarification 2: A |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | | D10 |
 | `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` | | D10 |
 | `GEMINI_EMBEDDING_DIM` | `3072` | One of 768, 1536, 3072; changing it requires re-indexing every source | Q4: B |
@@ -87,7 +87,8 @@ Fixed constants (in code, one module each, not settings):
 ### 3.5 Logging (Q7: A)
 - Logger `app.llm`: one INFO line per call, for example `model call kind=structured model=gemini-3.5-flash-lite attempts=1 outcome=ok latency_ms=731 tokens_in=412 tokens_out=18`.
 - Logger `app.ingestion.site`: one INFO line per fetched or skipped URL with outcome and reason.
-- No content or key at any level; `google-genai` and `httpx` loggers are kept at WARNING so they never log request bodies.
+- No content or key at any level; the `google_genai`, `google.genai`, `httpx`, `httpx2`, `httpcore` and `pypdf` loggers are kept at WARNING so they never log request lines or bodies and `pypdf` doesn't warn on every slightly malformed slide PDF (CD19).
+- A failed outline extraction logs one WARNING with the error type and its cause's type, never the prompt (CD19).
 
 ---
 

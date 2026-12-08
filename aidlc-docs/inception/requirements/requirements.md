@@ -58,8 +58,11 @@ Where a clarification answer replaces an earlier answer, the clarification wins 
 
 ### FR-3 Course Structure from the Public Website (V-2, Q5, CQ6, CQ11, TE-6)
 - **FR-3.1** When a course has a website URL, the system fetches the entered page plus same-site pages it links to, one level deep, with a cap on page count. It also downloads linked PDFs (lecture slides, handouts) and extracts their text (Q5).
+  - *Built in U2 (D12):* "same-site" means the same host and the entered page's folder; at most 20 pages and 15 PDFs per import, 5 MB each, content-looking links (schedule, lecture, slides, exam...) first; `robots.txt` is respected; fetching stops after 5 minutes; skipped pages and PDFs are listed in the import's progress.
 - **FR-3.2** Fetching accepts only public http/https URLs, uses timeouts and per-response size caps, and refuses private, loopback and link-local addresses (TE-6).
+  - *Built in U2 (D12):* only ports 80 and 443; every address a host resolves to must be public, and the connection goes to that checked address, also on each redirect.
 - **FR-3.3** The agent extracts a **lecture outline** (number, date, title, topics) and, if the site lists them, **exams** (name, date, lecture range) (CQ11).
+  - *Built in U2 (D12):* a site with fewer than 2 numbered or dated lectures has no schedule (FR-3.5); dated lectures without numbers are numbered 1, 2, 3... by date; an exam's lecture range is kept only when the site states it (otherwise "Lecture range not listed on the course website"); the course term completes dates the site shows without a year.
 - **FR-3.4** The site is fetched when the URL is first added and again only when a course instructor clicks **Refresh** (V-2). Refresh replaces the outline and exam list.
 - **FR-3.5** **No schedule found (CQ6: A):**
   - The course page shows a clear "No lecture schedule was found on the course website" message with a short explanation.
@@ -67,26 +70,32 @@ Where a clarification answer replaces an earlier answer, the clarification wins 
   - The system does not infer a schedule from notes.
 - **FR-3.6** The outline cannot be edited by hand. The only way to change it is to refresh from the website (CQ6: A; this deliberately departs from Vision.md feature 2's "review and correct").
 - **FR-3.7** The text of fetched website pages and PDFs becomes searchable **website sources**. These rank like ordinary student notes, not as authoritative material (CQ2: B). The guide cites them as "Course website: <page or file>".
+  - *Built in U2 (D12):* they are listed in their own "Course website" section, never tagged to lectures or counted in note counts; a website document identical to uploaded instructor material is stored once, as instructor material (A4).
 
 ### FR-4 Notes and Professor Material Upload (V-3, Q7, Q8, Q9, CQ2, CQ7, TE-6)
 - **FR-4.1** Course members can upload typed notes as `.md`, `.txt` or text-based `.pdf`, up to 5 MB each, with a title. Other types and oversize files are rejected with a clear message (TE-6).
+  - *Built in U2 (D12):* `.md` and `.txt` must be UTF-8; a PDF needs at least 200 characters of text and at most 300 pages; a note can hold about 250,000 characters (300 passages); only the extracted text is kept, not the file; titles need not be unique.
 - **FR-4.2** **Professor material (CQ2: B):**
   - Course instructors can upload course materials (slides, handouts, their own notes) through the same flow.
   - These are stored with source type `professor_material`, labeled "Instructor material" in the UI, and are authoritative (see FR-6).
+  - *Built in U2 (D12):* everything a course instructor uploads is instructor material, always shown with their name.
 - **FR-4.3** **Lecture tagging is optional (CQ7: C):**
-  - After upload, the system suggests a lecture (LLM-backed; no suggestion if unsure).
+  - After upload, the system suggests a lecture (LLM-backed; no suggestion if unsure). *Built in U2 (D12):* up to 2 lectures, for notes and instructor material.
   - The uploader can accept it, choose one or more lectures, or leave the note untagged.
   - Tags can be changed later by the uploader.
+  - *Built in U2 (D12):* when a Refresh removes every lecture a note was tagged to, the note shows "Re-tag needed" to its uploader until they save tags again.
 - **FR-4.4** Untagged notes are still used as general sources, retrieved by relevance. They **do not count** toward per-lecture coverage (CQ7: C).
 - **FR-4.5** **Visibility and anonymity (Q8: B):**
   - All course members can see all notes.
-  - At upload the uploader chooses to show their display name or appear as "Anonymous classmate". They can change this choice later.
+  - At upload the uploader chooses to show their display name or appear as "Anonymous classmate". They can change this choice later. *Built in U2 (D12):* "Anonymous classmate" is selected by default.
   - Course instructors always see the real name.
 - **FR-4.6** **Delete and replace (Q9: C):**
   - An uploader can delete their own note. This removes its passages, upvotes, flags and endorsement. Saved guide versions that cited it show the citation as "(removed note)".
   - An uploader can replace the file with a new version. The note keeps its ID, ratings and endorsement; its passages are re-indexed.
   - Each note shows a "Last updated" timestamp (Q9).
+  - *Built in U2 (D12):* delete removes the note in one transaction (no soft delete); a replacement may be a different allowed type, keeps the title and tags, and leaves the old version in place if it can't be indexed.
 - **FR-4.7** Notes are split into passages and each passage is embedded with `gemini-embedding-001`. Embeddings are stored in SQLite (TE-2, TE-3).
+  - *Built in U2 (D12):* passages of about 1,000 characters split at headings and paragraphs, with overlap; 3,072-dimension embeddings; if embedding fails the note is saved as "Indexing pending", left out of search, and the uploader or a course instructor can click **Retry indexing**.
 
 ### FR-5 Ratings, Flags and Endorsements (V-4, Q10, Q12)
 - **FR-5.1** A course member can **upvote** another member's note at most once and can remove the upvote. Users cannot upvote their own notes. There are no downvotes (Q10: C).
@@ -202,6 +211,7 @@ The Security Baseline extension is **not** enforced (Q21: B). These essentials a
 - Malformed tool-call arguments from the model are validated with Pydantic and returned to the model as tool errors.
 - Guides and chat answers with no citations are treated as failures, not shown as grounded output.
 - The Resiliency Baseline extension is **not** enforced (Q22: B).
+- *Built in U2 (D12):* model requests time out after 30 seconds (20 for embeddings) and are tried up to 3 times; there is no client-side rate limiter (U2 NFR Q3: B), so on the free tier a large site import can leave some website pages "Indexing pending" until retried (8 of 26 in the live CS 2110 run).
 
 ### NFR-5 Testability and Quality (TE-4, Q20, Q23)
 - pytest, with pytest-cov at **80% or more on business logic**, and ruff lint checks clean
@@ -244,6 +254,7 @@ The Security Baseline extension is **not** enforced (Q21: B). These essentials a
 | D8 | Instructors can resolve conflicts | CQ10: B | Vision.md feature 8 |
 | D9 | Hypothesis is added for property-based testing | Q23: A | TechnicalEnvironment.md section 4 |
 | D10 | Every text-generation call uses `gemini-3.5-flash-lite` instead of `gemini-2.5-flash`; model IDs become `.env` settings (decided 2026-12-04 in Construction) | Team test of API keys: `gemini-2.5-flash` returns 404 "no longer available to new users" for the new Google AI Studio project; `gemini-3.8-flash` timed out after 30 seconds; `gemini-3.5-flash-lite` works and Google recommends it for new projects | README.md (Planned LLM Integration), TechnicalEnvironment.md section 3, Vision.md (assumption, dependency, open question 3), `components.md` (C9, `config.py`) |
+| D12 | U2 Construction decisions carried back to FR-3.1 to FR-3.3, FR-3.7, FR-4.1 to FR-4.3, FR-4.5 to FR-4.7, NFR-4 and A2 (2026-12-08); new libraries `pypdf`, `beautifulsoup4`, `httpx` | U2 Functional Design Q1-Q29, NFR Requirements Q1-Q20, NFR Design Q1-Q11, live run; `construction/plans/u2-content-ingestion-carry-back-plan.md` | `stories.md` (US-3.1 to US-3.3, US-4.1 to US-4.4, US-4.7), TechnicalEnvironment.md sections 3, 4, 6 |
 | D11 | Two development tools are added: a `seed-demo` command that creates a demo course with seeded outline and demo logins, and a GitHub Actions CI workflow (ruff, pytest with coverage, fixed-seed Hypothesis profile, no secrets) (decided 2026-12-04 in Construction) | U1 NFR Requirements Q8: A and Q14: A; PBT-08 requires property tests in CI | TechnicalEnvironment.md sections 3 and 4 |
 
 ---
@@ -267,7 +278,7 @@ The Security Baseline extension is **not** enforced (Q21: B). These essentials a
 
 ## 7. Assumptions
 - **A1.** Demo course websites are public and server-rendered. Pages that need JavaScript to show their content may yield no schedule (handled by FR-3.5).
-- **A2.** One team member's Gemini API key is used for local runs; the free or paid tier limits are acceptable for demo scale.
+- **A2.** One team member's Gemini API key is used for local runs; the free or paid tier limits are acceptable for demo scale. *Confirmed in U2 (D12):* the key is shared privately within the team and kept only in each person's git-ignored `.env`.
 - **A3.** "Majority" means more distinct sources support one version than any other. A tie is shown as a tie with no majority label.
 - **A4.** A website PDF that is also uploaded by an instructor counts once, as professor material.
 

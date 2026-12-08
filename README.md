@@ -42,7 +42,7 @@ Margins runs on your own machine. It needs Python 3.12 or newer and [uv](https:/
    python -c "import secrets; print(secrets.token_urlsafe(32))"
    ```
    Paste the printed value into `SESSION_SECRET`. `.env` is git-ignored; never commit it.
-   For notes and course websites (U2), also set `GEMINI_API_KEY`. The team shares one key privately: put it only in your own `.env`, never in chat, commits or issues. Without a key the app still runs; uploaded notes are saved as "Indexing pending" and website imports fail with a retryable message.
+   For notes and course websites (U2), also set `GEMINI_API_KEY` (see "Getting a Gemini API key" below). Put it only in your own `.env`, never in chat, commits or issues. Without a key the app still runs; uploaded notes are saved as "Indexing pending" and website imports fail with a retryable message.
 3. Start the app:
    ```bash
    uv run fastapi dev app/main.py
@@ -81,6 +81,17 @@ uv run seed-instructors instructors.csv
 ```
 
 The whole file is checked first; if any row is invalid, the command lists every problem with its line number and changes nothing. A new email gets an instructor account with a temporary password, **printed once** in the terminal; hand it to the instructor directly. An existing account keeps its password and is marked as an instructor. Running the command again with the same file changes nothing.
+
+### Getting a Gemini API key
+
+Margins uses Google Gemini (`gemini-3.5-flash-lite` for text, `gemini-embedding-001` for embeddings).
+
+1. Go to [Google AI Studio](https://aistudio.google.com/apikey) and sign in with a Google account. If a university account is blocked from AI Studio, use a personal Google account.
+2. Click **Create API key** (let it create a new Google Cloud project if it asks) and copy the key.
+3. Paste it into your `.env` after `GEMINI_API_KEY=`, with no quotes or spaces.
+4. Check it: `uv run python scripts/check_model.py` should print three `PASS` lines.
+
+New keys start on Google's free tier, which is enough for a demo. The free tier limits requests per minute; if a large course-site import leaves some pages "Indexing pending", wait a minute and click **Retry indexing** on those pages. A paid key only needs to replace the value in `.env`. Our team uses one key, shared privately and never committed.
 
 ### Notes and course websites (unit U2)
 

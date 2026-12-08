@@ -73,7 +73,7 @@ Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `incepti
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: CP2 review and merge - U2 (all U2 stages approved 2026-12-08). Open a pull request from `unit/u2-content-ingestion` to `main`; the U1 owner reviews the U1 file edits (code-summary.md section 2). Driver Namra Shah.
+- **Current Stage**: CP2 review and merge - U2 (all U2 stages approved 2026-12-08). Open a pull request from `unit/u2-content-ingestion` to `main`; the U1 owner reviews the U1 file edits (code-summary.md section 2). U2's changes are already carried back to requirements.md (D12), stories.md and TechnicalEnvironment.md (`construction/plans/u2-content-ingestion-carry-back-plan.md`); the team's final Step 4 review still runs after all units. Driver Namra Shah.
 - **Next Stage**: After U2 is merged (CP2), U3 Functional Design by U3's owner (owner still TBD; not started by the U2 driver). Build and Test runs after all units.
 - **Status**: U1 Functional Design, NFR Requirements, NFR Design and Code Generation approved 2026-12-04. U1 code (18 plan steps, three review rounds: start command, members page and US-2.1 scope, CI action pinning) merged into `main` through PR #10 (merge commit 4aa6f13); 284 tests pass, coverage 96.08%, CI passing on GitHub. CP1 reached.
 - **Milestone note**: The team stops after INCEPTION for the mid-semester milestone; CONSTRUCTION is deferred until after the midpoint.
