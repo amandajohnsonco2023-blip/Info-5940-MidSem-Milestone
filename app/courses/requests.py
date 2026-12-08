@@ -1,6 +1,7 @@
 """Course requests (C3; US-2.5, US-2.6; business rules 5)."""
 
 import logging
+from collections.abc import Callable
 
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
@@ -36,10 +37,12 @@ class RequestAlreadyHandled(ValidationFailed):
 
 
 class CourseRequestService:
-    def __init__(self, session: Session, clock: Clock, courses: CourseService | None = None):
+    def __init__(self, session: Session, clock: Clock, courses: CourseService | None = None,
+                 on_course_created: Callable[[Course, User], None] | None = None):
         self.session = session
         self.clock = clock
-        self.courses = courses or CourseService(session, clock)
+        self.courses = courses or CourseService(session, clock,
+                                                on_course_created=on_course_created)
 
     def submit(self, user: User, form: CourseRequestForm) -> CourseRequest:
         """BR-5.1 to BR-5.3. A duplicate open request gives the user's message (no rerun)."""
@@ -130,6 +133,7 @@ class CourseRequestService:
 
         course = run_with_rerun(use_case)
         log.info("Course request %s created as course %s", request_id, course.id)
+        self.courses.notify_created(course, viewer)
         return course
 
     def dismiss(self, viewer: User, request_id: int) -> None:

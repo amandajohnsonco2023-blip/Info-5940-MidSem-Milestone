@@ -1,0 +1,15 @@
+{# One note in a list (frontend-components 1). `s` is a PublicSource: names already decided. #}
+<li data-testid="source-item" data-source-id="{{ s.id }}">
+  <a href="/courses/{{ s.course_id }}/sources/{{ s.id }}" data-testid="source-item-link-{{ s.id }}"><strong>{{ s.title }}</strong></a>
+  {% if s.kind.value == "professor_material" %}<span class="badge badge-instructor" data-testid="source-item-instructor-badge">Instructor material</span>{% endif %}
+  {% if s.retag_needed %}<span class="badge badge-warning" data-testid="source-item-retag-badge">Re-tag needed</span>{% endif %}
+  <br><small>
+    <span data-testid="source-item-author">{{ s.author_label }}</span>
+    {% if s.kind.value != "website" %}&middot;
+      {% if s.lectures %}{% for lec in s.lectures %}<a href="/courses/{{ s.course_id }}/lectures/{{ lec.id }}" data-testid="source-item-lecture-link">L{{ lec.number }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+      {% else %}Not tied to a lecture{% endif %}
+    {% endif %}
+    &middot; Last updated {{ s.updated_at|local_date }}
+    {% if s.indexing_status.value != "indexed" %}&middot; <span data-testid="source-item-status">{{ s.indexing_status.label }}</span>{% endif %}
+  </small>
+</li>

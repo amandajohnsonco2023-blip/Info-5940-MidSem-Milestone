@@ -1,0 +1,14 @@
+{# U2 sections of U1's lecture page (frontend-components 7). #}
+<section aria-labelledby="material-heading" data-testid="lecture-material">
+  <h2 id="material-heading">Instructor material</h2>
+  {% set sources = lecture_material %}{% set empty_message = "No instructor material for this lecture yet." %}
+  {% set list_testid = "lecture-material-list" %}
+  {% include "sources/partials/source_list.html" %}
+</section>
+<section aria-labelledby="notes-heading" data-testid="lecture-notes">
+  <h2 id="notes-heading">Notes</h2>
+  {% set sources = lecture_notes %}{% set empty_message = "No notes for this lecture yet." %}
+  {% set list_testid = "lecture-notes-list" %}
+  {% include "sources/partials/source_list.html" %}
+  <p><a href="/courses/{{ course_ctx.course.id }}/sources/new" data-testid="lecture-upload-link">Upload a note</a></p>
+</section>

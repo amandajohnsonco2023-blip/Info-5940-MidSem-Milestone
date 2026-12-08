@@ -1,6 +1,7 @@
 """Application settings, read once from the environment and `.env` (L1, U1-MAINT-5)."""
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -26,6 +27,19 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
     gemini_embedding_model: str = "gemini-embedding-001"
+    # U2 NFR requirements (tech-stack-decisions.md section 2). Changing the dimension means
+    # re-indexing every source.
+    gemini_embedding_dim: Literal[768, 1536, 3072] = 3072
+    gemini_timeout_seconds: int = Field(default=30, ge=5, le=120)
+    gemini_embed_timeout_seconds: int = Field(default=20, ge=5, le=120)
+
+    @field_validator("gemini_api_key", mode="before")
+    @classmethod
+    def _empty_key_is_none(cls, value: object) -> object:
+        """An empty GEMINI_API_KEY= line in .env means "no key" (U2-REL-5)."""
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
 
     @field_validator("session_secret")
     @classmethod

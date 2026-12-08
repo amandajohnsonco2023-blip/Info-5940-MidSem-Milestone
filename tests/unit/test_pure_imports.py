@@ -33,3 +33,30 @@ def imported_modules(path: Path) -> set[str]:
 def test_pure_module_has_no_framework_imports(module):
     for name in imported_modules(ROOT / module):
         assert not name.startswith(FORBIDDEN), f"{module} imports {name}"
+
+
+# U2 pure modules: also no network or SDK imports (NFR design UT4; U2-MAINT-1).
+U2_PURE_MODULES = [
+    "app/llm/types.py",
+    "app/llm/prompting.py",
+    "app/ingestion/limits.py",
+    "app/ingestion/parsing.py",
+    "app/ingestion/chunking.py",
+    "app/ingestion/suggest.py",
+    "app/ingestion/vectors.py",
+    "app/sources/enums.py",
+    "app/sources/rules.py",
+    "app/sources/presenter.py",
+    "app/sources/views.py",
+    "app/ingestion/site/limits.py",
+    "app/ingestion/site/urls.py",
+    "app/ingestion/site/robots.py",
+    "app/ingestion/site/outline.py",
+]
+U2_FORBIDDEN = (*FORBIDDEN, "httpx", "google", "bs4")
+
+
+@pytest.mark.parametrize("module", U2_PURE_MODULES)
+def test_u2_pure_module_has_no_framework_or_network_imports(module):
+    for name in imported_modules(ROOT / module):
+        assert not name.startswith(U2_FORBIDDEN), f"{module} imports {name}"

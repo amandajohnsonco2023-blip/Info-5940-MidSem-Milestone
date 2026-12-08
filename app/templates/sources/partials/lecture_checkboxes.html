@@ -1,0 +1,12 @@
+<fieldset data-testid="tag-form-lectures">
+  <legend>Lectures</legend>
+  {% for lecture in lectures %}
+    <label for="lecture-{{ lecture.id }}">
+      <input type="checkbox" id="lecture-{{ lecture.id }}" name="lecture_id" value="{{ lecture.id }}"
+             data-testid="tag-form-lecture-{{ lecture.number }}"
+             {% if lecture.id in checked_ids or (not checked_ids and lecture.id in suggested_ids) %}checked{% endif %}>
+      L{{ lecture.number }}: {{ lecture.title }} ({{ lecture.date|calendar_date if lecture.date else "Date not listed" }})
+      {% if lecture.id in suggested_ids %}<span class="badge" data-testid="tag-form-suggested-{{ lecture.number }}">Suggested</span>{% endif %}
+    </label>
+  {% endfor %}
+</fieldset>

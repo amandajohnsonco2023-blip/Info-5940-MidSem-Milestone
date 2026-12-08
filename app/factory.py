@@ -24,6 +24,7 @@ from app.jobs.routes import router as jobs_router
 from app.jobs.runner import JobRunner, make_executor
 from app.jobs.services import JobService
 from app.logging_setup import configure_logging
+from app.sources import wiring as content  # U2 (composition root: the only U1 file importing U2)
 from app.templating import TEMPLATE_DIR, make_templates
 from app.web.handlers import register_handlers
 from app.web.routes import router as web_router
@@ -44,6 +45,7 @@ async def lifespan(app: FastAPI):
     session = state.session_factory()
     try:
         recovered = JobService(session, state.clock).recover_interrupted()
+        content.on_startup(app, session)
     finally:
         session.close()
     log.info(
@@ -62,7 +64,10 @@ def create_app(
     settings: Settings | None = None,
     clock: Clock | None = None,
     executor: Executor | None = None,
+    model_client=None,
+    fetcher_factory=None,
 ) -> FastAPI:
+    """`model_client` and `fetcher_factory` are test seams for U2 (consistency check r1)."""
     settings = settings or get_settings()
     clock = clock or SystemClock()
     app = FastAPI(
@@ -87,6 +92,7 @@ def create_app(
     app.state.job_runner = JobRunner(
         executor or make_executor(settings.job_max_workers), session_factory, clock
     )
+    content.install(app, model_client, fetcher_factory)
 
     # The cookie holds only user_id and login_at; 7 days from login is enforced by login_at.
     app.add_middleware(

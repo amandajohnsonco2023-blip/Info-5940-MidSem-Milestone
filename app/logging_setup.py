@@ -30,8 +30,14 @@ class RedactingFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         if not self.secrets:
             return True
-        record.msg = self._redact(record.getMessage())
-        record.args = ()
+        message = record.getMessage()
+        redacted = self._redact(message)
+        if redacted != message:
+            # Only rewrite records that held a secret: formatters such as uvicorn's access
+            # log read record.args, so clearing them on every record broke every access
+            # line (found at U2 Code Generation, Step 21).
+            record.msg = redacted
+            record.args = ()
         if record.exc_info and not record.exc_text:
             record.exc_text = logging.Formatter().formatException(record.exc_info)
         if record.exc_text:

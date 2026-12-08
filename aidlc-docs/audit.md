@@ -1466,3 +1466,51 @@ Conclusion: gemini-3.5-flash-lite and gemini-embedding-001 work for U2 and later
 **Context**: CONSTRUCTION - NFR Design (U2) approved; moving to Code Generation
 
 ---
+
+## Code Generation (U2) - Part 1 Plan and Approval Prompt
+**Timestamp**: 2026-12-08T20:29:54Z
+**User Input**: (continuation of "continue to next statge but commit and push first")
+**AI Response**: "Loaded construction/code-generation.md rules and the U1 code generation plan (format), U1 code layout and factory. Created aidlc-docs/construction/plans/u2-content-ingestion-code-generation-plan.md: unit context (13 stories, U1 dependencies, interfaces provided, owned tables, code layout, U1 files modified), plan-level decisions (a)-(e) for review, 22 steps (dependencies and settings; model client and tests; ingestion, sources and site pure modules and tests; summaries; services and tests; U1 integration edits; routes; templates; web tests; CP2 integration test; scripts and README; CI and local verification plus the driver's manual live run; code summary), the 35-property test map and the PBT compliance plan. Asking the driver to approve the plan before any code is written."
+**Context**: CONSTRUCTION - Code Generation (U2), Part 1 Steps 1-6; awaiting explicit approval (Step 7)
+
+---
+
+## Code Generation (U2) - Part 1 Approval
+**Timestamp**: 2026-12-08T20:31:38Z
+**User Input**: "yes, make sure nothing from u1 plans disagrees and conduct thoroguh testing of the functionality"
+**AI Response**: "Recorded approval of the U2 code generation plan including decisions (a)-(e). Before Step 1, checking the plan against U1's design documents, plans and code for disagreements; any disagreement will be fixed in the U2 documents and logged before coding. Testing follows the plan's property, example, safety, reliability, web and CP2 integration tests, plus local verification and the manual live run."
+**Context**: CONSTRUCTION - Code Generation (U2), Part 1 approved; starting Part 2
+
+---
+
+## Code Generation (U2) - U1 Consistency Check
+**Timestamp**: 2026-12-08T20:33:17Z
+**User Input**: (driver's instruction at approval: "make sure nothing from u1 plans disagrees")
+**AI Response**: "Read U1's code-summary (interfaces for U2), config, errors, rerun, db, structure service and models, jobs (service, runner, routes, models), web deps, htmx helpers, permissions, handlers, factory, templating, course and lecture routes and templates, base template, job-status partial, and the shared test fixtures; ran the U1 suite as a baseline (284 passed). Interfaces used by U2 match the plan (JobService.create/add_event/succeed/fail, JobRunner.start(job, work(session, job_id)), UserFacingError, replace_structure(course_id, outline, before_remove), ExtractedOutline Pydantic models, name_key, CourseContext, require_member/require_course_instructor, render, job-status route /courses/{id}/jobs/{job_id}/status). Three disagreements found and resolved before coding: (r1) U1 web tests create courses with https://example.edu URLs and set a fake Gemini key, so the automatic import would make real network calls: create_app gains model_client and fetcher test seams, the web fixture passes FakeModelClient and an offline fetcher, and an autouse guard blocks non-loopback network access in tests; (r2) course and lecture page additions would make U1 routes import U2: replaced by page extensions registered on app.state; (r3) app/factory.py is the only U1 file allowed to import U2 (composition root). Updated the code generation plan (consistency section, Step 14), logical-components.md (wiring rows) and nfr-requirements.md (U2-MAINT-2)."
+**Context**: CONSTRUCTION - Code Generation (U2), before Step 1
+
+---
+
+## Code Generation (U2) - Step 4 Design Clarification (chunking)
+**Timestamp**: 2026-12-08T20:38:12Z
+**User Input**: (none; found while coding Step 4)
+**AI Response**: "Two approved chunking rules conflicted: BR-U2-3.10 / P-6.4 (a text of at most max_chars gives one passage) vs P-6.5 (a heading after min_chars starts a new passage), and BR-U2-3.9 (every later passage starts with overlap) vs P-6.5 (a heading starts the passage). Resolved without changing any decision's intent: texts of at most 1,000 characters stay one passage; passages started at a heading have no overlap (they begin exactly at the heading), passages started by the size limit keep the 150-character overlap. Also made U2-PERF-7's length limit exact: a text is refused when it has more than 300,000 characters or more than 300 passages (P-6.14 reworded). Updated business-rules.md BR-U2-3.9, BR-U2-3.10, P-6.5 and P-6.14."
+**Context**: CONSTRUCTION - Code Generation (U2), Step 4
+
+---
+
+## Code Generation (U2) - Step 21 Verification and Manual Live Run
+**Timestamp**: 2026-12-08T21:23:12Z
+**User Input**: (none; plan Step 21, run by the AI for the driver as part of "conduct thoroguh testing of the functionality")
+**AI Response**: "Local verification: uv lock --check consistent; ruff clean; HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 pytest --cov: 678 passed, coverage 96.37% (before the fixes below). Started the real app with the driver's .env (uv run fastapi dev app/main.py): GET /login 200; the key never appears in the log. Found a pre-existing U1 bug: U1's RedactingFilter cleared record.args on every record, so every uvicorn access-log line failed with 'Logging error ... expected 5, got 0'; fixed to rewrite only records that contain a secret, regression test added (CD20, U1 edit for review). Manual live run with the driver's key and a throwaway database (data/margins.db untouched): scripts/check_model.py first FAILED the function-calling round trip with 400 'Function call is missing a thought_signature' (Gemini 3 requires the function call's thought_signature when the turn is replayed; Gemini's call IDs also start with 'call_', the old synthetic prefix): fixed by carrying ToolCall.signature and using the 'margins-local-' prefix (CD17); then all three checks PASS (round trip 1.07 s, structured 0.66 s, embedding 0.22 s, 3,072 dimensions, one attempt each, log lines metadata only). Live CS 2110 Fall 2026 import first FAILED at outline extraction (transient model error; with the same input the model then returned 34 entries twice); investigation found single lecture pages chosen as schedule pages, the syllabus page sent twice and dates without a year returned as 2025: fixed (CD18) and extraction failures now log their cause (CD19). Final live results: CS 2110 import succeeded in 120.0 s (U2-PERF-4 target 7 min): 28 lectures (L1 2026-08-25 Introduction to Java ... L28 2026-12-03 Real-World Software Engineering), 3 exams (Prelim 1 2026-09-29, Prelim 2 2026-11-05, Final Exam 2026-12-16) all not_listed (the site states no ranges; FD Q24: A), 26 website sources (15 PDFs and 3 HTML pages indexed, 8 HTML pages Indexing pending after free-tier embedding rate limits outlasted the 3 retries: the accepted no-limiter trade-off of NFR Q3: B; retryable by course instructors), skipped items reported (8 of 101 pages not a page or PDF, 82 of 101 pages and 50 of 65 PDFs over the import limit). A team-style linked-list note upload was indexed with suggestion 'L13 Linked Data' in 3.0 s (U2-PERF-3 target 15 s). CS 3780 Fall 2026 import succeeded in 4.8 s with 'No lecture schedule was found' and 1 website source. Design documents updated: business-rules.md BR-U2-11.11; business-logic-summary.md CD17-CD20."
+**Context**: CONSTRUCTION - Code Generation (U2), Step 21
+
+---
+
+## Code Generation (U2) - Part 2 Complete and Approval Prompt
+**Timestamp**: 2026-12-08T21:25:34Z
+**User Input**: (none; end of plan Steps 1-22)
+**AI Response**: "Executed all 22 steps of the U2 code generation plan. Created the model client (app/llm), sources (app/sources), ingestion (app/ingestion) and site import (app/ingestion/site) packages, U2 templates, scripts/check_model.py and 16 test files; modified the U1 files listed in code-summary.md section 2 (for U1-owner review), including a fix for a pre-existing U1 logging bug (CD20). All 13 U2 stories checked. Final run: HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 uv run pytest --cov: 680 passed (284 U1 + 396 U2), coverage 96.38%; ruff clean; uv lock --check consistent. Manual live run results in the Step 21 entry. Wrote code-summary.md, business-logic-summary.md and web-and-frontend-summary.md. Updated the plan checkboxes and aidlc-state.md. Committing and pushing the branch to confirm CI (plan Step 21), then presenting the standard 2-option completion message (next: CP2 review and merge, then U3)."
+**Context**: CONSTRUCTION - Code Generation (U2), Part 2 Steps 10-14; awaiting CI and explicit approval
+
+---

@@ -57,3 +57,11 @@
 /* Job progress. */
 .job-status[aria-busy="true"] .job-message::after { content: ""; }
 .muted { color: #555555; }
+
+/* U2: notes, re-tag badge, upload progress, note text. */
+.badge-warning { color: #8a3b00; }
+.source-list { list-style: none; padding-left: 0; }
+.source-list li { margin-bottom: 0.75rem; }
+.htmx-indicator { display: none; }
+.htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: block; }
+.note-content { overflow-wrap: anywhere; }

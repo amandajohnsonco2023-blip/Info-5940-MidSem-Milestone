@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Processing {{ detail.source.title }}{% endblock %}
+{% block content %}
+<h1>{{ detail.source.title }}</h1>
+{% include "sources/partials/processing_status.html" %}
+{% endblock %}

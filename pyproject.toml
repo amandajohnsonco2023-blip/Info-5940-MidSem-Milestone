@@ -15,6 +15,9 @@ dependencies = [
     # Time zone database for zoneinfo on every platform (America/New_York display).
     "tzdata>=2024.1",
     "google-genai>=3.8.0",
+    "pypdf>=7.3.1",
+    "beautifulsoup4>=4.15.0",
+    "httpx>=0.29.0",
 ]
 
 [project.scripts]

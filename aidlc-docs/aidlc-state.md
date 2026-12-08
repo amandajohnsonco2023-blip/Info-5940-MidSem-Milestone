@@ -43,7 +43,7 @@ Units are built one at a time by one driver (final project instructions: one AI-
 | Order | Unit | Owner (driver) | Status |
 |---|---|---|---|
 | 1 | U1 Platform and Access | Amanda Johnson | **Complete** (CP1): Functional Design, NFR Requirements, NFR Design and Code Generation approved; PR #10 reviewed and merged into `main` 2026-12-04 (284 tests, 96.08% coverage, CI passing) |
-| 2 | U2 Content Ingestion (includes C9 Model Client) | Namra Shah | **In progress**: Functional Design approved 2026-12-08 (`construction/u2-content-ingestion/functional-design/`); D10 model check passed 2026-12-08 (function calling, structured output and embeddings; results in `audit.md`); NFR Requirements and NFR Design approved 2026-12-08; next Code Generation |
+| 2 | U2 Content Ingestion (includes C9 Model Client) | Namra Shah | **In progress**: Functional Design, NFR Requirements and NFR Design approved 2026-12-08; D10 model check passed; Code Generation Part 1 approved and Part 2 generated 2026-12-08 (680 tests, coverage 96.38%, manual live run on CS 2110 and CS 3780); awaiting approval |
 | 3 | U3 Trust and Retrieval | TBD | Not started |
 | 4 | U4 Agent Core and Study Guides (includes `gaps.py`) | TBD | Not started |
 | 5 | U5 Chat, Coverage and Evaluation | TBD | Not started |
@@ -73,7 +73,7 @@ Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `incepti
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: Code Generation - U2 (starting 2026-12-08; driver Namra Shah; branch `unit/u2-content-ingestion`). U2 Functional Design, NFR Requirements and NFR Design approved 2026-12-08; D10 model check passed.
+- **Current Stage**: Code Generation - U2, Part 2 Generation complete (22 steps; 680 tests pass, coverage 96.38%; manual live run done); awaiting CI on GitHub and the driver's approval. Driver Namra Shah; branch `unit/u2-content-ingestion`.
 - **Next Stage**: CP2 checkpoint and U2 review/merge, then U3 Functional Design. Build and Test runs after all units.
 - **Status**: U1 Functional Design, NFR Requirements, NFR Design and Code Generation approved 2026-12-04. U1 code (18 plan steps, three review rounds: start command, members page and US-2.1 scope, CI action pinning) merged into `main` through PR #10 (merge commit 4aa6f13); 284 tests pass, coverage 96.08%, CI passing on GitHub. CP1 reached.
 - **Milestone note**: The team stops after INCEPTION for the mid-semester milestone; CONSTRUCTION is deferred until after the midpoint.

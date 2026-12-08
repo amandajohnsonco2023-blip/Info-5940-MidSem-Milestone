@@ -302,3 +302,18 @@ def test_display_name_is_escaped(web, db):
     page = web.get(f"/courses/{course.id}").text
     assert "<b>Bold</b>" not in page and "&lt;b&gt;Bold&lt;/b&gt;" in page
     assert TEST_PASSWORD not in text(web.get("/courses"))
+
+
+def test_redaction_keeps_uvicorn_access_log_arguments():
+    """Regression (U2 Step 21): records without a secret keep their args, so uvicorn's access
+    formatter, which unpacks five args, still works."""
+    from uvicorn.logging import AccessFormatter
+
+    from app.logging_setup import RedactingFilter
+
+    record = logging.LogRecord("uvicorn.access", logging.INFO, __file__, 1,
+                               '%s - "%s %s HTTP/%s" %d',
+                               ("127.0.0.1:5000", "GET", "/login", "1.1", 200), None)
+    assert RedactingFilter(["a-secret-value-123"]).filter(record)
+    assert "GET /login" in AccessFormatter('%(client_addr)s - "%(request_line)s" %(status_code)s'
+                                           ).format(record)

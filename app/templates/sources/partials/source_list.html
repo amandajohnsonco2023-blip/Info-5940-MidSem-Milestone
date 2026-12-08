@@ -1,0 +1,7 @@
+{% if sources %}
+  <ul class="source-list" data-testid="{{ list_testid or 'source-list' }}">
+    {% for s in sources %}{% include "sources/partials/source_item.html" %}{% endfor %}
+  </ul>
+{% else %}
+  <p class="muted" data-testid="{{ list_testid or 'source-list' }}-empty">{{ empty_message }}</p>
+{% endif %}

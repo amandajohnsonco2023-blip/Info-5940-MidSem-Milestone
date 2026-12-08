@@ -23,9 +23,9 @@
 {% else %}
   <section aria-labelledby="lectures-heading">
     <h2 id="lectures-heading">Lectures</h2>
-    {# U2 adds tagged-note counts and "Not tied to a lecture" here (BR-6.13). #}
+    {# U2 adds tagged-note counts (BR-6.13, BR-U2-15.1) when its page extension is installed. #}
     <table data-testid="lecture-table">
-      <thead><tr><th scope="col">#</th><th scope="col">Date</th><th scope="col">Title</th><th scope="col">Topics</th></tr></thead>
+      <thead><tr><th scope="col">#</th><th scope="col">Date</th><th scope="col">Title</th><th scope="col">Topics</th>{% if course_sources is defined %}<th scope="col">Notes</th>{% endif %}</tr></thead>
       <tbody>
         {% for lecture in outline.lectures %}
           <tr data-testid="lecture-row">
@@ -33,6 +33,10 @@
             <td>{{ lecture.date|calendar_date if lecture.date else "Date not listed" }}</td>
             <td><a href="/courses/{{ course.id }}/lectures/{{ lecture.id }}" data-testid="lecture-link-{{ lecture.number }}">{{ lecture.title }}</a></td>
             <td>{{ lecture.topics|join(", ") }}</td>
+            {% if course_sources is defined %}
+              {% set c = course_sources.counts.get(lecture.id) %}
+              <td data-testid="lecture-count-{{ lecture.number }}">{% if c %}{{ c.notes }} note{{ "" if c.notes == 1 else "s" }}{% if c.instructor_material %} &middot; {{ c.instructor_material }} instructor material{% endif %}{% else %}No notes yet{% endif %}</td>
+            {% endif %}
           </tr>
         {% endfor %}
       </tbody>
@@ -58,4 +62,5 @@
     </section>
   {% endif %}
 {% endif %}
+{% if course_sources is defined %}{% include "sources/partials/course_sections.html" %}{% endif %}
 {% endblock %}

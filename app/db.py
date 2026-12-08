@@ -14,6 +14,8 @@ MODEL_MODULES = [
     "app.accounts.models",
     "app.courses.models",
     "app.jobs.models",
+    "app.sources.models",  # U2
+    "app.ingestion.models",  # U2
 ]
 
 SessionFactory = Callable[[], Session]

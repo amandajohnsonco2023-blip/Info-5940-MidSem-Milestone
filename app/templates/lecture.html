@@ -10,6 +10,7 @@
   <ul data-testid="lecture-topics">{% for topic in lecture.topics %}<li>{{ topic }}</li>{% endfor %}</ul>
 {% endif %}
 {# U2 adds tagged notes and professor material here; U3 adds badges and upvotes (BR-6.13). #}
+{% if lecture_sources is defined %}{% include "sources/partials/lecture_sections.html" %}{% endif %}
 <nav aria-label="Lectures">
   <ul>
     {% if page.prev_id %}<li><a href="/courses/{{ course_ctx.course.id }}/lectures/{{ page.prev_id }}" data-testid="lecture-prev-link">Previous lecture</a></li>{% endif %}

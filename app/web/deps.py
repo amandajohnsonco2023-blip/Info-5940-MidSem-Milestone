@@ -1,6 +1,8 @@
 """Request dependencies: app state, current user and course access (L5, S1, BR-7)."""
 
+from collections.abc import Callable
 from datetime import datetime
+from typing import Any
 
 from fastapi import Depends, Request
 from sqlmodel import Session
@@ -31,6 +33,23 @@ def get_clock(request: Request) -> Clock:
 
 def get_job_runner(request: Request) -> JobRunner:
     return request.app.state.job_runner
+
+
+def get_on_course_created(request: Request) -> Callable[[Course, User], None] | None:
+    """The course-created hook a later unit registered at startup (U2 registers its site
+    import, BR-U2-12), or None. U1 never imports the units that register hooks."""
+    return getattr(request.app.state, "on_course_created", None)
+
+
+def page_extensions(request: Request, page: str, session: Session,
+                    ctx: CourseContext, **page_context: Any) -> dict[str, Any]:
+    """Merge the template context that later units add to a U1 page (U2 adds note lists and
+    counts to the course and lecture pages; U3 adds badges). Registered at startup on
+    `app.state.page_extensions[page]` as functions (request, session, ctx, **page_context)."""
+    merged: dict[str, Any] = {}
+    for extension in getattr(request.app.state, "page_extensions", {}).get(page, []):
+        merged.update(extension(request, session, ctx, **page_context))
+    return merged
 
 
 async def form_data(request: Request) -> dict[str, str]:

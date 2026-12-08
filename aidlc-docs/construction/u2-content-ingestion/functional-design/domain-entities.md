@@ -40,6 +40,7 @@ Conventions (same as U1): every `id` is an auto-increment integer primary key; e
 | `origin_url` | str or null | Website sources only: the fetched URL after redirects (max 2048 chars) |
 | `text` | str | The extracted, normalized text of the current version (BR-U2-3.1). **The uploaded file itself is not kept** (Q2: A, clarification 1: A) |
 | `content_hash` | str | SHA-256 hex of `hash_key(text)` (BR-U2-9.1); used only for duplicate detection (A4, Q26: A) |
+| `page_starts` | list of [page, offset] (JSON) | PDF only: where each non-empty page starts in `text`, so retry and replace keep passage page ranges (added at Code Generation, CD13) |
 | `indexing_status` | `IndexingStatus` | See BR-U2-4 |
 | `processing_job_id` | FK `Job.id` or null | The latest `source_processing` job for this source (upload, retry or replace). Used to refuse a second processing run while one is active (BR-U2-4.6) |
 | `suggested_lecture_ids` | list of int (JSON) | 0-2 lecture IDs from the last suggestion (Q15: A); shown pre-selected on the tag step. Empty means "No suggestion" |

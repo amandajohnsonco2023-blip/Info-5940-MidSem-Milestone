@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "partials/form_field.html" import form_error %}
+{% block title %}Lecture tags{% endblock %}
+{% block content %}
+{% set base = "/courses/" ~ course_ctx.course.id ~ "/sources/" ~ detail.source.id %}
+<h1>Which lectures does this note cover?</h1>
+<p><strong>{{ detail.source.title }}</strong></p>
+<p data-testid="tag-form-suggestion">
+  {%- if suggested_ids %}Suggested: {% for lecture in lectures if lecture.id in suggested_ids %}L{{ lecture.number }} {{ lecture.title }}{% if not loop.last %}, {% endif %}{% endfor %}
+  {%- else %}No suggestion{% endif -%}
+</p>
+<form method="post" action="{{ base }}/tags" data-testid="tag-form">
+  {{ form_error(errors.get("lectures") or errors.get("_form"), "tag-form-error") }}
+  {% include "sources/partials/lecture_checkboxes.html" %}
+  <button type="submit" name="action" value="save" data-testid="tag-form-save-button">Save tags</button>
+  <button type="submit" name="action" value="untag" class="secondary" data-testid="tag-form-untag-button">Leave untagged</button>
+</form>
+{% endblock %}

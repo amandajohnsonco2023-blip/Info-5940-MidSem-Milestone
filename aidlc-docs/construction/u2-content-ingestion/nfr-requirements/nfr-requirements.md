@@ -54,7 +54,7 @@ Each requirement has an ID, a measurable check and its trace. Library choices an
 | ID | Requirement | How it is checked | Trace |
 |---|---|---|---|
 | U2-MAINT-1 | Only `app/llm/` imports `google-genai`; only `app/ingestion/site/` imports `httpx` for fetching, `bs4` and `urllib.robotparser`; only `app/ingestion/` imports `pypdf`. | Test that scans imports (or a ruff banned-import rule) | NFR-7, unit-of-work.md |
-| U2-MAINT-2 | U1 code does not import U2 (BR-U2-12.1); U2 calls U1 only through its services and pure functions. | Import-scan test | unit-of-work.md section 3 |
+| U2-MAINT-2 | U1 code does not import U2 (BR-U2-12.1); U2 calls U1 only through its services and pure functions. The one exception is the composition root `app/factory.py`, which imports U2 to register routers, the model client, the course-created hook and page extensions (U1 consistency check, 2026-12-08). | Import-scan test (allows only `app/factory.py`) | unit-of-work.md section 3 |
 | U2-MAINT-3 | Every tunable value (timeouts, attempts, batch size, embedding dimension, caps, fetch limits, pause) is a named constant in one module or a setting; none is repeated as a literal. | Code review | NFR-7 |
 | U2-MAINT-4 | `scripts/check_model.py` re-runs the D10 check by hand (function calling with tool results sent as role `user`, structured output, one embedding at `GEMINI_EMBEDDING_DIM`), prints pass or fail and timings, never prints the key, and is not part of pytest or CI (Q20: A). Teammates run it after putting the shared key in their `.env` (clarification 2: A). | Run by the driver once before CP2, result in `audit.md` | D10 |
 
