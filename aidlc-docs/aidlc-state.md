@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T17:32:00Z
 - **Current Phase**: CONSTRUCTION
-- **Current Stage**: Code Generation - U1 Platform and Access approved (PR #10 merged into `main` 2026-12-04); next: Functional Design - U2 Content Ingestion
+- **Current Stage**: Functional Design - U2 Content Ingestion (in progress; U1 complete, PR #10 merged into `main` 2026-12-04)
 
 ## Input Documents
 - `README.md` - problem, planned LLM integration, scope, team
@@ -73,7 +73,7 @@ Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `incepti
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U1 complete; U2 not started
-- **Next Stage**: Functional Design - U2 Content Ingestion (driver to be named; U2 records the automatic website import on course creation for US-2.1). Build and Test runs after all units.
+- **Current Stage**: Functional Design - U2 Content Ingestion (IN PROGRESS since 2026-12-08; driver Namra Shah; branch `unit/u2-content-ingestion`; plan: `construction/plans/u2-content-ingestion-functional-design-plan.md`, awaiting answers)
+- **Next Stage**: D10 model check by the U2 driver, then NFR Requirements - U2. Build and Test runs after all units.
 - **Status**: U1 Functional Design, NFR Requirements, NFR Design and Code Generation approved 2026-12-04. U1 code (18 plan steps, three review rounds: start command, members page and US-2.1 scope, CI action pinning) merged into `main` through PR #10 (merge commit 4aa6f13); 284 tests pass, coverage 96.08%, CI passing on GitHub. CP1 reached.
 - **Milestone note**: The team stops after INCEPTION for the mid-semester milestone; CONSTRUCTION is deferred until after the midpoint.

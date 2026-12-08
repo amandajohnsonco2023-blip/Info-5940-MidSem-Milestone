@@ -785,3 +785,40 @@ Yes, also make the other fixes you listed: add the pinning rule to tech-stack-de
 **Context**: CONSTRUCTION - U1 complete; repository bookkeeping
 
 ---
+
+## U2 Planning Discussion (exploratory, no documents updated) - Retroactive Entry
+**Timestamp**: 2026-12-08T18:25:00Z
+**User Input** (the driver's planning prompts on 2026-12-08, in order, verbatim; the pasted final project description is omitted for length and is the course's published assignment text):
+- "no that was meant to be a fullstop, now i am doing the U2, so first give a plan for it etc, but make sure its according to our overarching plan, the class requirements and AI dlc. right now dont update anything just give a plan. Here are the final submission description for refernece: [pasted final project description]"
+- "isnt U4 doing the gemini client and stuff, they can do the gemini api key and integration right or do I need to do it. also no we update the timeline u2 has to be done today thats why it has to be the barebones of u2 dont include topics that other u's include give a new plan"
+- "how long will doing the entire approved u2 take ? can that be done today ?"
+- "okay give the full U2 plan then"
+- "okay but a few clarifications for the plan: where do the course websites come from ? like cant we create them as demo webpages too ? i dont think there are current public website i can use."
+- "what exactly does the demo course website need though, like check the web too see if you can find any current public websites that we can use (Cornell)"
+- "okay but so this will work for my U2 with the created notes right"
+- "okay but so now that we know this whats the updated U2 plan ? and like all assumptions and decisions here will be checked during u5 automatically right ?"
+**AI Response** (summary of the answers given; no documents were changed during the discussion):
+- The Model Client (C9) stays in U2: it moved from U4 to U2 on 2026-12-04 (see "Construction Sequencing" entries) because U2 needs `embed` and `generate_structured` for upload indexing, lecture suggestions and outline extraction. Every teammate who runs the app needs their own `GEMINI_API_KEY`; the D10 model check is run by the U2 driver.
+- A "barebones U2" (deferring the four Should stories and splitting C9 with U4) was considered and **not chosen**: U1 took about 1 hour 45 minutes from Functional Design to merge (audit timestamps 2026-12-04T19:01Z to 20:44Z), so the full approved U2 (11 stories) is estimated at 4 to 5.5 hours and can finish today. Fallback kept: if late at the Code Generation plan, defer US-3.2, US-3.3, US-4.5 and US-4.6 through an impact assessment.
+- A locally hosted demo site is refused by the approved safe-fetching rules (localhost and private addresses, US-2.1 note and US-3.1). Public Cornell CS Fall 2026 course sites were checked (plain HTTP GET, no JavaScript; https://www.cs.cornell.edu/robots.txt does not disallow /courses/): **CS 2110 Fall 2026** (https://www.cs.cornell.edu/courses/cs2110/2026fa/) has a numbered, dated lecture table, a static page per lecture and same-site slide PDFs; **CS 3780 Fall 2026** (https://www.cs.cornell.edu/courses/cs3780/2026fa/) has no schedule (the US-3.4 case); CS 4787 Fall 2026 has a noisy calendar layout; CS 4820 has dates but no lecture numbers. Text extraction with pypdf confirmed real text in one CS 2110 slide deck (31 pages) and the CS 4787 lecture 1 notes. Findings: no site lists exam lecture ranges (US-3.2 "Lecture range unknown" is the normal case); CS 2110 links to another host (courses.cis.cornell.edu); slide PDFs can be about 3 MB each.
+- Proposed (to be decided in U2 Functional Design): CS 2110 as the main demo site, CS 3780 for the no-schedule case, team-written CS 2110 notes for upload and tagging, and small synthetic HTML and note fixtures for automated tests (no Cornell pages or slides committed).
+- U5 does not re-check U2 decisions automatically: U2's own tests and the driver's manual run check U2; Build and Test re-runs all tests after U5; U5's evaluation script tests the agents; the end-of-Construction carry-back checks the documents.
+**Context**: CONSTRUCTION - U2 pre-planning, logged retroactively at the start of U2 per Working with AI-DLC (exploratory questions are added to the record afterwards)
+
+---
+
+## Session Resumption - U2 Functional Design
+**Timestamp**: 2026-12-08T18:26:00Z
+**User Input**: "okay now that we have all the prep lets start u2 step by step"
+**AI Response**: "Read aidlc-state.md: U1 complete (CP1); first unchecked item is Functional Design for U2 Content Ingestion. Loaded session-continuity, question-format-guide and functional-design rules, the Property-Based Testing extension (enabled, full; PBT-01 applies to Functional Design), and U2 inputs: unit-of-work.md (U2 section and revision notes), unit-of-work-story-map.md, unit-of-work-dependency.md (CP2), components.md and component-methods.md (C4, C5, C6, C9), requirements.md (FR-3, FR-4, NFR-2, NFR-4, NFR-5, NFR-7), stories.md (US-2.1, US-3.1 to US-3.5, US-4.1 to US-4.7), U1 business-rules.md section 6 and U1 code summary section 9 (interfaces ready for U2). Recorded the U2 owner and driver: Namra Shah (nns33), per the driver's statement 'now i am doing the U2'. Created branch unit/u2-content-ingestion from main (decision D6: one branch per unit). Noted: no .env file exists yet locally, so the driver must create one with GEMINI_API_KEY before the D10 model check (not needed for Functional Design). Created aidlc-docs/construction/plans/u2-content-ingestion-functional-design-plan.md with questions. Awaiting answers (GATE)."
+**Context**: CONSTRUCTION - Functional Design (U2), Steps 1-4
+
+---
+
+## Repository - Commit and Push
+**Timestamp**: 2026-12-08T18:40:00Z
+**User Input**: "commit and push"
+**AI Response**: "Committed the U2 Functional Design start (plan file with 29 questions, U2 owner recorded in unit-of-work.md, aidlc-state.md and audit.md updates) on branch unit/u2-content-ingestion and pushed it to origin. The plan's questions are still awaiting the team's answers."
+**Context**: CONSTRUCTION - Functional Design (U2), before the answer gate
+
+---
