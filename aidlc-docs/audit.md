@@ -1138,3 +1138,331 @@ Conclusion: gemini-3.5-flash-lite and gemini-embedding-001 work for U2 and later
 **Context**: CONSTRUCTION - after the D10 model check (U2)
 
 ---
+
+## NFR Requirements (U2) - Start
+**Timestamp**: 2026-12-08T19:29:33Z
+**User Input**: (continuation of "commit and push, then start NFR Requirements")
+**AI Response**: "Loaded construction/nfr-requirements.md rules, the approved U2 functional design, U1 NFR plan and tech-stack decisions, and the D10 results. Created aidlc-docs/construction/plans/u2-content-ingestion-nfr-requirements-plan.md with 20 questions (model client timeouts, retries, rate limiting, embedding dimension and batch size, structured-output retry, model-call logging; note length limit, processing-time targets, PDF safety; HTTP client and timeouts, DNS rebinding, ports, crawl politeness, import time limit; PDF and HTML libraries; GeminiClient test transport, test PDFs, live check script). Presenting the questions one at a time, as the driver did for Functional Design. Awaiting answers (GATE)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Steps 1-4
+
+---
+
+## NFR Requirements (U2) - Question 1 Answer
+**Timestamp**: 2026-12-08T19:32:52Z
+**User Input**: "A, 30 s leaves plenty of margin over D10 timings"
+**AI Response**: "Recorded the answer verbatim in the Question 1 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 2 (retry policy for GeminiClient)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 1 of 20
+
+---
+
+## NFR Requirements (U2) - Question 2 Answer
+**Timestamp**: 2026-12-08T19:33:09Z
+**User Input**: "A, rides out short free-tier bursts without long waits"
+**AI Response**: "Recorded the answer verbatim in the Question 2 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 3 (client-side rate limiting to Gemini)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 2 of 20
+
+---
+
+## NFR Requirements (U2) - Question 3 Answer
+**Timestamp**: 2026-12-08T19:33:53Z
+**User Input**: "B, Dont need multiple complex rate limits"
+**AI Response**: "Recorded the answer verbatim in the Question 3 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 4 (stored embedding dimension)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 3 of 20
+
+---
+
+## NFR Requirements (U2) - Question 4 Answer
+**Timestamp**: 2026-12-08T19:34:34Z
+**User Input**: "B, the load for demo wouldnt be as high to make this an issue"
+**AI Response**: "Recorded the answer verbatim in the Question 4 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 5 (embedding batch size)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 4 of 20
+
+---
+
+## NFR Requirements (U2) - Question 5 Answer
+**Timestamp**: 2026-12-08T19:34:48Z
+**User Input**: "A, one request covers a typical note"
+**AI Response**: "Recorded the answer verbatim in the Question 5 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 6 (invalid structured output handling)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 5 of 20
+
+---
+
+## NFR Requirements (U2) - Question 6 Answer
+**Timestamp**: 2026-12-08T19:35:06Z
+**User Input**: "A, one retry fixes most rare misses"
+**AI Response**: "Recorded the answer verbatim in the Question 6 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 7 (what is logged about model calls)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 6 of 20
+
+---
+
+## NFR Requirements (U2) - Question 7 Answer
+**Timestamp**: 2026-12-08T19:35:23Z
+**User Input**: "A, keeps note text out of log files"
+**AI Response**: "Recorded the answer verbatim in the Question 7 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 8 (maximum text per note)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 7 of 20
+
+---
+
+## NFR Requirements (U2) - Question 8 Answer
+**Timestamp**: 2026-12-08T19:40:13Z
+**User Input**: "A, keeps one upload within free-tier limits"
+**AI Response**: "Recorded the answer verbatim in the Question 8 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 9 (processing time targets)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 8 of 20
+
+---
+
+## NFR Requirements (U2) - Question 9 Answer
+**Timestamp**: 2026-12-08T19:40:33Z
+**User Input**: "A, 15 s for notes leaves room for one retry"
+**AI Response**: "Recorded the answer verbatim in the Question 9 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 10 (PDF parsing safety)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 9 of 20
+
+---
+
+## NFR Requirements (U2) - Question 10 Answer
+**Timestamp**: 2026-12-08T19:41:05Z
+**User Input**: "A"
+**AI Response**: "Recorded the answer verbatim in the Question 10 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 11 (HTTP client and fetch timeouts for SafeFetcher)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 10 of 20
+
+---
+
+## NFR Requirements (U2) - Question 11 Answer
+**Timestamp**: 2026-12-08T19:41:26Z
+**User Input**: "A, httpx is already installed and streaming handles the cap"
+**AI Response**: "Recorded the answer verbatim in the Question 11 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 12 (DNS rebinding protection)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 11 of 20
+
+---
+
+## NFR Requirements (U2) - Question 12 Answer
+**Timestamp**: 2026-12-08T19:41:45Z
+**User Input**: "A, closes the check-then-connect gap TE-6 is about"
+**AI Response**: "Recorded the answer verbatim in the Question 12 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 13 (restrict fetching to standard ports)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 12 of 20
+
+---
+
+## NFR Requirements (U2) - Question 13 Answer
+**Timestamp**: 2026-12-08T19:42:00Z
+**User Input**: "A, course sites use standard ports"
+**AI Response**: "Recorded the answer verbatim in the Question 13 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 14 (crawl politeness and User-Agent)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 13 of 20
+
+---
+
+## NFR Requirements (U2) - Question 14 Answer
+**Timestamp**: 2026-12-08T19:42:42Z
+**User Input**: "A, polite to department servers and simple"
+**AI Response**: "Recorded the answer verbatim in the Question 14 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Noted: robots.txt checks will use the MarginsBot user agent (BR-U2-11.8 named it Margins); to be aligned in the NFR artifacts. Presented Question 15 (overall import time limit)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 14 of 20
+
+---
+
+## NFR Requirements (U2) - Question 15 Answer
+**Timestamp**: 2026-12-08T19:43:03Z
+**User Input**: "A, a slow site shouldn't hold a job worker"
+**AI Response**: "Recorded the answer verbatim in the Question 15 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Noted for the end-of-questions check: a 5-minute fetch limit plus extraction and indexing can exceed Question 9's 5-minute whole-import target. Presented Question 16 (PDF library)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 15 of 20
+
+---
+
+## NFR Requirements (U2) - Question 16 Answer
+**Timestamp**: 2026-12-08T19:43:21Z
+**User Input**: "A, pure Python and already worked on CS 2110 slides"
+**AI Response**: "Recorded the answer verbatim in the Question 16 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 17 (HTML parsing library)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 16 of 20
+
+---
+
+## NFR Requirements (U2) - Question 17 Answer
+**Timestamp**: 2026-12-08T19:43:42Z
+**User Input**: "A, tolerant of messy course pages and widely known"
+**AI Response**: "Recorded the answer verbatim in the Question 17 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 18 (how GeminiClient is tested without the live API)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 17 of 20
+
+---
+
+## NFR Requirements (U2) - Question 18 Answer
+**Timestamp**: 2026-12-08T19:44:01Z
+**User Input**: "A, fake transport tests retries and role mapping exactly"
+**AI Response**: "Recorded the answer verbatim in the Question 18 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 19 (how test PDFs are made)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 18 of 20
+
+---
+
+## NFR Requirements (U2) - Question 19 Answer
+**Timestamp**: 2026-12-08T19:44:32Z
+**User Input**: "A, no new dependency and works with property tests"
+**AI Response**: "Recorded the answer verbatim in the Question 19 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 20 (live model check script)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 19 of 20
+
+---
+
+## NFR Requirements (U2) - Question 20 Answer
+**Timestamp**: 2026-12-08T19:45:43Z
+**User Input**: "A, teammates can use before U3-U5 but i will use my key for the entire project"
+**AI Response**: "Recorded the answer verbatim in the Question 20 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. All 20 answers collected. Started the ambiguity check across all answers."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 20 of 20
+
+---
+
+## NFR Requirements (U2) - Ambiguity Analysis
+**Timestamp**: 2026-12-08T19:45:57Z
+**User Input**: (none; analysis step after Question 20)
+**AI Response**: "Checked all 20 answers individually and together; all are clear letter choices. Two follow-ups created in aidlc-docs/construction/plans/u2-content-ingestion-nfr-requirements-clarification-questions.md: Clarification 1 (Question 9's 5-minute whole-import target vs Question 15's 5-minute fetch limit) and Clarification 2 (Question 20 'i will use my key for the entire project': how teammates run with the live model; shared quota relates to Question 3 B). Presented Clarification 1; artifact generation waits until both are answered."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5 (ambiguity analysis, follow-up questions)
+
+---
+
+## NFR Requirements (U2) - Clarification 1 Answer
+**Timestamp**: 2026-12-08T19:46:54Z
+**User Input**: "A, 7 minutes total still fits a normal import"
+**AI Response**: "Recorded the answer verbatim in the Clarification 1 [Answer]: tag. Fetch limit stays 5 minutes; whole-import target becomes 7 minutes. Presented Clarification 2 (how teammates run with the live model when the driver's key is used for the whole project)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Clarification 1 of 2
+
+---
+
+## NFR Requirements (U2) - Clarification 2 Answer
+**Timestamp**: 2026-12-08T19:47:37Z
+**User Input**: "A"
+**AI Response**: "Recorded the answer verbatim in the Clarification 2 [Answer]: tag. The driver shares the key privately with teammates for their own git-ignored .env (never in chat, commits or issues); one shared free-tier quota (assumption A2). All ambiguities resolved; marked plan Step 5 complete. Starting Step 6 (generate NFR requirements artifacts)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5 complete
+
+---
+
+## NFR Requirements (U2) - Artifacts Generated and Approval Prompt
+**Timestamp**: 2026-12-08T19:49:26Z
+**User Input**: (none; generation step after the clarifications)
+**AI Response**: "Generated aidlc-docs/construction/u2-content-ingestion/nfr-requirements/nfr-requirements.md (U2-PERF-1 to 7, U2-REL-1 to 10, U2-SEC-1 to 8, U2-MAINT-1 to 4, U2-USE-1 to 2, U2-TEST-1 to 6, not-applicable list, extension compliance) and tech-stack-decisions.md (new dependencies pypdf and beautifulsoup4, explicit httpx, google-genai already added; new settings GEMINI_EMBEDDING_DIM, GEMINI_TIMEOUT_SECONDS, GEMINI_EMBED_TIMEOUT_SECONDS; fixed constants; GeminiClient transport seam and tool-to-user role mapping; embedding storage; SafeFetcher with IP pinning; parsing; logging; test fakes, PDF builder, generators; scripts/check_model.py; options not chosen). Aligned the approved functional design with NFR answers: SkippedItem reasons too_long and over_time (domain-entities.md), robots.txt agent MarginsBot and the skip list in BR-U2-11.8 and BR-U2-11.15 (business-rules.md). Extension compliance: PBT-09 compliant (Hypothesis); PBT-01 carried forward with new property P-6.14; PBT-02 to 08 and PBT-10 N/A until Code Generation; Security and Resiliency Baselines disabled (skipped). Updated plan checkboxes (Steps 6-7) and aidlc-state.md. Presented the standard 2-option completion message (next stage: NFR Design - U2)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Steps 6-7; awaiting explicit approval (Step 8)
+
+---
+
+## NFR Requirements (U2) - Approval
+**Timestamp**: 2026-12-08T19:51:17Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: "Recorded approval of the U2 NFR Requirements. Marked plan Steps 8-9 complete; updated aidlc-state.md (NFR Requirements: U2 approved 2026-12-08; current stage NFR Design - U2; next Code Generation - U2). Starting NFR Design - U2."
+**Context**: CONSTRUCTION - NFR Requirements (U2) approved; moving to NFR Design
+
+---
+
+## NFR Design (U2) - Start
+**Timestamp**: 2026-12-08T19:52:13Z
+**User Input**: (continuation of "Continue to Next Stage")
+**AI Response**: "Loaded construction/nfr-design.md rules, the approved U2 NFR requirements and tech stack decisions, and U1's NFR design patterns and logical components (U1 patterns R1, R3, R4, R5, S3, S4, S5, T1, T3 reused, not asked again). Created aidlc-docs/construction/plans/u2-content-ingestion-nfr-design-plan.md with 11 questions covering resilience (transactions around model calls, stale-job guard, rerun helper), performance (upload parsing time, indexes, embedding batches), security (IP pinning mechanism) and logical components (model client lifetime, missing-key client, course-created hook wiring, vector packing). Presenting the questions one at a time. Awaiting answers (GATE)."
+**Context**: CONSTRUCTION - NFR Design (U2), Steps 1-4
+
+---
+
+## NFR Design (U2) - Question 1 Answer
+**Timestamp**: 2026-12-08T20:03:49Z
+**User Input**: "A, short transactions keep other saves from waiting on Gemini"
+**AI Response**: "Recorded the answer verbatim in the Question 1 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 2 (stale-job guard on final writes)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 1 of 11
+
+---
+
+## NFR Design (U2) - Question 2 Answer
+**Timestamp**: 2026-12-08T20:19:41Z
+**User Input**: "A, stale jobs shouldn't overwrite newer replaces or deleted notes"
+**AI Response**: "Recorded the answer verbatim in the Question 2 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 3 (use of U1's run_with_rerun helper)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 2 of 11
+
+---
+
+## NFR Design (U2) - Question 3 Answer
+**Timestamp**: 2026-12-08T20:20:40Z
+**User Input**: "A, same rule as U1 so double-clicks quietly succeed"
+**AI Response**: "Recorded the answer verbatim in the Question 3 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 4 (upload parsing time for large PDFs)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 3 of 11
+
+---
+
+## NFR Design (U2) - Question 4 Answer
+**Timestamp**: 2026-12-08T20:21:07Z
+**User Input**: "A, keeps bad-file errors on the upload form"
+**AI Response**: "Recorded the answer verbatim in the Question 4 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Noted: U2-PERF-2 in nfr-requirements.md to be updated to exclude the PDF upload POST (5-second target for a 300-page PDF). Presented Question 5 (database indexes)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 4 of 11
+
+---
+
+## NFR Design (U2) - Question 5 Answer
+**Timestamp**: 2026-12-08T20:21:23Z
+**User Input**: "A, one index per query the pages actually run"
+**AI Response**: "Recorded the answer verbatim in the Question 5 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 6 (embedding batches during import: sequential or parallel)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 5 of 11
+
+---
+
+## NFR Design (U2) - Question 6 Answer
+**Timestamp**: 2026-12-08T20:21:37Z
+**User Input**: "A, one batch at a time keeps the shared key's rate low"
+**AI Response**: "Recorded the answer verbatim in the Question 6 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 7 (how SafeFetcher connects to the pinned IP with TLS checks)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 6 of 11
+
+---
+
+## NFR Design (U2) - Question 7 Answer
+**Timestamp**: 2026-12-08T20:22:04Z
+**User Input**: "A, uses built-in httpx features and is easy to test"
+**AI Response**: "Recorded the answer verbatim in the Question 7 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 8 (GeminiClient lifetime and injection)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 7 of 11
+
+---
+
+## NFR Design (U2) - Question 8 Answer
+**Timestamp**: 2026-12-08T20:22:21Z
+**User Input**: "A, same pattern as U1 so tests swap in the fake"
+**AI Response**: "Recorded the answer verbatim in the Question 8 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 9 (model client when GEMINI_API_KEY is missing)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 8 of 11
+
+---
+
+## NFR Design (U2) - Question 9 Answer
+**Timestamp**: 2026-12-08T20:22:41Z
+**User Input**: "A, callers already handle the error so no special cases"
+**AI Response**: "Recorded the answer verbatim in the Question 9 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 10 (course-created hook wiring without U1 importing U2)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 9 of 11
+
+---
+
+## NFR Design (U2) - Question 10 Answer
+**Timestamp**: 2026-12-08T20:23:01Z
+**User Input**: "A, keeps U1 free of U2 imports"
+**AI Response**: "Recorded the answer verbatim in the Question 10 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 11 (where vector packing lives)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 10 of 11
+
+---
+
+## NFR Design (U2) - Question 11 Answer
+**Timestamp**: 2026-12-08T20:24:37Z
+**User Input**: "A, one shared format so U3 reads what U2 writes"
+**AI Response**: "Recorded the answer verbatim in the Question 11 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. All 11 answers collected; ambiguity check next."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 11 of 11
+
+---
+
+## NFR Design (U2) - Ambiguity Analysis
+**Timestamp**: 2026-12-08T20:24:37Z
+**User Input**: (none; analysis step after Question 11)
+**AI Response**: "Checked all 11 answers individually and together: all are A with consistent reasons; no ambiguities and no follow-up questions. Marked plan Step 5 complete. Applied two consequences of the answers to approved documents: U2-PERF-2 in nfr-requirements.md now gives the PDF upload/replace POST a 5-second target (Q4: A); business-rules.md section 18 lists P-6.14 (from NFR Requirements U2-TEST-4) and new P-6.15 (vector pack/unpack round trip, Q11: A). Starting Step 6 (generate NFR design artifacts)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5 complete
+
+---
+
+## NFR Design (U2) - Artifacts Generated and Approval Prompt
+**Timestamp**: 2026-12-08T20:26:06Z
+**User Input**: (none; generation step after the answers)
+**AI Response**: "Generated aidlc-docs/construction/u2-content-ingestion/nfr-design/nfr-design-patterns.md (UR1 short transactions, UR2 stale-job guard, UR3 retry wrapper, UR4 rerun on conflicts, UR5 source recovery, UR6 unavailable model client, UR7 bounded fetching; scalability table; UP1 parse in request with 5 s PDF target, UP2 four indexes, UP3 cheap queries, UP4 sequential batches; US1 resolve-validate-pin with Host header and sni_hostname, US2-US5; UT1-UT7; traceability; design decisions UD1-UD3) and logical-components.md (component table, app wiring: model client on app.state, course-created hook registered on app.state and read by U1 routes, startup order; key interactions; test doubles; not included; extension compliance). Extension compliance: PBT-01 compliant (P-6.15 added), PBT-09 compliant, PBT-02 to 08 and PBT-10 N/A until Code Generation; Security and Resiliency Baselines disabled (skipped). Updated plan Steps 6-7 and aidlc-state.md. Presented the standard 2-option completion message (next stage: Code Generation - U2)."
+**Context**: CONSTRUCTION - NFR Design (U2), Steps 6-7; awaiting explicit approval (Step 8)
+
+---
+
+## NFR Design (U2) - Approval
+**Timestamp**: 2026-12-08T20:28:06Z
+**User Input**: "continue to next statge but commit and push first"
+**AI Response**: "Recorded approval of the U2 NFR Design. Marked plan Steps 8-9 complete; updated aidlc-state.md (NFR Design: U2 approved 2026-12-08; current stage Code Generation - U2). Committed the U2 NFR Requirements and NFR Design work (plans, clarification file, nfr-requirements and nfr-design artifacts, functional design alignment edits, aidlc-state.md and audit.md) on branch unit/u2-content-ingestion and pushed to origin. Starting Code Generation - U2, Part 1 (planning)."
+**Context**: CONSTRUCTION - NFR Design (U2) approved; moving to Code Generation
+
+---

@@ -189,7 +189,7 @@ Checks run in this order; the first failure is shown and **nothing is saved**.
 | BR-U2-11.5 | **Depth** (FR-3.1): the entry page plus same-site pages it links to, one level deep. HTML links on those pages are not followed. PDF links are taken from the entry page **and** from the level-one pages (CS 2110 links slides from lecture pages). |
 | BR-U2-11.6 | **Caps** (Q18: A) *(tunable)*: at most **20 HTML pages** per import, counting the entry page, and **15 PDFs**. Links beyond the caps are logged as `over_cap`. |
 | BR-U2-11.7 | **Order** (Q19: A): `same_site_links` puts links whose link text or path contains *schedule, syllabus, calendar, lecture, slides, notes, exam* or *prelim* (case-insensitive) first, then the rest; within each group, page order. Duplicate URLs keep their first occurrence. The entry page itself is excluded. |
-| BR-U2-11.8 | **robots.txt** (Q20: A): `<scheme>://<host>/robots.txt` is fetched once per import through `SafeFetcher`, and disallowed paths (for user agent `Margins`) are skipped as `robots`. If it cannot be fetched, every path is allowed. The entry page is also checked; if it is disallowed, the import fails (BR-U2-11.14). |
+| BR-U2-11.8 | **robots.txt** (Q20: A): `<scheme>://<host>/robots.txt` is fetched once per import through `SafeFetcher`, and disallowed paths (for user agent `MarginsBot`, NFR Requirements U2-SEC-4) are skipped as `robots`. If it cannot be fetched, every path is allowed. The entry page is also checked; if it is disallowed, the import fails (BR-U2-11.14). |
 
 ### 11.3 Text extraction
 
@@ -211,7 +211,7 @@ Checks run in this order; the first failure is shown and **nothing is saved**.
 | ID | Rule |
 |---|---|
 | BR-U2-11.14 | The import **fails**, and changes nothing (previous outline, exams and website sources kept, U1 BR-6.9), only when: the entry page is refused, unreachable, times out, is disallowed by robots.txt or is not HTML; or the outline extraction call fails. |
-| BR-U2-11.15 | Every other problem (a page or PDF too large, timed out, unreachable, unsafe, disallowed, without text, over the cap, or a duplicate of instructor material) **skips that item**, adds it to the progress log with a count such as "Skipped 2 of 15 PDFs (too large)", and the import continues. |
+| BR-U2-11.15 | Every other problem (a page or PDF too large, timed out, unreachable, unsafe, disallowed, without text, too long to index, over the cap, past the 5-minute fetch limit, or a duplicate of instructor material; NFR Requirements U2-PERF-7, U2-REL-8, U2-REL-9) **skips that item**, adds it to the progress log with a count such as "Skipped 2 of 15 PDFs (too large)", and the import continues. |
 | BR-U2-11.16 | On success, one transaction: `replace_structure(course_id, outline, before_remove=retag hook)` (outline or `None`), then the course's old website sources are removed and the new ones added with status `processing` (FR-3.4: Refresh replaces outline, exams and website sources). Website sources are then embedded in batches; a source whose embedding fails becomes `pending` and is counted in the summary, and the import still succeeds. |
 | BR-U2-11.17 | The job's final event summarizes: lectures, exams, website sources added, skipped items, and "N website sources are waiting for indexing" when any are `pending`. `result_ref = "course:<id>"`. |
 | BR-U2-11.18 | Website sources are never tagged and never counted in lecture note counts (Q8: A). They rank like ordinary notes (FR-3.7). |
@@ -326,6 +326,8 @@ Each property names its PBT-01 category. They become property-based test require
 | P-6.10 | `validate_upload(name, size)` accepts exactly when the lowercased extension is in {`.md`, `.txt`, `.pdf`} and `1 <= size <= 5 MB` (checked against a direct oracle, including mixed-case extensions and names with several dots) | Oracle | BR-U2-1.3, BR-U2-1.4 |
 | P-6.11 | `select_suggestions(raw, valid, 2)`: output is a subset of `valid`, has at most 2 items, no duplicates, no `low` items, and every `high` item comes before every `medium` item; it equals a simple filter-sort-take oracle | Invariant, Oracle | BR-U2-5.4 |
 | P-6.12 | `embedding_input(title, label, p)` ends with `p` and starts with `"Title: " + title`; removing the header gives back `p` | Round-trip | BR-U2-3.13 |
+| P-6.14 | (added at NFR Requirements, U2-TEST-4) `chunk_text` output has at most 300 passages exactly when the text is within the length limit; the upload check refuses exactly the texts over it | Invariant, Oracle | U2-PERF-7 |
+| P-6.15 | (added at NFR Design Q11: A) `unpack_vector(pack_vector(v))` equals `v` rounded to float32, with the same length, for any finite vector; `len(pack_vector(v)) == 4 * len(v)` | Round-trip, Invariant | U2-PERF-5 |
 | P-6.13 | **Stateful** (PBT-06): random sequences of upload, embed-succeeds, embed-fails, retry, replace (success or failure), tag, delete and startup recovery against `SourceService`/`IngestionService` with `FakeModelClient`, compared with a simple model. After every step: `indexed` ⇔ the source has passages; on first upload, `pending`/`processing` sources have no passages; a failed replace leaves text, passages and `updated_at` unchanged; a deleted source has no tags or passages; at most one active processing job per source | Invariant (stateful) | BR-U2-4, BR-U2-7, BR-U2-8 |
 
 ### 18.2 C5 Sources

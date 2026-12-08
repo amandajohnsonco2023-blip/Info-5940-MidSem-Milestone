@@ -117,7 +117,7 @@ Constraints: **unique** (`source_id`, `ordinal`). Passages are only ever replace
 | `RawOutline` | `entries: list[RawOutlineEntry]` | Model output; turned into U1's `ExtractedOutline` by `build_outline` |
 | `ExtractedOutline`, `ExtractedLecture`, `ExtractedExam` | U1 value objects | Input to `replace_structure` |
 | `ImportResult` | `outline_status`, `lectures: int`, `exams: int`, `website_sources: int`, `skipped: list[SkippedItem]`, `pending_indexing: int` | Return of `import_site`; summary event |
-| `SkippedItem` | `url`, `reason: too_large \| timeout \| unreachable \| unsafe \| robots \| not_html_or_pdf \| no_text \| duplicate_of_instructor_material \| over_cap` | Progress log (Q25: A) |
+| `SkippedItem` | `url`, `reason: too_large \| timeout \| unreachable \| unsafe \| robots \| not_html_or_pdf \| no_text \| too_long \| duplicate_of_instructor_material \| over_cap \| over_time` (`too_long` and `over_time` added at NFR Requirements: U2-PERF-7, U2-REL-8, U2-REL-9) | Progress log (Q25: A) |
 
 ### 3.3 Model client (C9)
 

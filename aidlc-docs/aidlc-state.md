@@ -43,7 +43,7 @@ Units are built one at a time by one driver (final project instructions: one AI-
 | Order | Unit | Owner (driver) | Status |
 |---|---|---|---|
 | 1 | U1 Platform and Access | Amanda Johnson | **Complete** (CP1): Functional Design, NFR Requirements, NFR Design and Code Generation approved; PR #10 reviewed and merged into `main` 2026-12-04 (284 tests, 96.08% coverage, CI passing) |
-| 2 | U2 Content Ingestion (includes C9 Model Client) | Namra Shah | **In progress**: Functional Design approved 2026-12-08 (`construction/u2-content-ingestion/functional-design/`); D10 model check passed 2026-12-08 (function calling, structured output and embeddings; results in `audit.md`); next NFR Requirements |
+| 2 | U2 Content Ingestion (includes C9 Model Client) | Namra Shah | **In progress**: Functional Design approved 2026-12-08 (`construction/u2-content-ingestion/functional-design/`); D10 model check passed 2026-12-08 (function calling, structured output and embeddings; results in `audit.md`); NFR Requirements and NFR Design approved 2026-12-08; next Code Generation |
 | 3 | U3 Trust and Retrieval | TBD | Not started |
 | 4 | U4 Agent Core and Study Guides (includes `gaps.py`) | TBD | Not started |
 | 5 | U5 Chat, Coverage and Evaluation | TBD | Not started |
@@ -62,8 +62,8 @@ Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `incepti
 
 ### 🟢 CONSTRUCTION PHASE
 - [ ] Functional Design - EXECUTE (every unit) - U1 approved 2026-12-04 (`construction/u1-platform-and-access/functional-design/`); U2 approved 2026-12-08 (`construction/u2-content-ingestion/functional-design/`); U3-U5 not started
-- [ ] NFR Requirements - EXECUTE (units with LLM, fetching, auth or upload work) - U1 approved 2026-12-04 (`construction/u1-platform-and-access/nfr-requirements/`); U2-U5 not started
-- [ ] NFR Design - EXECUTE (same units) - U1 approved 2026-12-04 (`construction/u1-platform-and-access/nfr-design/`); U2-U5 not started
+- [ ] NFR Requirements - EXECUTE (units with LLM, fetching, auth or upload work) - U1 approved 2026-12-04 (`construction/u1-platform-and-access/nfr-requirements/`); U2 approved 2026-12-08 (`construction/u2-content-ingestion/nfr-requirements/`); U3 skipped per plan; U4-U5 not started
+- [ ] NFR Design - EXECUTE (same units) - U1 approved 2026-12-04 (`construction/u1-platform-and-access/nfr-design/`); U2 approved 2026-12-08 (`construction/u2-content-ingestion/nfr-design/`); U3 skipped per plan; U4-U5 not started
 - [ ] Infrastructure Design - SKIP
 - [ ] Code Generation - EXECUTE - IN PROGRESS: U1 approved 2026-12-04 (Part 1 plan and Part 2 code; review rounds 1-3; PR #10 merged into `main`; plan: `construction/plans/u1-platform-and-access-code-generation-plan.md`; summary: `construction/u1-platform-and-access/code/code-summary.md`); U2-U5 not started
 - [ ] Build and Test - EXECUTE
@@ -73,7 +73,7 @@ Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `incepti
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: NFR Requirements - U2 (not started; driver Namra Shah; branch `unit/u2-content-ingestion`). U2 Functional Design approved 2026-12-08; D10 model check passed 2026-12-08 (results in `audit.md`).
-- **Next Stage**: NFR Requirements - U2, then NFR Design - U2. Build and Test runs after all units.
+- **Current Stage**: Code Generation - U2 (starting 2026-12-08; driver Namra Shah; branch `unit/u2-content-ingestion`). U2 Functional Design, NFR Requirements and NFR Design approved 2026-12-08; D10 model check passed.
+- **Next Stage**: CP2 checkpoint and U2 review/merge, then U3 Functional Design. Build and Test runs after all units.
 - **Status**: U1 Functional Design, NFR Requirements, NFR Design and Code Generation approved 2026-12-04. U1 code (18 plan steps, three review rounds: start command, members page and US-2.1 scope, CI action pinning) merged into `main` through PR #10 (merge commit 4aa6f13); 284 tests pass, coverage 96.08%, CI passing on GitHub. CP1 reached.
 - **Milestone note**: The team stops after INCEPTION for the mid-semester milestone; CONSTRUCTION is deferred until after the midpoint.
