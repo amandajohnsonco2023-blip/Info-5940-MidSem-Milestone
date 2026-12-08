@@ -1110,3 +1110,31 @@ Yes, also make the other fixes you listed: add the pinning rule to tech-stack-de
 **Context**: CONSTRUCTION - U2 Functional Design approved; before the D10 model check
 
 ---
+
+## D10 Model Check (U2) - Environment Setup
+**Timestamp**: 2026-12-08T19:18:12Z
+**User Input**: "create an empty .env based on the example and guide me where to get my gemini API key from"
+**AI Response**: "Created .env from .env.example with SESSION_SECRET and GEMINI_API_KEY left blank and the non-secret defaults kept (BCRYPT_ROUNDS, DATABASE_URL, JOB_MAX_WORKERS, GEMINI_MODEL, GEMINI_EMBEDDING_MODEL); file permissions set to owner-only; confirmed .env is git-ignored. Explained how to create a Gemini API key in Google AI Studio and how to fill in both secrets. No key was read or logged."
+**Context**: CONSTRUCTION - D10 model check (U2), setup before the live calls
+
+---
+
+## D10 Model Check (U2) - Results
+**Timestamp**: 2026-12-08T19:22:23Z
+**User Input**: "I added both values to .env, run the model check"
+**AI Response**: "Added google-genai (3.8.0) to pyproject.toml and uv.lock with uv add. Wrote a one-off check script outside the repository (session scratchpad) that reads GEMINI_* from .env without printing the key, and ran it with the driver's key. Results (requirements D10, run 2026-12-08):
+- Function-calling round trip with gemini-3.5-flash-lite: PASS on the second run, 8.22 s for both calls (model called get_lecture with number 5, received the result, answered 'Lecture 5 of the course is called \"Linked Data\".'; reported model_version gemini-3.5-flash-lite). The first run failed with 400 INVALID_ARGUMENT \"Role 'tool' is not supported. Please use a valid role: user, model.\" because the script sent the function response with role 'tool'; this was a script error, fixed by sending it with role 'user'. Design note for NFR/Code Generation: GeminiClient must map Margins' Message role 'tool' to Gemini role 'user' with function-response parts (BR-U2-13.5).
+- Structured output (U2 LectureSuggestionResult schema, response_schema with a Pydantic model): PASS both runs, 4.82 s and 0.73 s; returned lecture 5 with confidence high for a linked-list note against a 3-lecture CS 2110-style outline.
+- Embeddings with gemini-embedding-001 (task type RETRIEVAL_DOCUMENT, 2 texts): PASS both runs, 0.22 s; 2 vectors of dimension 3072 (default; NFR Requirements decides the stored dimension).
+Conclusion: gemini-3.5-flash-lite and gemini-embedding-001 work for U2 and later units; no model change is needed. Next stage: NFR Requirements - U2."
+**Context**: CONSTRUCTION - D10 model check (U2) complete; before NFR Requirements
+
+---
+
+## Repository - Commit and Push
+**Timestamp**: 2026-12-08T19:28:14Z
+**User Input**: "commit and push, then start NFR Requirements"
+**AI Response**: "Committed the D10 model check results (audit.md, aidlc-state.md) and the google-genai dependency (pyproject.toml, uv.lock) on branch unit/u2-content-ingestion and pushed to origin. .env stays git-ignored. Starting NFR Requirements - U2."
+**Context**: CONSTRUCTION - after the D10 model check (U2)
+
+---
