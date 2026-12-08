@@ -39,7 +39,7 @@ Existing tools do not solve this. Shared drives and note-sharing sites store fil
 - **Deployment:** The product runs locally on team laptops only. No hosting or cloud deployment.
 - **Course content and sharing:** Some courses restrict sharing of materials. Course pages are opt-in, and instructors have a visible role in what is shared through uploads, endorsements, and conflict resolution.
 - **Data sources:** Only public course websites can be used; sites behind a login (Canvas and other learning management systems) cannot be fetched.
-- **LLM provider:** Google Gemini API only, through one team member's API key (models are listed in the Technical Environment Document).
+- **LLM provider:** Google Gemini API only; each team member uses their own free-tier API key (models are listed in the Technical Environment Document).
 - **Budget:** No paid services beyond what the Gemini API offers within its free or low-cost usage.
 
 ### Success Metrics
@@ -311,7 +311,7 @@ The most important demo path is Journey 2 followed by Journey 4: a student signs
 - **Assumption:** Students already take typed notes or can export them as Markdown, text, or text-based PDF. **Risk if wrong:** Few notes can be uploaded and guides are thin.
 - **Assumption:** The demo courses' public websites are server-rendered and list a schedule clearly enough to extract lectures. **Risk if wrong:** The course runs in topic-only mode, with no per-lecture structure or coverage report.
 - **Assumption:** `gemini-3.5-flash-lite` can reliably call tools and follow citation instructions. **Risk if wrong:** Guides lose citations or skip steps; the agent loop needs more guardrails.
-- **Assumption:** One team member's Gemini API key, within its free or low-cost limits, is enough for demo-scale use. **Risk if wrong:** Development or the demo stalls on rate limits.
+- **Assumption:** Each team member's own free-tier Gemini API key is enough for development and demo-scale use. **Risk if wrong:** Development or the demo stalls on rate limits (seen once in U2: a large site import left 8 of 26 pages "Indexing pending" until retried).
 - **Assumption:** Students are willing to share notes with their class. **Risk if wrong:** The pool is too small to be useful.
 - **Accepted Limitation:** One course at a time, with up to about 200 notes, not thousands.
 - **Accepted Limitation:** Accounts are local and suitable for a demo, not for real-world deployment; instructor accounts are seeded by the team and their identity is not verified.
@@ -352,7 +352,7 @@ The most important demo path is Journey 2 followed by Journey 4: a student signs
 
 ### External Dependencies
 
-- Google Gemini API (`gemini-3.5-flash-lite` for the agent, chat and all other text generation, `gemini-embedding-001` for embeddings) through the `google-genai` SDK - Google - required; one team member's API key
+- Google Gemini API (`gemini-3.5-flash-lite` for the agent, chat and all other text generation, `gemini-embedding-001` for embeddings) through the `google-genai` SDK - Google - required; each team member's own free-tier API key
 - Public course websites for the demo courses - course instructors - to be chosen by the team
 - Team members' own lecture notes and sample instructor material for the evaluation set - project team - to be collected before Construction
 

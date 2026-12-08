@@ -62,7 +62,7 @@ U1's patterns apply to U2 unchanged and are not repeated: R1 dedicated job execu
 | Demo scale only | 1-2 courses, about 200 notes, a few thousand passages (U2-PERF-1). No caching, no vector index, no queue beyond U1's 4-worker pool |
 | Bounded work per item | 300 passages per source and 300 pages per PDF (U2-PERF-7, U2-REL-8) keep any one upload to at most 6 embedding requests |
 | Bounded work per import | Caps, the 5-minute fetch limit and sequential embedding keep an import's model use to about 1 extraction call plus 10-20 embedding requests |
-| Shared quota | One key for the team (clarification 2: A); sequential calls and retries are the only rate control (U2-REL-3) |
+| Per-person quota | Each teammate uses their own free-tier key, so each laptop has its own quota (changed 2026-12-08 by the U2 driver: each teammate uses their own free-tier key, replacing clarification 2: A); sequential calls and retries are the only rate control (U2-REL-3) |
 
 ---
 

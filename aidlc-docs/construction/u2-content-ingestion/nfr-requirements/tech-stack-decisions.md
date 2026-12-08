@@ -29,7 +29,7 @@ Added to U1's `Settings` (pydantic-settings) and to `.env.example` with these de
 
 | Setting | Default | Rule | Source |
 |---|---|---|---|
-| `GEMINI_API_KEY` | (empty) | Secret (`SecretStr`), never logged; shared privately within the team; an empty value means "no key" (the app then uses `UnavailableModelClient`; CD10) | U1, clarification 2: A |
+| `GEMINI_API_KEY` | (empty) | Secret (`SecretStr`), never logged; each teammate's own free-tier key, never shared; an empty value means "no key" (the app then uses `UnavailableModelClient`; CD10) | U1, clarification 2: A |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | | D10 |
 | `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` | | D10 |
 | `GEMINI_EMBEDDING_DIM` | `3072` | One of 768, 1536, 3072; changing it requires re-indexing every source | Q4: B |

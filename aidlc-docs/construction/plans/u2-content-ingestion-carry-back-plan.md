@@ -36,5 +36,5 @@
 | FR-4.6 | Delete and replace | Hard delete; a replacement may change file type; title and tags kept; a failed replacement keeps the old version | FD Q6, Q7 |
 | FR-4.7 | Passages embedded | About 1,000-character passages split at headings and paragraphs; 3,072-dimension embeddings; failures leave "Indexing pending" with a Retry indexing button | FD Q9, Q12, Q13; NFR Q4 |
 | NFR-4 | Errors are retryable | 30 s / 20 s timeouts, up to 3 attempts; no rate limiter, so a large import on the free tier can leave some pages pending | NFR Q1-Q3, Q6; live run |
-| A2 | One member's key for local runs | The key is shared privately within the team and kept only in each person's `.env` | NFR clarification 2 |
+| A2 | One member's key for local runs | Each teammate uses their own free-tier key, kept only in their own `.env` | Driver change 2026-12-08 (replaces NFR clarification 2: A) |
 | US-3.2 | "Lecture range unknown" | "Lecture range not listed on the course website" (U1 BR-6.3 wording) | U1 FD; FD Q24 |

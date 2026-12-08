@@ -91,7 +91,7 @@ Margins uses Google Gemini (`gemini-3.5-flash-lite` for text, `gemini-embedding-
 3. Paste it into your `.env` after `GEMINI_API_KEY=`, with no quotes or spaces.
 4. Check it: `uv run python scripts/check_model.py` should print three `PASS` lines.
 
-New keys start on Google's free tier, which is enough for a demo. The free tier limits requests per minute; if a large course-site import leaves some pages "Indexing pending", wait a minute and click **Retry indexing** on those pages. A paid key only needs to replace the value in `.env`. Our team uses one key, shared privately and never committed.
+New keys start on Google's free tier, which is enough for a demo. The free tier limits requests per minute; if a large course-site import leaves some pages "Indexing pending", wait a minute and click **Retry indexing** on those pages. A paid key only needs to replace the value in `.env`. Each team member uses their own free-tier key; never share or commit a key.
 
 ### Notes and course websites (unit U2)
 

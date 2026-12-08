@@ -230,7 +230,7 @@ Phase 3: OPERATIONS
 - A unit's checkpoint integration test must pass, and its branch must be merged to `main` after teammate review, before the next unit starts.
 - The M0-M3 milestones from Units Generation are retired. Checkpoint definitions are in `unit-of-work-dependency.md` section 3.
 - Within each unit, stories are built Must, then Should, then Could. No story cuts are planned.
-- **Model check before U2's NFR Requirements (2026-12-04, requirements D10):** **model check** (one function-calling round trip and one structured-output call with `gemini-3.5-flash-lite` and the team's key, run by hand; results recorded in `audit.md` and used as input to NFR Requirements). If either call fails, stop and decide the model through the workflow before NFR Requirements.
+- **Model check before U2's NFR Requirements (2026-12-04, requirements D10):** **model check** (one function-calling round trip and one structured-output call with `gemini-3.5-flash-lite` and the driver's own key, run by hand; results recorded in `audit.md` and used as input to NFR Requirements). If either call fails, stop and decide the model through the workflow before NFR Requirements.
 - **Guide spot check at CP4:** a team member generates one guide with the live model and checks by hand that citations point to the right passages, conflicts are shown, and gaps are reported. Findings are logged in `audit.md`.
 - **Main risk:** cited chat, the core of the key journey, arrives last (CP5). If the team falls behind, any cuts are decided through the workflow and logged in `audit.md`.
 

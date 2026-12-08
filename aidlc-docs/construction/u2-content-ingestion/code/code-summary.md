@@ -90,7 +90,7 @@ The live run found and fixed three things offline tests could not: Gemini 3's `t
 
 ```bash
 uv sync
-cp .env.example .env    # set SESSION_SECRET and the team's GEMINI_API_KEY
+cp .env.example .env    # set SESSION_SECRET and your own GEMINI_API_KEY
 uv run python scripts/check_model.py
 uv run fastapi dev app/main.py
 uv run pytest --cov     # no key or network needed

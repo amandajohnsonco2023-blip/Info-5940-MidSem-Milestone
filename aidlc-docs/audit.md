@@ -1924,3 +1924,19 @@ MS Office 365
 **Context**: CONSTRUCTION - U2 gap fixes complete
 
 ---
+
+## U2 - Driver Change: Each Teammate Uses Their Own Gemini Key
+**Timestamp**: 2026-12-08T22:04:17Z
+**User Input**: "actually make a slight change, my teammates can use their own gemini key from the free tier so update that wherever and whichever doc states etc"
+**AI Response**: "This revises U2 NFR Requirements clarification 2 (answer A: one key shared privately within the team) and assumption A2. Updating every document and template that states a shared key (requirements, NFR requirements, tech-stack decisions, NFR design, code summary, carry-back plan, README, TechnicalEnvironment.md, Vision.md, .env.example); the recorded answers in plan files and earlier audit entries stay as they were, since they are the record."
+**Context**: CONSTRUCTION - U2 change after approval (decision change)
+
+---
+
+## U2 - Own-Key Change Applied
+**Timestamp**: 2026-12-08T22:06:07Z
+**User Input**: (continuation of "actually make a slight change, my teammates can use their own gemini key from the free tier so update that wherever and whichever doc states etc")
+**AI Response**: "Replaced the shared-key decision (U2 NFR clarification 2: A) with: each team member creates and uses their own free-tier Gemini key, kept only in their own git-ignored .env, never shared or committed; each laptop has its own quota. Updated: nfr-requirements.md U2-REL-3, U2-SEC-8, U2-MAINT-4; tech-stack-decisions.md (GEMINI_API_KEY row); nfr-design-patterns.md (scalability row now 'Per-person quota'); code-summary.md (run instructions); carry-back plan (A2 row); code-generation plan (notes on the .env.example and README steps); requirements.md A2 ('Changed in U2'); execution-plan.md and unit-of-work.md (model check uses the driver's own key); unit-of-work-dependency.md (shared resource row); Vision.md (LLM provider constraint, assumption, dependency); TechnicalEnvironment.md (getting a key); README.md (key section); .env.example (comment with the AI Studio link); scripts/check_model.py (empty-key message, through the workflow as a U2 code change). Recorded answers in plan files and earlier audit entries are unchanged. Tests: 681 passed. Committing and pushing."
+**Context**: CONSTRUCTION - U2 decision change applied
+
+---

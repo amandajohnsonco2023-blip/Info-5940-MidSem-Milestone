@@ -25,7 +25,7 @@
   - **`gemini-embedding-001`**: embeddings for semantic search (3,072 dimensions, `GEMINI_EMBEDDING_DIM`)
   - Model IDs are settings, not code: `GEMINI_MODEL` and `GEMINI_EMBEDDING_MODEL` in `.env`, with the current values in `.env.example`
   - Changed 2026-12-04 from `gemini-2.5-flash`, which returns 404 "no longer available to new users" for new Google AI Studio projects
-  - **Getting a key:** create one at <https://aistudio.google.com/apikey> (Google AI Studio, free tier). The team shares one key privately; it goes only in each person's `.env`. `uv run python scripts/check_model.py` checks the key and models (function calling, structured output, embeddings)
+  - **Getting a key:** create one at <https://aistudio.google.com/apikey> (Google AI Studio, free tier). Each team member creates their own free-tier key; it goes only in their own `.env` and is never shared or committed. `uv run python scripts/check_model.py` checks the key and models (function calling, structured output, embeddings)
   - Requests time out after 30 s (20 s for embeddings) and are tried up to 3 times; there is no client-side rate limiter, so large site imports on the free tier can leave some pages "Indexing pending" until retried
 
 ## 4. Test Tooling

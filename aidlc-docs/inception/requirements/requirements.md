@@ -278,7 +278,7 @@ The Security Baseline extension is **not** enforced (Q21: B). These essentials a
 
 ## 7. Assumptions
 - **A1.** Demo course websites are public and server-rendered. Pages that need JavaScript to show their content may yield no schedule (handled by FR-3.5).
-- **A2.** One team member's Gemini API key is used for local runs; the free or paid tier limits are acceptable for demo scale. *Confirmed in U2 (D12):* the key is shared privately within the team and kept only in each person's git-ignored `.env`.
+- **A2.** One team member's Gemini API key is used for local runs; the free or paid tier limits are acceptable for demo scale. *Changed in U2 (D12):* each team member uses their own Gemini API key on the free tier, kept only in their own git-ignored `.env`; keys are never shared or committed.
 - **A3.** "Majority" means more distinct sources support one version than any other. A tie is shown as a tie with no majority label.
 - **A4.** A website PDF that is also uploaded by an instructor counts once, as professor material.
 

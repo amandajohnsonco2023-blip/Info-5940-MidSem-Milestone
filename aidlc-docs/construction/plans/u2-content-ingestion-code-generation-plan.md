@@ -136,7 +136,7 @@ U1 files modified (edits to U1 code, reviewed by the U1 owner in the PR): `app/c
 ### Step 1: Dependencies and settings (done)
 - [x] `uv add pypdf beautifulsoup4 httpx` (lower bounds at the resolved versions, `tech-stack-decisions.md` 1); commit `uv.lock`.
 - [x] `app/config.py`: add `gemini_embedding_dim` (768/1536/3072, default 3072), `gemini_timeout_seconds` (30, 5-120), `gemini_embed_timeout_seconds` (20, 5-120).
-- [x] `.env.example`: the three new settings with comments; note that the key is shared privately within the team (clarification 2: A).
+- [x] `.env.example`: the three new settings with comments; note that the key is shared privately within the team (clarification 2: A). *Changed 2026-12-08: each teammate uses their own free-tier key; the comment now says so.*
 - Traces: tech-stack-decisions 1-2, U2-SEC-8.
 
 ### Step 2: Model client (C9) (done)
@@ -231,7 +231,7 @@ U1 files modified (edits to U1 code, reviewed by the U1 owner in the PR): `app/c
 
 ### Step 20: Scripts and documentation (done)
 - [x] `scripts/check_model.py` (U2-MAINT-4): function-calling round trip with the tool result as role `user`, structured output with the suggestion schema, one embedding at `GEMINI_EMBEDDING_DIM`; prints pass/fail and timings; never prints the key; not collected by pytest.
-- [x] `README.md`: Gemini key setup (shared privately, `.env` only), `scripts/check_model.py`, uploading notes, importing a course site, Refresh, known limitations L-1 to L-4.
+- [x] `README.md`: Gemini key setup (shared privately, `.env` only; *changed 2026-12-08 to each teammate's own key*), `scripts/check_model.py`, uploading notes, importing a course site, Refresh, known limitations L-1 to L-4.
 
 ### Step 21: Deployment artifacts and local verification
 - [x] CI workflow unchanged (no key, no network); confirm it still passes on the U2 branch after pushing (`gh run watch` / `gh pr checks`).

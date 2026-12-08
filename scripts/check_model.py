@@ -57,7 +57,8 @@ def timed(label: str, call) -> bool:
 def main() -> int:
     raw = _GeminiOnly()
     if not raw.gemini_api_key:
-        print("GEMINI_API_KEY is empty in .env. Add the team's key (never commit it).")
+        print("GEMINI_API_KEY is empty in .env. Add your own key from "
+              "https://aistudio.google.com/apikey (never commit it).")
         return 2
     client = GeminiClient(
         GoogleGenAITransport(raw.gemini_api_key), model=raw.gemini_model,
