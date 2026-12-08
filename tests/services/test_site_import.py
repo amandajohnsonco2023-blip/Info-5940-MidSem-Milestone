@@ -223,6 +223,26 @@ def test_broken_links_are_skipped_and_reported(session, session_factory, clock, 
     assert "Skipped 1 of 4 pages (unreachable)" in log
 
 
+def test_link_to_a_private_address_is_skipped_and_logged(session, session_factory, clock,
+                                                         model, internet, world):
+    """US-3.1: a same-site link that leads to a private, loopback or link-local address is
+    skipped and logged, and the import continues (BR-U2-11.1, 11.15; U2-SEC-2)."""
+    cs2110_like_site(internet, lectures=2)
+    internet.add(BASE, html('<table><tr><td>1</td><td><a href="lectures/01.html">L1</a></td>'
+                            '</tr><tr><td>2</td><td><a href="lectures/02.html">L2</a></td></tr>'
+                            '</table><a href="lectures/admin.html">Lecture admin</a>'))
+    internet.add(BASE + "lectures/admin.html",
+                 Reply(status=302, headers={"location": "http://127.0.0.1/admin"}))
+    model.queue_structured(RawOutline, numbered_outline((1, 2)))
+    finished = run_import(session, session_factory, clock, model, internet, world.prof)
+    assert finished.status is JobStatus.succeeded
+    assert "Skipped 1 of 3 pages (not a public address)" in events(session, finished.id)
+    assert not any("127.0.0.1" in sent.url for sent in internet.sent)
+    assert sorted(lecture_ids(session, world.course.id)) == [1, 2]
+    assert all("admin" not in (s.origin_url or "") for s in website_sources(session,
+                                                                           world.course.id))
+
+
 def test_robots_disallowed_pdfs_are_skipped(session, session_factory, clock, model, internet,
                                             world):
     cs2110_like_site(internet, lectures=2)

@@ -92,29 +92,29 @@ Constraints: **unique** (`source_id`, `ordinal`). Passages are only ever replace
 
 | Name | Fields | Used by |
 |---|---|---|
-| `UploadForm` | `title: str` (1-200 after trim), `anonymous: bool` (default true; ignored for course instructors) | Upload route |
+| `UploadForm` | `title: str` (1-200 after trim, inner whitespace collapsed), `name_display: "anonymous" \| "named"` (default `anonymous`; ignored for course instructors) | Upload route |
 | `UploadedFile` | `filename: str`, `data: bytes` (read with a 5 MB + 1 byte limit) | Upload and replace |
-| `ParsedFile` | `text: str`, `file_type: FileType`, `page_starts: list[int]` (PDF: offset where each page begins in `text`; empty otherwise) | Output of `parse_file` |
+| `ParsedFile` | `text: str`, `file_type`, `pages: list[(page number, offset)]` (PDF: where each non-empty page begins in `text`; empty otherwise; CD5) | Output of `parse_file` and `extract_pdf_text` |
 | `Chunk` | `ordinal: int`, `start: int`, `end: int`, `text: str` | Output of `chunk_text`; `text == source_text[start:end]` |
 | `PublicSource` | `id`, `course_id`, `kind`, `kind_label`, `title`, `author_label`, `is_mine: bool`, `lecture_ids: list[int]`, `indexing_status`, `retag_needed` (true only when `is_mine`), `created_at`, `updated_at`, `origin_label?` (website: "Course website: <page or file>") | Every list and page; U4 citations; U4/U5 agent tools. **Never contains `uploader_id` or the real name of an anonymous uploader for a student viewer** (NFR-7) |
-| `PublicSourceDetail` | `PublicSource` fields plus `text`, `original_filename?`, `origin_url?`, `lectures: list[LectureRef]`, `can_edit: bool`, `can_retry: bool`, `processing_job_id?` | Note page |
+| `PublicSourceDetail` | `source: PublicSource` (with `lectures: tuple[LectureRef]`), `text`, `original_filename?`, `origin_url?`, `anonymous`, `can_edit_tags`, `can_change_name`, `can_replace`, `can_delete`, `can_retry`, `processing_job_id?` | Note page |
 | `LectureRef` | `id`, `number`, `title` | Tags on note pages and lists |
 | `SourceFilters` | `lecture_id: int \| None`, `untagged: bool`, `instructor_only: bool` (at most one set) | Notes page (Q29: A) |
 | `LectureNoteCounts` | `lecture_id`, `notes: int` (student notes), `instructor_material: int` | Course page (US-3.5) |
 | `LectureSuggestion` | `lecture_number: int`, `confidence: SuggestionConfidence` | Model output item |
 | `LectureSuggestionResult` | `suggestions: list[LectureSuggestion]` (the model may return any number; U2 keeps at most 2) | Schema for `generate_structured` |
-| `ProcessingResult` | `source_id`, `indexing_status`, `passage_count`, `suggested_lecture_ids` | Return of `process_source` |
+| `ProcessingResult` | Not built: `process_source` returns the job's `result_ref` (`source:<id>`, or None when the stale-job guard dropped the result); the outcome is read from the `Source` row | Code Generation |
 
 ### 3.2 Course site import
 
 | Name | Fields | Used by |
 |---|---|---|
 | `ValidatedUrl` | `url: str` (normalized), `host: str`, `addresses: list[IPAddress]` | `validate_public_url` |
-| `FetchedDocument` | `url` (final URL after redirects), `content_type`, `data: bytes`, `link_text: str \| None` (text of the link that led here), `is_entry: bool` | `SafeFetcher.fetch` |
+| `FetchedDocument` | `url` (final URL after redirects), `kind` (`html`, `pdf` or `text`), `data: bytes`, `charset?`, `link_text: str \| None` (text of the link that led here), `is_entry: bool` | `SafeFetcher.fetch` |
 | `CrawlLink` | `url`, `link_text`, `is_pdf: bool`, `priority: bool` (Q19 keyword match), `page_order: int` | `same_site_links` |
-| `CrawlPlan` | `pages: list[CrawlLink]` (max 19, plus the entry page = 20), `pdfs: list[CrawlLink]` (max 15) | Crawl caps (Q18: A) |
+| `CrawlPlan` | `pages: list[CrawlLink]` (max 19, plus the entry page = 20), `pdfs: list[CrawlLink]` (max 15), `over_cap: list[CrawlLink]` | Crawl caps (Q18: A) |
 | `ExtractedPage` | `url`, `title`, `text`, `file_type` | After HTML/PDF text extraction |
-| `RawOutlineEntry` | `kind: lecture \| exam \| review \| holiday \| other`, `number: int \| None`, `date: date \| None`, `title: str \| None`, `topics: list[str]`, `exam_first_lecture: int \| None`, `exam_last_lecture: int \| None` | Schema for the outline `generate_structured` call |
+| `RawOutlineEntry` | `kind: lecture \| exam \| review \| holiday \| other`, `number: int \| None`, `date: str \| None` (`YYYY-MM-DD`, parsed by Margins; CD12), `title: str \| None`, `topics: list[str]`, `exam_first_lecture: int \| None`, `exam_last_lecture: int \| None` | Schema for the outline `generate_structured` call |
 | `RawOutline` | `entries: list[RawOutlineEntry]` | Model output; turned into U1's `ExtractedOutline` by `build_outline` |
 | `ExtractedOutline`, `ExtractedLecture`, `ExtractedExam` | U1 value objects | Input to `replace_structure` |
 | `ImportResult` | `outline_status`, `lectures: int`, `exams: int`, `website_sources: int`, `skipped: list[SkippedItem]`, `pending_indexing: int` | Return of `import_site`; summary event |
@@ -126,7 +126,7 @@ Constraints: **unique** (`source_id`, `ordinal`). Passages are only ever replace
 |---|---|---|
 | `Message` | `role: user \| model \| tool`, `text: str \| None`, `tool_calls: list[ToolCall]` (role `model` only), `tool_results: list[ToolResult]` (role `tool` only) | Provider-neutral; only `app/llm/` converts to `google-genai` types |
 | `ToolDeclaration` | `name` (1-64 chars, `[a-z_][a-z0-9_]*`), `description`, `parameters: dict` (JSON Schema from a Pydantic model) | Used by U4's agent |
-| `ToolCall` | `id: str`, `name: str`, `arguments: dict` | |
+| `ToolCall` | `id: str`, `name: str`, `arguments: dict`, `signature: bytes \| None` | `signature` is Gemini 3's opaque `thought_signature`; it must be sent back unchanged when a model turn is replayed, or Gemini answers 400 (CD17, found by the live check). Margins' own IDs for calls without one start with `margins-local-` |
 | `ToolResult` | `call_id: str`, `name: str`, `content: dict` | |
 | `ModelTurn` | `text: str \| None`, `tool_calls: list[ToolCall]` | Return of `generate` |
 | `ModelUnavailableError` | `user_message: str` | Timeouts, rate limits after retries, server errors, missing key. A `UserFacingError` (U1), so jobs show the message |

@@ -342,16 +342,36 @@ def test_every_u2_get_route_leaves_the_database_unchanged(web, db, course_setup)
 
 @pytest.mark.timed
 def test_u2_pages_are_fast(web, db, course_setup):
-    """U2-PERF-2: U2 pages under 1 s at demo scale (here 60 notes with tags)."""
-    course, _, student, _ = course_setup
+    """U2-PERF-1, U2-PERF-2: U2 pages under 1 s at demo scale: 25 lectures, 200 tagged notes
+    (student notes and instructor material) and 20 website sources."""
+    from app.sources.enums import FileType, IndexingStatus, SourceKind
+    from app.sources.rules import content_hash
+    from tests.helpers import START
+
+    course, instructor, student, other = course_setup
     ids = outline(db, web.clock, course.id, tuple(range(1, 26)))
+    for n in range(220):
+        kind = (SourceKind.website if n >= 200 else
+                SourceKind.professor_material if n % 10 == 0 else SourceKind.student_note)
+        uploader = None if kind is SourceKind.website else (
+            instructor if kind is SourceKind.professor_material else (student, other)[n % 2])
+        text_ = f"Note {n} about topic {n % 25} with nodes and references."
+        row = Source(course_id=course.id, kind=kind, uploader_id=uploader.id if uploader else None,
+                     title=f"Note {n}", anonymous=n % 3 == 0 and kind is SourceKind.student_note,
+                     file_type=FileType.md, text=text_, content_hash=content_hash(text_),
+                     indexing_status=IndexingStatus.indexed, created_at=START, updated_at=START)
+        db.add(row)
+        db.flush()
+        if kind is not SourceKind.website and n % 7:
+            for lecture in {ids[n % 25 + 1], ids[(n + 3) % 25 + 1]}:
+                db.add(SourceLectureTag(source_id=row.id, lecture_id=lecture, created_at=START))
+    db.commit()
+    assert len(db.exec(select(Source)).all()) == 220
     web.login(student)
-    for n in range(60):
-        post_upload(web, course.id, title=f"Note {n}")
-        web.post(f"/courses/{course.id}/sources/{newest(db).id}/tags",
-                 {"lecture_id": str(ids[n % 25 + 1])})
-    source = newest(db)
+    source = db.exec(select(Source).where(Source.uploader_id == student.id)).first()
     for path in (f"/courses/{course.id}", f"/courses/{course.id}/notes",
+                 f"/courses/{course.id}/notes?filter=untagged",
+                 f"/courses/{course.id}/notes?filter=lecture:{ids[1]}",
                  f"/courses/{course.id}/lectures/{ids[1]}",
                  f"/courses/{course.id}/sources/{source.id}",
                  f"/courses/{course.id}/sources/new"):

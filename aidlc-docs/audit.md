@@ -1554,3 +1554,27 @@ Conclusion: gemini-3.5-flash-lite and gemini-embedding-001 work for U2 and later
 **Context**: CONSTRUCTION - Code Generation (U2) approved; CP2 review and merge next
 
 ---
+
+## Code Generation (U2) - Completeness Check and Follow-up
+**Timestamp**: 2026-12-08T21:43:44Z
+**User Input**: "but are you sure literally everything to be done for U2 is done and complete for sure ?"
+**AI Response**: "Checked the CP2 definition, stories and design documents against the code. Reported: code, tests (680), CI and the live run are done and every CP2 criterion is met; not done: (1) component-methods.md and domain-entities.md no longer match changed contracts (same_site_links, extract with term, upload, present_source, process_source, extract_pdf_text, UploadForm.name_display, ToolCall.signature), (2) two test gaps (U2-PERF-1 timing at demo scale of about 200 notes; US-3.1 unsafe link skipped and logged end to end through an import), (3) 8 of 26 live website pages pending after rate limits (team decision), (4) CP2 needs the pull request reviewed and merged."
+**Context**: CONSTRUCTION - Code Generation (U2), post-approval completeness check
+
+---
+
+## Code Generation (U2) - Driver Request to Fix Gaps 1 and 2
+**Timestamp**: 2026-12-08T21:43:44Z
+**User Input**: "yes fix 1 and 2, then commit and push"
+**AI Response**: "Updating component-methods.md and domain-entities.md to match the code, adding the two tests, rerunning the full suite, then committing and pushing unit/u2-content-ingestion."
+**Context**: CONSTRUCTION - Code Generation (U2), follow-up fixes
+
+---
+
+## Code Generation (U2) - Gaps 1 and 2 Fixed
+**Timestamp**: 2026-12-08T21:46:46Z
+**User Input**: (continuation of "yes fix 1 and 2, then commit and push")
+**AI Response**: "Gap 1: rewrote the C4, C5, C6 and C9 contracts in component-methods.md from the code (SiteImportService and hook, SafeFetcher with FetchError reasons, validate_public_url ports, same_site_links taking (href, text) pairs, plan_crawl, CourseStructureExtractor.extract with term, SourceService methods and remove_source_rows, present_source with lectures and any viewer, IngestionService including index_website_source and start_job, parse_file returning ParsedFile, pack/unpack_vector, ToolCall.signature and the role mapping) and added U2's U1 additions to C1 (get_on_course_created, page_extensions, create_app seams); updated domain-entities.md (UploadForm.name_display, ParsedFile.pages, ToolCall.signature, ProcessingResult not built, PublicSourceDetail fields, FetchedDocument kind/charset, CrawlPlan.over_cap, RawOutlineEntry date as string). Gap 2: the U2 page-timing test now seeds demo scale (25 lectures, 200 tagged notes, 20 website sources) and passes at TIMING_MARGIN=1; new test_link_to_a_private_address_is_skipped_and_logged (same-site link redirecting to 127.0.0.1 is skipped as 'not a public address', never contacted, import succeeds). Full run: HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 pytest --cov: 681 passed, coverage 96.38%; ruff clean. Committing and pushing."
+**Context**: CONSTRUCTION - Code Generation (U2), follow-up fixes complete
+
+---

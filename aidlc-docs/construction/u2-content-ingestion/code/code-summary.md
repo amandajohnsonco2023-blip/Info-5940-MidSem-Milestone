@@ -59,7 +59,7 @@
 
 ## 4. Tests and PBT Compliance
 
-- **Results (2026-12-08):** `HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 uv run pytest --cov`: **680 passed** (284 U1 + 396 U2), coverage **96.38%** (gate 80%); `ruff check` clean; `uv lock --check` consistent; CI passing on GitHub (run 48165087093, commit 0c37d6c).
+- **Results (2026-12-08):** `HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 uv run pytest --cov`: **681 passed** (284 U1 + 397 U2), coverage **96.38%** (gate 80%); after the completeness check the page-timing test runs at demo scale (25 lectures, 200 tagged notes, 20 website sources) and an end-to-end import test covers a same-site link redirecting to a private address (US-3.1); `ruff check` clean; `uv lock --check` consistent; CI passing on GitHub (run 48165087093, commit 0c37d6c).
 - **Properties:** all 35 implemented (map in `business-logic-summary.md` section 5).
 
 | Rule | Status |
