@@ -822,3 +822,291 @@ Yes, also make the other fixes you listed: add the pinning rule to tech-stack-de
 **Context**: CONSTRUCTION - Functional Design (U2), before the answer gate
 
 ---
+
+## Session Resumption - U2 Functional Design Answer Collection
+**Timestamp**: 2026-12-08T18:37:41Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point. I am Namra Shah, the U2 owner and driver, and I'm ready to answer the U2 Functional Design questions. Please go through the questions in u2-content-ingestion-functional-design-plan.md one at a time: for each one, briefly explain what it decides and how it affects Margins, then wait for my answer. Record each answer exactly as I give it in the question's [Answer]: tag, and log my exact replies in audit.md, not a summary. After the last question, check all answers for ambiguities before generating the design."
+**AI Response**: "Read aidlc-state.md: first unchecked stage is Functional Design (U2 in progress). In u2-content-ingestion-functional-design-plan.md the first unchecked step is Step 5 (collect answers); all 29 [Answer]: tags are empty. Starting the one-at-a-time walkthrough with Question 1, per the driver's request. Each answer will be written verbatim into its [Answer]: tag and each reply logged verbatim here; an ambiguity check follows Question 29 before any artifact is generated."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5 (answer collection, one question at a time)
+
+---
+
+## Functional Design (U2) - Question 1 Answer
+**Timestamp**: 2026-12-08T18:41:03Z
+**User Input**: "A, students often name notes generally like "Lecture 5""
+**AI Response**: "Recorded the answer verbatim in the Question 1 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 2 (keep the original uploaded file or only the extracted text)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 1 of 29
+
+---
+
+## Functional Design (U2) - Question 2 Answer
+**Timestamp**: 2026-12-08T18:43:28Z
+**User Input**: "A, extracted text is what guides cite anyway and for the MVP this could work with security issues"
+**AI Response**: "Recorded the answer verbatim in the Question 2 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Noted for the end-of-questions ambiguity check: the phrase 'could work with security issues' may mean 'without security issues'. Presented Question 3 (default name choice on the upload form and professor material)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 2 of 29
+
+---
+
+## Functional Design (U2) - Question 3 Answer
+**Timestamp**: 2026-12-08T18:44:21Z
+**User Input**: "B, anonymous by default encourages more students to share"
+**AI Response**: "Recorded the answer verbatim in the Question 3 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 4 (whether a course instructor can upload an ordinary student-style note instead of professor material)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 3 of 29
+
+---
+
+## Functional Design (U2) - Question 4 Answer
+**Timestamp**: 2026-12-08T18:45:19Z
+**User Input**: "A, keeps it simple and matches US-4.7"
+**AI Response**: "Recorded the answer verbatim in the Question 4 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 5 (who can change a note's lecture tags after upload)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 4 of 29
+
+---
+
+## Functional Design (U2) - Question 5 Answer
+**Timestamp**: 2026-12-08T18:45:37Z
+**User Input**: "A, matches FR-4.3 and keeps ownership clear"
+**AI Response**: "Recorded the answer verbatim in the Question 5 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 6 (what happens to tags and title when a note's file is replaced)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 5 of 29
+
+---
+
+## Functional Design (U2) - Question 6 Answer
+**Timestamp**: 2026-12-08T18:46:17Z
+**User Input**: "A, keeps replace simple with no extra model call"
+**AI Response**: "Recorded the answer verbatim in the Question 6 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 7 (what deleting a note removes in U2)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 6 of 29
+
+---
+
+## Functional Design (U2) - Question 7 Answer
+**Timestamp**: 2026-12-08T18:46:44Z
+**User Input**: "A, one delete path that U3 and U4 extend"
+**AI Response**: "Recorded the answer verbatim in the Question 7 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 8 (how website sources appear in the course)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 7 of 29
+
+---
+
+## Functional Design (U2) - Question 8 Answer
+**Timestamp**: 2026-12-08T18:47:08Z
+**User Input**: "A, keeps website text separate from student note counts"
+**AI Response**: "Recorded the answer verbatim in the Question 8 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 9 (how note text is split into passages)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 8 of 29
+
+---
+
+## Functional Design (U2) - Question 9 Answer
+**Timestamp**: 2026-12-08T18:47:35Z
+**User Input**: "A, passages follow the note's sections so citations read better"
+**AI Response**: "Recorded the answer verbatim in the Question 9 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 10 (when a PDF counts as having no extractable text)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 9 of 29
+
+---
+
+## Functional Design (U2) - Question 10 Answer
+**Timestamp**: 2026-12-08T18:47:52Z
+**User Input**: "A, slide decks often have little text per page"
+**AI Response**: "Recorded the answer verbatim in the Question 10 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 11 (how .md and .txt files are decoded)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 10 of 29
+
+---
+
+## Functional Design (U2) - Question 11 Answer
+**Timestamp**: 2026-12-08T18:48:25Z
+**User Input**: "A, predictable and matches TechnicalEnvironment.md security essentials"
+**AI Response**: "Recorded the answer verbatim in the Question 11 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 12 (what text is embedded for each passage)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 11 of 29
+
+---
+
+## Functional Design (U2) - Question 12 Answer
+**Timestamp**: 2026-12-08T18:49:00Z
+**User Input**: "A, the header gives short passages context for search"
+**AI Response**: "Recorded the answer verbatim in the Question 12 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 13 (how a note in Indexing pending gets indexed again)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 12 of 29
+
+---
+
+## Functional Design (U2) - Question 13 Answer
+**Timestamp**: 2026-12-08T18:49:16Z
+**User Input**: "A, matches US-4.1 with no hidden background behavior"
+**AI Response**: "Recorded the answer verbatim in the Question 13 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 14 (how Margins suggests which lecture a new note covers)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 13 of 29
+
+---
+
+## Functional Design (U2) - Question 14 Answer
+**Timestamp**: 2026-12-08T18:49:57Z
+**User Input**: "A, CS 2110 titles need language understanding"
+**AI Response**: "Recorded the answer verbatim in the Question 14 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 15 (how many lectures a suggestion can contain, and which uploads get one)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 14 of 29
+
+---
+
+## Functional Design (U2) - Question 15 Answer
+**Timestamp**: 2026-12-08T18:50:19Z
+**User Input**: "A, notes often span two consecutive lectures"
+**AI Response**: "Recorded the answer verbatim in the Question 15 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 16 (what the uploader sees while the note is being processed)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 15 of 29
+
+---
+
+## Functional Design (U2) - Question 16 Answer
+**Timestamp**: 2026-12-08T18:50:38Z
+**User Input**: "A, reuses U1's job-status partial and shows errors in context"
+**AI Response**: "Recorded the answer verbatim in the Question 16 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 17 (which links count as same site for the crawl)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 16 of 29
+
+---
+
+## Functional Design (U2) - Question 17 Answer
+**Timestamp**: 2026-12-08T18:51:04Z
+**User Input**: "A, keeps the crawl inside the course folder"
+**AI Response**: "Recorded the answer verbatim in the Question 17 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 18 (page, PDF and size caps for one import)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 17 of 29
+
+---
+
+## Functional Design (U2) - Question 18 Answer
+**Timestamp**: 2026-12-08T18:51:31Z
+**User Input**: "A, covers most CS 2110 slides within free-tier limits"
+**AI Response**: "Recorded the answer verbatim in the Question 18 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 19 (which links are fetched first when a site exceeds the caps)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 18 of 29
+
+---
+
+## Functional Design (U2) - Question 19 Answer
+**Timestamp**: 2026-12-08T18:51:57Z
+**User Input**: "A, so lecture and slide links get fetched first"
+**AI Response**: "Recorded the answer verbatim in the Question 19 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 20 (whether the crawler respects robots.txt)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 19 of 29
+
+---
+
+## Functional Design (U2) - Question 20 Answer
+**Timestamp**: 2026-12-08T18:52:44Z
+**User Input**: "A, polite and cs.cornell.edu allows /courses/ anyway"
+**AI Response**: "Recorded the answer verbatim in the Question 20 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 21 (which fetched text is sent to the model to extract the outline and exams)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 20 of 29
+
+---
+
+## Functional Design (U2) - Question 21 Answer
+**Timestamp**: 2026-12-08T18:53:01Z
+**User Input**: "A, covers schedules on subpages like CS 4820"
+**AI Response**: "Recorded the answer verbatim in the Question 21 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 22 (when an import counts as no schedule found)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 21 of 29
+
+---
+
+## Functional Design (U2) - Question 22 Answer
+**Timestamp**: 2026-12-08T18:53:23Z
+**User Input**: "A, a plain topic list like CS 3780's isn't a schedule"
+**AI Response**: "Recorded the answer verbatim in the Question 22 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 23 (how lectures are numbered when the site lists dated lectures without numbers)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 22 of 29
+
+---
+
+## Functional Design (U2) - Question 23 Answer
+**Timestamp**: 2026-12-08T18:53:52Z
+**User Input**: "A, lecture numbers keep tags stable across refresh"
+**AI Response**: "Recorded the answer verbatim in the Question 23 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Noted for the end-of-questions check: synthesized numbers can shift if a site inserts a lecture mid-semester, which Question 27's refresh rule does not catch. Presented Question 24 (how exam lecture ranges are set)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 23 of 29
+
+---
+
+## Functional Design (U2) - Question 24 Answer
+**Timestamp**: 2026-12-08T18:54:21Z
+**User Input**: "A, only what the site states, matches BR-6.3"
+**AI Response**: "Recorded the answer verbatim in the Question 24 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 25 (what happens when parts of an import fail)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 24 of 29
+
+---
+
+## Functional Design (U2) - Question 25 Answer
+**Timestamp**: 2026-12-08T18:54:40Z
+**User Input**: "A, partial failures shouldn't block the whole import"
+**AI Response**: "Recorded the answer verbatim in the Question 25 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 26 (deduplicating a document that is both a website PDF and instructor-uploaded material)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 25 of 29
+
+---
+
+## Functional Design (U2) - Question 26 Answer
+**Timestamp**: 2026-12-08T18:55:22Z
+**User Input**: "A, a content hash catches renamed copies of the same PDF"
+**AI Response**: "Recorded the answer verbatim in the Question 26 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 27 (what happens to the Re-tag needed badge on Refresh)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 26 of 29
+
+---
+
+## Functional Design (U2) - Question 27 Answer
+**Timestamp**: 2026-12-08T18:55:59Z
+**User Input**: "A, keeps the badge rare and avoids badge fatigue"
+**AI Response**: "Recorded the answer verbatim in the Question 27 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 28 (where the automatic website import on course creation is wired in)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 27 of 29
+
+---
+
+## Functional Design (U2) - Question 28 Answer
+**Timestamp**: 2026-12-08T18:56:13Z
+**User Input**: "A, covers both creation paths in one place"
+**AI Response**: "Recorded the answer verbatim in the Question 28 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 29 (where students browse all notes in a course)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 28 of 29
+
+---
+
+## Functional Design (U2) - Question 29 Answer
+**Timestamp**: 2026-12-08T18:57:29Z
+**User Input**: "A, a simple ui for students to study before exams"
+**AI Response**: "Recorded the answer verbatim in the Question 29 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. All 29 answers collected. Started the ambiguity check across all answers before generating artifacts."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 29 of 29
+
+---
+
+## Functional Design (U2) - Ambiguity Analysis
+**Timestamp**: 2026-12-08T18:57:50Z
+**User Input**: (none; analysis step after Question 29)
+**AI Response**: "Checked all 29 answers individually and for cross-answer consistency; all are clear letter choices and consistent. Two follow-ups created in aidlc-docs/construction/plans/u2-content-ingestion-functional-design-clarification-questions.md: Clarification 1 (Question 2 reason 'could work with security issues' has two readings) and Clarification 2 (Question 23 date-order numbering can shift on Refresh if a lecture is inserted; not covered by Question 27). Presented Clarification 1 to the driver; artifact generation waits until both are answered."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5 (ambiguity analysis, follow-up questions)
+
+---
+
+## Functional Design (U2) - Clarification 1 Answer
+**Timestamp**: 2026-12-08T18:58:50Z
+**User Input**: "A, I meant without security issues"
+**AI Response**: "Recorded the answer verbatim in the Clarification 1 [Answer]: tag of u2-content-ingestion-functional-design-clarification-questions.md. Question 2 is resolved: keep only extracted text, no file-storage risk note needed. Presented Clarification 2 (date-order lecture numbering shifting on Refresh)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Clarification 1 of 2
+
+---
+
+## Functional Design (U2) - Clarification 2 Answer
+**Timestamp**: 2026-12-08T18:59:49Z
+**User Input**: "A, demo site has its own numbers and U2 finishes today"
+**AI Response**: "Recorded the answer verbatim in the Clarification 2 [Answer]: tag. Margins-assigned lecture numbering shifting on Refresh is accepted as a known limitation; BR-6.4 unchanged. All ambiguities resolved; marked plan Step 5 complete. Starting Step 6 (generate functional design artifacts)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5 complete
+
+---
+
+## Functional Design (U2) - Artifacts Generated and Approval Prompt
+**Timestamp**: 2026-12-08T19:07:31Z
+**User Input**: (none; generation step after the clarifications)
+**AI Response**: "Generated U2 functional design artifacts in aidlc-docs/construction/u2-content-ingestion/functional-design/: domain-entities.md (Source, SourceLectureTag, Passage; enums; value objects; model-client message types; interface changes), business-rules.md (BR-U2-1 to BR-U2-17, 105 rule IDs, and section 18 Testable Properties P-6.1 to P-6.13, P-5.1 to P-5.6, P-4.1 to P-4.9, P-9.1 to P-9.5 with PBT-01 categories and a Not property-tested list), business-logic-model.md (upload and processing, tagging and retag hook, anonymity, replace, delete, site import, refresh, no schedule, auto-import on course creation, model client calls, reads), frontend-components.md (course page additions, upload form, processing view, tag step, Notes page, note page, replace form, lecture page additions, routes). Updated inception/application-design/component-methods.md to match the interface changes (C3 on_course_created hook, C4 start_import note, C5 upload without kind, present_source with viewer context, new read methods, C6 retry_indexing and recover_interrupted, C9 embed task argument, C15 latest_for_course). Known limitations recorded in business-rules.md section 17, including L-1 from clarification 2. Extension compliance: Property-Based Testing PBT-01 compliant (Testable Properties per component with categories; components without properties: none, non-tested items listed with rationale); PBT-02 to PBT-08 and PBT-10 N/A at Functional Design (they apply in Code Generation); PBT-09 compliant (Hypothesis, NFR-5). Security Baseline and Resiliency Baseline disabled in aidlc-state.md: skipped. Updated the plan checkboxes (Steps 6-7), and aidlc-state.md (U2 owner Namra Shah in the unit table; current stage). Presented the standard 2-option completion message (Request Changes / Continue to Next Stage: D10 model check, then NFR Requirements - U2)."
+**Context**: CONSTRUCTION - Functional Design (U2), Steps 6-7; awaiting explicit approval (Step 8)
+
+---
+
+## Functional Design (U2) - Approval
+**Timestamp**: 2026-12-08T19:09:53Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: "Recorded approval of the U2 Functional Design. Marked plan Steps 8-9 complete; updated aidlc-state.md (Functional Design: U2 approved 2026-12-08; current stage: D10 model check - U2; next: NFR Requirements - U2). Explained the D10 model check the driver runs by hand before NFR Requirements."
+**Context**: CONSTRUCTION - Functional Design (U2) approved; moving to the D10 model check
+
+---
+
+## Repository - Commit and Push
+**Timestamp**: 2026-12-08T19:13:08Z
+**User Input**: "commit and push first"
+**AI Response**: "Committed the approved U2 Functional Design (answers to Questions 1-29 in the plan, clarification questions file, four functional design artifacts, component-methods.md interface updates, aidlc-state.md and audit.md updates) on branch unit/u2-content-ingestion and pushed it to origin. The D10 model check has not started."
+**Context**: CONSTRUCTION - U2 Functional Design approved; before the D10 model check
+
+---

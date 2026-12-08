@@ -54,6 +54,8 @@ def seed_instructor_rows(session, rows: list[SeedRow], clock, bcrypt_rounds) -> 
 
 ```python
 class CourseService:
+    # constructor takes an optional on_course_created(course, creator) callback, called once after the
+    # course is committed; wired to U2's SiteImportService.start_import (U2 FD Q28: A, BR-U2-12)
     def create_course(self, creator: User, form: CourseForm) -> Course          # instructor flag required
     def get_course(self, course_id: int) -> Course
     def list_my_courses(self, user: User) -> list[CourseWithRole]
@@ -65,6 +67,7 @@ class MembershipService:
     def get_role(self, user: User, course_id: int) -> CourseRole | None
 
 class CourseRequestService:
+    # same optional on_course_created callback as CourseService; create_from_request calls it after commit
     def submit(self, user: User, form: CourseRequestForm) -> CourseRequest
     def list_open(self, viewer: User) -> list[CourseRequest]                    # instructor flag required
     def list_mine(self, user: User) -> list[CourseRequest]                      # BR-5.9 (added at U1 Code Generation)
@@ -89,7 +92,8 @@ def select_exam_lectures(lectures: list[Lecture], exam: Exam) -> list[Lecture]  
 
 ```python
 class SiteImportService:
-    def start_import(self, ctx: CourseContext) -> Job                               # first add or Refresh
+    def start_import(self, ctx: CourseContext) -> Job                               # first add or Refresh;
+        # also called through U1's on_course_created hook at course creation (U2 FD Q28: A)
     def import_site(self, course_id: int, job_id: int) -> ImportResult             # runs inside the job
 
 class SafeFetcher:
@@ -110,21 +114,28 @@ class CourseStructureExtractor:
 
 ```python
 class SourceService:
-    def upload(self, ctx: CourseContext, upload: UploadedFile, form: UploadForm,
-               kind: SourceKind) -> tuple[Source, Job]
-        # kind: student_note | professor_material (instructor only); validates type and 5 MB cap
+    def upload(self, ctx: CourseContext, upload: UploadedFile, form: UploadForm) -> tuple[Source, Job]
+        # kind from the uploader's role: course instructor -> professor_material, student -> student_note
+        # (U2 Functional Design Q4: A); validates type, 5 MB cap, UTF-8 / PDF text before saving
     def add_website_source(self, course_id: int, doc: FetchedDocument) -> Source     # called by C4
     def remove_website_sources(self, course_id: int) -> None                          # on refresh
     def set_lecture_tags(self, ctx: CourseContext, source_id: int, lecture_ids: list[int]) -> None  # [] = untagged
     def set_anonymity(self, ctx: CourseContext, source_id: int, anonymous: bool) -> None
     def replace_file(self, ctx: CourseContext, source_id: int,
                      upload: UploadedFile) -> Job                                      # keeps ID, ratings, endorsement
-    def delete(self, ctx: CourseContext, source_id: int) -> None                       # uploader only; cascades
+    def delete(self, ctx: CourseContext, source_id: int) -> None                       # uploader only; single delete
+        # entry point, one transaction; U3 and U4 add their deletions here (U2 BR-U2-8)
     def list_sources(self, ctx: CourseContext, filters: SourceFilters) -> list[PublicSource]
     def get_source(self, ctx: CourseContext, source_id: int) -> PublicSourceDetail
+    def list_lecture_counts(self, course_id: int) -> list[LectureNoteCounts]           # US-3.5 (added at U2 FD)
+    def list_for_lecture(self, ctx: CourseContext, lecture_id: int) -> list[PublicSource]
+    def list_untagged(self, ctx: CourseContext) -> list[PublicSource]
+    def list_website_sources(self, ctx: CourseContext) -> list[PublicSource]
+    def count_retag_needed(self, ctx: CourseContext) -> int                            # the viewer's own notes
 
-def present_source(source: Source, viewer_role: CourseRole) -> PublicSource
-    # the ONLY place uploader names are exposed; "Anonymous classmate" unless viewer is a course instructor
+def present_source(source: Source, uploader_name: str | None, viewer: CourseContext) -> PublicSource
+    # the ONLY place uploader names are exposed; "Anonymous classmate" to students other than the uploader;
+    # takes the viewer context so the uploader sees their own notes (changed at U2 Functional Design)
 ```
 
 ## C6: Ingestion Pipeline (`app/ingestion/`)
@@ -132,8 +143,11 @@ def present_source(source: Source, viewer_role: CourseRole) -> PublicSource
 ```python
 class IngestionService:
     def process_source(self, source_id: int, job_id: int) -> ProcessingResult
-        # parse -> chunk -> embed -> store passages -> lecture suggestion (student notes only)
+        # chunk -> embed -> store passages -> lecture suggestion (student notes and professor material,
+        # up to 2 lectures, only when the course has a schedule; U2 FD Q15: A)
     def suggest_lectures(self, source_id: int) -> list[int]       # [] when the model is unsure
+    def retry_indexing(self, ctx: CourseContext, source_id: int) -> Job   # "Indexing pending" -> new job (Q13: A)
+    def recover_interrupted(self) -> int                          # startup: processing -> pending
 
 def parse_file(filename: str, data: bytes) -> str                 # raises UnsupportedFile, NoExtractableText
 def chunk_text(text: str, max_chars: int, overlap: int) -> list[Chunk]
@@ -186,7 +200,8 @@ class ModelClient(Protocol):
         # ModelTurn(text: str | None, tool_calls: list[ToolCall])
     def generate_structured(self, messages: list[Message], schema: type[T],
                             system: str | None = None) -> T
-    def embed(self, texts: list[str]) -> list[list[float]]
+    def embed(self, texts: list[str], task: EmbedTask = EmbedTask.document) -> list[list[float]]
+        # task: document (U2 indexing) | query (U3 retrieval); added at U2 Functional Design
 
 class GeminiClient(ModelClient): ...      # google-genai; model IDs from settings (GEMINI_MODEL, GEMINI_EMBEDDING_MODEL);
                                           # timeouts; retries; raises ModelUnavailableError
@@ -301,6 +316,7 @@ class JobService:
     def succeed(self, job_id: int, result_ref: str | None = None) -> None
     def fail(self, job_id: int, user_message: str) -> None
     def get_status(self, ctx: CourseContext, job_id: int) -> JobStatusView     # polled by HTMX
+    def latest_for_course(self, course_id: int, kind: JobKind) -> Job | None   # course page import status (added at U2 FD)
     def recover_interrupted(self) -> int                                        # startup (BR-8.6)
 
 class JobRunner:

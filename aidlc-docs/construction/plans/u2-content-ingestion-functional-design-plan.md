@@ -18,16 +18,16 @@
 - [x] Step 2: Create this plan
 - [x] Step 3: Generate questions (Part C below)
 - [x] Step 4: Store plan
-- [ ] Step 5: Collect answers and analyze for ambiguity (follow-up questions if needed)
-- [ ] Step 6: Generate artifacts in `aidlc-docs/construction/u2-content-ingestion/functional-design/`
-  - [ ] `domain-entities.md`: `Source`, `SourceLectureTag`, `Passage`; enums (`SourceKind`, `IndexingStatus`); value types (`FetchedDocument`, `ExtractedOutline`, `Chunk`, `PublicSource`, `PublicSourceDetail`, `LectureSuggestion`); model-client message types
-  - [ ] `business-rules.md`: upload validation, parsing, chunking, indexing status, lecture suggestion, tagging, anonymity presenter, professor material, delete and replace, safe-fetch and crawl rules, outline and exam extraction, no-schedule rule, refresh and re-tag, duplicate handling (A4), auto-import on course creation, error messages
-  - [ ] `business-logic-model.md`: flows for upload and processing, tagging, anonymity change, delete, replace, site import (fetch, crawl, extract, store), refresh, auto-import, model-client calls
-  - [ ] `frontend-components.md`: upload form, tag step, note list and note page, lecture-page note lists and counts, "Not tied to a lecture", course-page import progress and refresh, no-schedule message, "Re-tag needed" badge
-  - [ ] "Testable Properties" section (PBT-01; in `business-rules.md`) covering every U2 component, with a category per property, or an explicit "No PBT properties identified" with rationale
-- [ ] Step 7: Present completion message
-- [ ] Step 8: Wait for explicit approval
-- [ ] Step 9: Record approval; update `aidlc-state.md`
+- [x] Step 5: Collect answers and analyze for ambiguity (follow-up questions if needed) - 29 answers collected 2026-12-08; 2 follow-ups answered in `u2-content-ingestion-functional-design-clarification-questions.md`
+- [x] Step 6: Generate artifacts in `aidlc-docs/construction/u2-content-ingestion/functional-design/`
+  - [x] `domain-entities.md`: `Source`, `SourceLectureTag`, `Passage`; enums (`SourceKind`, `IndexingStatus`); value types (`FetchedDocument`, `ExtractedOutline`, `Chunk`, `PublicSource`, `PublicSourceDetail`, `LectureSuggestion`); model-client message types
+  - [x] `business-rules.md`: upload validation, parsing, chunking, indexing status, lecture suggestion, tagging, anonymity presenter, professor material, delete and replace, safe-fetch and crawl rules, outline and exam extraction, no-schedule rule, refresh and re-tag, duplicate handling (A4), auto-import on course creation, error messages
+  - [x] `business-logic-model.md`: flows for upload and processing, tagging, anonymity change, delete, replace, site import (fetch, crawl, extract, store), refresh, auto-import, model-client calls
+  - [x] `frontend-components.md`: upload form, tag step, note list and note page, lecture-page note lists and counts, "Not tied to a lecture", course-page import progress and refresh, no-schedule message, "Re-tag needed" badge
+  - [x] "Testable Properties" section (PBT-01; in `business-rules.md`) covering every U2 component, with a category per property, or an explicit "No PBT properties identified" with rationale
+- [x] Step 7: Present completion message
+- [x] Step 8: Wait for explicit approval - approved 2026-12-08 by Namra Shah
+- [x] Step 9: Record approval; update `aidlc-state.md`
 
 ---
 
@@ -70,7 +70,7 @@ B) No, a title must be unique within the course (case-insensitive); the upload i
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, students often name notes generally like "Lecture 5"
 
 ## Question 2
 Should Margins keep the original uploaded file, or only the extracted text?
@@ -81,7 +81,7 @@ B) Keep the original file too, and offer a "Download original" link on the note 
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, extracted text is what guides cite anyway and for the MVP this could work with security issues
 
 ## Question 3
 What should the name choice default to on the upload form, and does it apply to professor material?
@@ -94,7 +94,7 @@ C) No default: the uploader must pick one; professor material always shows the i
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B, anonymous by default encourages more students to share
 
 ## Question 4
 When a course instructor uploads a file, can they choose to upload it as an ordinary student-style note instead of professor material?
@@ -105,7 +105,7 @@ B) Yes: course instructors see a choice "Instructor material" (default) or "Regu
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, keeps it simple and matches US-4.7
 
 ## Question 5
 Who can change a note's lecture tags after upload?
@@ -116,7 +116,7 @@ B) The uploader and any course instructor (instructors can fix wrong tags)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, matches FR-4.3 and keeps ownership clear
 
 ## Question 6
 When an uploader replaces a note's file (US-4.6), what happens to its tags and title?
@@ -129,7 +129,7 @@ C) Tags are cleared and the tag step runs again
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, keeps replace simple with no extra model call
 
 ## Question 7
 What does deleting a note (US-4.5) remove in U2, given that U3 and U4 tables don't exist yet?
@@ -140,7 +140,7 @@ B) U2 only marks the source as deleted (soft delete) and hides it; real removal 
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, one delete path that U3 and U4 extend
 
 ## Question 8
 How should website sources (pages and PDFs fetched from the course site) appear in the course?
@@ -153,7 +153,7 @@ C) Website sources are not shown in lists at all; they are only used by search, 
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, keeps website text separate from student note counts
 
 ### Parsing and Chunking (C6)
 
@@ -168,7 +168,7 @@ C) Larger passages of about 2,500 characters with 300 characters of overlap (few
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, passages follow the note's sections so citations read better
 
 ## Question 10
 When is a PDF treated as having "no extractable text" (for example a scan) and rejected?
@@ -181,7 +181,7 @@ C) Only when no text at all can be extracted
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, slide decks often have little text per page
 
 ## Question 11
 How should `.md` and `.txt` files be decoded?
@@ -192,7 +192,7 @@ B) Try UTF-8, then fall back to Windows-1252 so older files still work
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, predictable and matches TechnicalEnvironment.md security essentials
 
 ## Question 12
 What text should be embedded for each passage?
@@ -203,7 +203,7 @@ B) The passage text only
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, the header gives short passages context for search
 
 ## Question 13
 How does a note in "Indexing pending" get indexed again after a failure?
@@ -216,7 +216,7 @@ C) Both A and B
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, matches US-4.1 with no hidden background behavior
 
 ### Lecture Suggestion (C6, C9)
 
@@ -231,7 +231,7 @@ C) Embedding similarity picks the top 3 candidate lectures, then one model call 
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, CS 2110 titles need language understanding
 
 ## Question 15
 How many lectures can a suggestion contain, and which uploads get one?
@@ -244,7 +244,7 @@ C) Up to 3 lectures; student notes and professor material
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, notes often span two consecutive lectures
 
 ## Question 16
 What does the uploader see while the note is being processed?
@@ -255,7 +255,7 @@ B) The tag step appears immediately with "Suggestion loading..." and fills in wh
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, reuses U1's job-status partial and shows errors in context
 
 ### Course Site Import (C4)
 
@@ -270,7 +270,7 @@ C) Same registered domain, including other subdomains (`*.cornell.edu`)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, keeps the crawl inside the course folder
 
 ## Question 18
 What caps should one import use? (CS 2110 has about 25 lecture pages and one or two slide PDFs per lecture, some about 3 MB; every fetched page and PDF becomes passages to embed.)
@@ -283,7 +283,7 @@ C) At most 40 HTML pages and 30 PDFs (fullest coverage, slowest import, highest 
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, covers most CS 2110 slides within free-tier limits
 
 ## Question 19
 When a site has more links than the caps allow, which are fetched first?
@@ -294,7 +294,7 @@ B) Page order only
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, so lecture and slide links get fetched first
 
 ## Question 20
 Should the crawler respect the site's `robots.txt`?
@@ -305,7 +305,7 @@ B) No
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, polite and cs.cornell.edu allows /courses/ anyway
 
 ## Question 21
 Which fetched text is sent to the model to extract the outline and exams?
@@ -318,7 +318,7 @@ C) All fetched HTML pages, trimmed to fit (more text, slower and noisier)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, covers schedules on subpages like CS 4820
 
 ## Question 22
 When does an import count as "no schedule found" (US-3.4)?
@@ -329,7 +329,7 @@ B) When the model finds no lectures at all
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, a plain topic list like CS 3780's isn't a schedule
 
 ## Question 23
 How should lectures be numbered when the site lists dated lectures without numbers (as CS 4820 does)?
@@ -340,7 +340,7 @@ B) Treat a schedule without numbers as "no schedule found"
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, lecture numbers keep tags stable across refresh
 
 ## Question 24
 None of the checked Cornell sites states which lectures an exam covers. How should exam lecture ranges be set (US-3.2)?
@@ -351,7 +351,7 @@ B) If the site doesn't state a range, infer it from dates (lectures after the pr
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, only what the site states, matches BR-6.3
 
 ## Question 25
 If parts of an import fail (some PDFs time out, one page is too large), what happens?
@@ -362,7 +362,7 @@ B) Any failure fails the whole import and keeps the previous outline
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, partial failures shouldn't block the whole import
 
 ## Question 26
 How should Margins handle a document that is both a website PDF and a file an instructor uploaded (assumption A4: it counts once, as professor material)?
@@ -375,7 +375,7 @@ C) Don't deduplicate in U2; accept the duplicate for the MVP
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, a content hash catches renamed copies of the same PDF
 
 ## Question 27
 On Refresh (US-3.3), what happens to the "Re-tag needed" badge?
@@ -386,7 +386,7 @@ B) Any note that lost any tag shows "Re-tag needed"
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, keeps the badge rare and avoids badge fatigue
 
 ## Question 28
 Where should the automatic website import on course creation (US-2.1) be wired in?
@@ -397,7 +397,7 @@ B) In the two web routes, after the service call returns
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, covers both creation paths in one place
 
 ### Pages (frontend)
 
@@ -410,4 +410,4 @@ B) Only on lecture pages plus a "Not tied to a lecture" list (no separate notes 
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A, a simple ui for students to study before exams
