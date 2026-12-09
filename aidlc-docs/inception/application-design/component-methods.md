@@ -279,40 +279,53 @@ def quote_content(label: str, text: str) -> str                  # source text a
 
 ## C10: Agent Core (`app/agent/`)
 
+*Updated by U4 Code Generation (carry-back from U4 `business-logic-model.md` section 1).*
+
 ```python
-class ToolRegistry:
-    def register(self, name: str, args_model: type[BaseModel], result_model: type[BaseModel],
-                 fn: Callable[[ToolContext, BaseModel], BaseModel], description: str) -> None
-    def declarations(self, allowed: set[str]) -> list[ToolDeclaration]   # generated from args_model schema
-    def call(self, name: str, raw_args: dict, ctx: ToolContext) -> ToolResult
-        # validates raw_args; invalid args or exceptions become ToolResult(error=...) for the model
+class ToolRegistry:                       # built once from ToolSpec(name, description, args_model,
+    def __init__(self, specs: Collection[ToolSpec]) -> None   #  fn, progress); tools/build_registry()
+    def declarations(self, allowed: Collection[str]) -> list[ToolDeclaration]  # from model_json_schema()
+    def call(self, name: str, raw_args: Any, ctx: ToolContext,
+             allowed: Collection[str] | None = None) -> ToolOutcome
+        # never raises for bad arguments or tool failures: ToolOutcome(content={"error": ...});
+        # only ModelUnavailableError / ModelOutputError propagate
 
 class AgentRunner:
+    def __init__(self, registry: ToolRegistry, keep_recent: int = KEEP_RECENT_TOOL_RESULTS) -> None
     def run(self, profile: AgentProfile, ctx: ToolContext, user_message: str,
             on_progress: Callable[[str], None]) -> AgentOutput
-        # loop until final text or caps; AgentOutput(text, retrieved_passage_ids, steps, stopped_reason)
+        # AgentOutput(text, stop_reason: final_answer | final_after_cap, run: RunState);
+        # raises AgentStopped when the caps are reached and the final turn gives no text
 
 class CitationValidator:
-    def validate(self, text: str, retrieved: dict[int, RetrievedPassage]) -> CitedOutput
-        # CitedOutput(markdown with markers replaced by note-level citations, citations, uncited_sections)
-        # raises UngroundedOutput if a required section has no valid citation
+    def validate(self, text: str, retrieved: Mapping[int, int],      # passage ID -> source ID
+                 allowed_conflicts: Collection[int] = (),
+                 lecture_numbers: Mapping[int, int] | None = None) -> CitedOutput
+        # CitedOutput(sections, dropped_sections, uncited_items, placed_conflicts);
+        # raises UngroundedOutput when no section keeps a valid citation
 
-@dataclass
+@dataclass(frozen=True)
 class AgentProfile:            # "guide" | "chat" | "analyze_course"
-    name: str; system_prompt: str; allowed_tools: set[str]; max_steps: int; max_tool_calls: int
+    name: str; system_prompt: str; allowed_tools: frozenset[str]; max_steps: int
+    max_tool_calls: int; final_turn_on_cap: bool; time_budget_seconds: float | None = None
+def guide_profile(lecture_count: int | None, time_budget_seconds: float | None) -> AgentProfile
+CHAT_PROFILE: AgentProfile; ANALYZE_COURSE_PROFILE: AgentProfile
 
 @dataclass
-class ToolContext:             # injected by the loop, never from the model
-    course_id: int; viewer_role: CourseRole; session: Session; scope_lecture_ids: list[int] | None
+class ToolContext:             # built by code, never from the model
+    acting: CourseContext      # an in-memory course student who uploaded nothing (BR-U4-2.2)
+    session: Session; model: ModelClient; clock: Clock
+    scope_lecture_ids: tuple[int, ...] | None; scope_label: str; has_schedule: bool
+    thin_threshold: int; lecture_labels: dict[int, tuple[int, str]]; run: RunState
 
-# Tools: (args model) -> result model
-get_course_outline(GetOutlineArgs) -> CourseOutlineResult
-list_sources_for_lecture(ListSourcesArgs(lecture_id)) -> SourceListResult
-retrieve_passages(RetrieveArgs(query, lecture_ids?, top_k?)) -> PassageListResult
-compare_passages(CompareArgs(topic, passage_ids)) -> ComparisonResult
-find_coverage_gaps(CoverageArgs(lecture_ids)) -> CoverageGapResult
-get_source_weights(WeightsArgs(source_ids)) -> SourceWeightResult
-get_resolved_conflicts(ResolvedArgs(lecture_ids?)) -> ResolvedConflictResult
+# Tools: (args model) -> result model; passage and conflict IDs are shown as markers P12, C4
+get_course_outline() -> OutlineResult
+list_sources_for_lecture(lecture_id) -> ListSourcesResult
+retrieve_passages(query, lecture_ids?, top_k?) -> RetrieveResult
+compare_passages(topic, passage_ids, lecture_id?) -> CompareResult
+find_coverage_gaps() -> CoverageReport
+get_source_weights(source_ids) -> WeightsResult
+get_resolved_conflicts(lecture_ids?) -> ResolvedResult
 ```
 
 ## C11: Conflicts (`app/conflicts/`)
@@ -336,14 +349,26 @@ def label_versions(versions: list[VersionSupport], decision: MajorityDecision) -
 
 ## C12: Study Guides (`app/guides/`)
 
+*Updated by U4 Code Generation.*
+
 ```python
 class GuideService:
-    def start_generation(self, ctx: CourseContext, scope: GuideScope) -> Job
-    def generate(self, course_id: int, scope: GuideScope, requester_id: int, job_id: int) -> GuideVersion
-        # runs the "guide" profile, validates citations, saves a new version
-    def list_guides(self, ctx: CourseContext) -> list[GuideSummary]       # grouped by exam
-    def get_version(self, ctx: CourseContext, version_id: int) -> GuideVersionView
-    def compare_versions(self, ctx: CourseContext, a_id: int, b_id: int) -> VersionDiff
+    def start_generation(self, ctx: CourseContext, choice: GuideScopeChoice) -> GenerationStart
+        # GenerationStart(guide_id, job_id, already_running) or GenerationStart(empty_scope=report)
+    def regenerate(self, ctx: CourseContext, guide_id: int) -> GenerationStart
+    def generate(self, course_id: int, requester_id: int, choice: GuideScopeChoice, key: str,
+                 job_id: int) -> str                                   # job work: "guide_version:<id>"
+    def list_guides(self, ctx: CourseContext) -> list[GuideGroup]      # grouped by exam, range, whole
+    def get_version(self, ctx: CourseContext, guide_id: int, version_id: int) -> GuideVersionView
+    def latest_version_id(self, ctx: CourseContext, guide_id: int) -> int
+    def compare_versions(self, ctx: CourseContext, guide_id: int, older_id: int | None = None,
+                         newer_id: int | None = None) -> VersionDiff
+    def delete_version(self, ctx: CourseContext, guide_id: int, version_id: int
+                       ) -> tuple[int, int | None]                     # course instructors
+    def delete_guide(self, ctx: CourseContext, guide_id: int) -> int  # course instructors
+
+def clear_guide_citations(session: Session, source_ids: Iterable[int]) -> None
+    # called by U2's remove_source_rows after U3's remove_trust_rows (BR-U4-9.1)
 ```
 
 ## C13: Coverage and Course Analysis (`app/coverage/`)
@@ -356,9 +381,12 @@ class CoverageService:
     def analyze(self, course_id: int, requester_id: int, job_id: int) -> AnalysisSummary
         # runs the "analyze_course" profile per lecture
 
-# gaps.py (pure, property-testable)
+# gaps.py (pure, property-testable; built by U4)
 def find_coverage_gaps(lectures: list[tuple[int, str]], note_counts: dict[int, int],
-                       thin_threshold: int = 2) -> list[CoverageGap]
+                       thin_threshold: int = 2) -> list[CoverageGap]   # threshold from THIN_THRESHOLD
+# report.py (U4): build_report(...) -> CoverageReport; app/agent/tools/coverage.py:
+def compute_coverage(session, clock, course_id, has_schedule, lecture_labels,
+                     thin_threshold) -> CoverageReport
 ```
 
 ## C14: Cited Chat (`app/chat/`)

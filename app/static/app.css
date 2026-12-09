@@ -73,3 +73,16 @@
 .trust-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .trust-controls form { margin: 0; }
 .conflict-card blockquote { margin: 0.25rem 0; }
+
+/* U4 study guides */
+.guide-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.guide-actions form { margin: 0; }
+.guide-paragraph p, .guide-section li p { display: inline; }
+.cite { font-size: 0.8em; vertical-align: super; text-decoration: none; }
+.guide-disagreement { border: 2px solid #8a5a00; border-radius: 0.5rem; padding: 0.75rem 1rem; margin: 1rem 0; }
+.guide-disagreement h4 { margin-top: 0; }
+.guide-version { border-left: 3px solid #cccccc; padding-left: 0.75rem; margin-bottom: 0.75rem; }
+.guide-version blockquote { margin: 0.25rem 0; }
+.guide-sources { font-size: 0.9em; }
+.diff-added { background: #e8f5e9; }
+.diff-removed { background: #fdecea; }

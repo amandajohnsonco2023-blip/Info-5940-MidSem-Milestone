@@ -135,6 +135,7 @@ Where a clarification answer replaces an earlier answer, the clarification wins 
 - **FR-7.3** The guide is organized by topic, or by lecture then topic when a schedule exists. It:
   - **merges** overlapping content into one section per topic
   - **cites** the source of every claim at **note level** (note title and uploader display or "Anonymous classmate"). The citation links to the full note (Q14: A).
+  - **every section cites at least one source**; a section with no valid citation is left out, and the guide says how many were left out. A paragraph or bullet without a citation inside a cited section is marked "No source" (U4 Functional Design Q7: A and clarification 1: A).
   - **flags disagreements** (FR-8)
   - **reports coverage gaps**: lectures in scope with no tagged notes ("missing") or fewer than a threshold ("thin"). This is skipped when the course has no schedule (FR-3.5).
   - states when no endorsements exist (FR-5.4)

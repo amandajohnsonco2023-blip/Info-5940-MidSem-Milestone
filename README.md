@@ -100,6 +100,13 @@ New keys start on Google's free tier, which is enough for a demo. The free tier 
 - **Uploads:** `.md`, `.txt` (UTF-8) and typed `.pdf` files up to 5 MB and about 250,000 characters. Students choose "Anonymous classmate" (the default) or their name; course instructors' uploads are Instructor material with their name. After upload, Margins indexes the note and suggests up to two lectures to tag.
 - **Known limitations:** when a site lists dated lectures without numbers, Margins numbers them by date, so a lecture inserted mid-semester shifts later numbers on Refresh; Refresh replaces all website sources; duplicate detection between website PDFs and instructor uploads only catches identical text; pages that need JavaScript may show no schedule.
 
+### Study guides (unit U4)
+
+- **Generate:** open a course's **Guides** tab and choose an exam or a lecture range (or "Whole course (by topic)" when the course has no schedule). The agent reads the outline, searches the notes, compares sources on the same topic and writes the guide; the progress panel shows each step, and the page opens the new version when it finishes. Every member of the course shares the same guide for a scope; **Regenerate** adds a version, and **Compare with previous** shows what changed.
+- **Reading a guide:** every line ends with numbered citations that open the note. A line marked **No source** is not backed by a note, and sections with no source are left out (the guide says how many). Disagreements between sources are shown with every version and its sources; coverage gaps list lectures with no notes or fewer than `THIN_THRESHOLD` notes (default 2).
+- **Settings:** `GUIDE_TIME_BUDGET_SECONDS` (default 150) limits how long the agent works before writing; `GEMINI_TIMEOUT_SECONDS` is now 60 by default because a guide is a long answer.
+- **Deleting:** course instructors can delete a version or a whole guide.
+
 ### When a unit changes the database
 
 Margins creates its tables at startup and has no migration tool. New tables (such as U2's `sources`, `source_lecture_tags` and `passages`) are added to an existing database automatically. When a unit changes an existing table, stop the app, delete the database and start again (then run `uv run seed-demo` again if you want the demo data):

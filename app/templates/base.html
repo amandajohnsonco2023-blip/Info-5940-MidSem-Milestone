@@ -45,6 +45,7 @@
         <ul>
           <li><a href="/courses/{{ course_ctx.course.id }}" data-testid="course-nav-outline-link">Outline</a></li>
           <li><a href="/courses/{{ course_ctx.course.id }}/notes" data-testid="course-nav-notes-link">Notes</a></li>
+          <li><a href="/courses/{{ course_ctx.course.id }}/guides" data-testid="course-nav-guides-link">Guides</a></li>
           <li><a href="/courses/{{ course_ctx.course.id }}/sources/new" data-testid="course-nav-upload-link">Upload</a></li>
           {% if course_ctx.is_course_instructor %}
             <li><a href="/courses/{{ course_ctx.course.id }}/settings" data-testid="course-nav-settings-link">Settings</a></li>

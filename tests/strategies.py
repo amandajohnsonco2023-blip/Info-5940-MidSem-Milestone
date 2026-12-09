@@ -530,3 +530,137 @@ def version_supports(draw) -> list[VersionSupport]:
 
 topics = st.text(st.characters(codec="utf-8", exclude_categories=("Cs",)), min_size=1,
                  max_size=60)
+
+
+# --- U4: agent core and study guides (business-rules 13; PBT-07) -------------------------------
+
+from dataclasses import dataclass as _dataclass  # noqa: E402
+
+from app.agent.messages import ToolRecord, ToolRound  # noqa: E402
+from app.guides.scopes import GuideScopeChoice  # noqa: E402
+from app.llm.types import Message, ToolCall  # noqa: E402
+
+
+@st.composite
+def lecture_counts(draw):
+    """Lectures (unique IDs, titles) in order, note counts (some lectures missing from the
+    map) and a threshold of at least 1 (BR-U4-7.1)."""
+    ids = draw(st.lists(st.integers(1, 500), unique=True, max_size=30))
+    lectures = [(i, f"Lecture title {i}") for i in ids]
+    counts = {i: draw(st.integers(0, 10)) for i in ids if draw(st.booleans())}
+    return lectures, counts, draw(st.integers(1, 6))
+
+
+guide_scopes = st.one_of(
+    st.builds(GuideScopeChoice.exam, st.integers(1, 10_000)),
+    st.builds(GuideScopeChoice.range, st.integers(1, 200), st.integers(1, 200)),
+    st.just(GuideScopeChoice.whole()),
+)
+
+# Citation cases: passages 1-20 are retrieved (sources 1-6); 100-120 are not. Conflicts 1-3 are
+# allowed; 50-52 are not.
+RETRIEVED_IDS = range(1, 21)
+INVALID_PASSAGES = range(100, 121)
+ALLOWED_CONFLICTS = (1, 2, 3)
+INVALID_CONFLICTS = (50, 51, 52)
+_WORDS = ("alpha", "beta", "gamma", "delta", "trees", "graphs", "loops", "proofs", "sets")
+
+
+@_dataclass(frozen=True)
+class TextBlock:
+    item: bool  # list item, else paragraph
+    words: str
+    groups: tuple[tuple[int, ...], ...]  # marker groups of passage IDs
+
+
+@_dataclass(frozen=True)
+class ConflictLine:
+    ids: tuple[int, ...]
+
+
+@_dataclass(frozen=True)
+class CitationCase:
+    """A generated guide (all headings level 2, unique titles) and the facts to check it."""
+
+    sections: tuple[tuple[str, tuple[TextBlock | ConflictLine, ...]], ...]
+    retrieved: dict[int, int]
+    allowed: tuple[int, ...]
+
+    def render(self, include_invalid: bool = True, glue_conflicts: bool = False) -> str:
+        """`glue_conflicts` writes each disagreement line directly under the line above, with
+        no blank line, which Markdown joins into that block (live CP4 finding)."""
+        parts: list[str] = []
+        for title, blocks in self.sections:
+            parts.append(f"## {title}")
+            previous_item = False
+            for block in blocks:
+                if isinstance(block, ConflictLine):
+                    ids = [i for i in block.ids if include_invalid or i in self.allowed]
+                    text = "".join(f"[C{i}]" for i in ids)
+                    previous_item = False
+                    if text and glue_conflicts:
+                        parts[-1] += f"\n{text}"
+                    elif text:
+                        parts.append(text)
+                    continue
+                markers = ""
+                for group in block.groups:
+                    ids = [i for i in group if include_invalid or i in self.retrieved]
+                    if ids:
+                        markers += " [" + ", ".join(f"P{i}" for i in ids) + "]"
+                line = f"{block.words}{markers}."
+                if block.item:
+                    # consecutive items form one list: no blank line between them
+                    if previous_item:
+                        parts[-1] += f"\n- {line}"
+                    else:
+                        parts.append(f"- {line}")
+                else:
+                    parts.append(line)
+                previous_item = block.item
+        return "\n\n".join(parts) + "\n"
+
+
+@st.composite
+def citation_cases(draw) -> CitationCase:
+    retrieved = {p: draw(st.integers(1, 6)) for p in RETRIEVED_IDS}
+    passage = st.one_of(st.sampled_from(list(RETRIEVED_IDS)),
+                        st.sampled_from(list(INVALID_PASSAGES)))
+    text_block = st.builds(
+        TextBlock, st.booleans(),
+        st.lists(st.sampled_from(_WORDS), min_size=1, max_size=6).map(" ".join),
+        st.lists(st.lists(passage, min_size=1, max_size=3).map(tuple), max_size=2).map(tuple))
+    conflict_line = st.builds(ConflictLine, st.lists(
+        st.sampled_from(ALLOWED_CONFLICTS + INVALID_CONFLICTS), min_size=1, max_size=2).map(tuple))
+    blocks = st.lists(st.one_of(text_block, text_block, conflict_line), max_size=5).map(tuple)
+    count = draw(st.integers(1, 6))
+    sections = tuple((f"Topic {i + 1}", draw(blocks)) for i in range(count))
+    return CitationCase(sections, retrieved, ALLOWED_CONFLICTS)
+
+
+# Agent message histories (NFR Design AP1).
+@st.composite
+def tool_histories(draw):
+    """Model turns with tool calls, each followed by its tool round. Retrieval results reuse
+    markers P1-P15, so passages repeat across calls; each marker always has the same text."""
+    history: list = []
+    index = 0
+    for turn in range(draw(st.integers(0, 14))):
+        calls, records = [], []
+        for _ in range(draw(st.integers(1, 3))):
+            index += 1
+            call_id = f"call-{index}"
+            if draw(st.booleans()):
+                markers = draw(st.lists(st.integers(1, 15), unique=True, max_size=5))
+                content = {"passages": [
+                    {"marker": f"P{m}", "source_title": f"Note {m % 4}", "text": f"text of P{m}"}
+                    for m in markers]}
+                name = "retrieve_passages"
+            else:
+                content = {"sources": [{"source_id": draw(st.integers(1, 9))}]}
+                name = "get_source_weights"
+            calls.append(ToolCall(call_id, name, {}, signature=f"sig-{turn}".encode()))
+            records.append(ToolRecord(index, call_id, name, content))
+        history.append(Message(role="model", tool_calls=tuple(calls)))
+        history.append(ToolRound(tuple(records)))
+    return history

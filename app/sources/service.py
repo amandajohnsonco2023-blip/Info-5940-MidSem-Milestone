@@ -18,6 +18,7 @@ from app.courses.models import CourseContext, Lecture
 from app.courses.structure import CourseStructureService
 from app.errors import NotFound, PermissionDenied, ValidationFailed
 from app.forms import parse_form
+from app.guides.cleanup import clear_guide_citations  # U4
 from app.ingestion.models import Passage
 from app.ingestion.parsing import ParsedFile, ParseError, parse_file
 from app.ingestion.service import (
@@ -70,12 +71,13 @@ def remove_source_rows(session: Session, source_ids: Iterable[int]) -> None:
     """The single row-removal step for sources (BR-U2-8.2, 8.5). Does not commit.
 
     Extension point (BR-U2-8.3): U3 adds its upvotes, flags, endorsements and agreement
-    records here, and U4 its citation handling, inside the same transaction.
+    records here, and U4 clears guide citations, inside the same transaction.
     """
     ids = list(source_ids)
     if not ids:
         return
     remove_trust_rows(session, ids)  # U3 (BR-U3-9.1): before the rows they point at
+    clear_guide_citations(session, ids)  # U4 (BR-U4-9.1): saved guides show "(removed note)"
     session.exec(delete(SourceLectureTag).where(col(SourceLectureTag.source_id).in_(ids)))
     session.exec(delete(Passage).where(col(Passage.source_id).in_(ids)))
     session.exec(delete(Source).where(col(Source.id).in_(ids)))

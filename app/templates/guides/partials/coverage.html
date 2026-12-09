@@ -1,0 +1,18 @@
+{# Coverage gaps (frontend-components 5.4). `coverage` is a CoverageReport. #}
+<section class="guide-coverage" data-testid="guide-coverage">
+  <h2>Coverage gaps</h2>
+  {% if coverage.summary %}
+    <p data-testid="guide-coverage-summary">{{ coverage.summary }}</p>
+  {% else %}
+    {% for title, entries, testid in [("Missing", coverage.missing, "guide-coverage-missing"), ("Thin", coverage.thin, "guide-coverage-thin")] %}
+      {% if entries %}
+        <h3>{{ title }}</h3>
+        <ul data-testid="{{ testid }}">
+          {% for gap in entries %}
+            <li><a href="/courses/{{ course_ctx.course.id }}/lectures/{{ gap.lecture_id }}" data-testid="guide-coverage-lecture-link">{{ gap.label }}</a> ({{ gap.count_text }})</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+</section>

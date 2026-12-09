@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Delete{% endblock %}
+{% block content %}
+<h1>{{ "Delete guide" if what == "guide" else "Delete version" }}</h1>
+<p data-testid="guide-delete-message">{{ message }}</p>
+<form method="post" action="{{ action }}" data-testid="guide-delete-form">
+  <button type="submit" class="secondary" data-testid="guide-delete-confirm-button">Delete</button>
+  <a href="/courses/{{ course_ctx.course.id }}/guides/{{ v.guide_id }}/versions/{{ v.version_id }}" data-testid="guide-delete-cancel-link">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Generating a study guide{% endblock %}
+{% block content %}
+<h1>Generating a study guide</h1>
+{% include "guides/partials/progress_status.html" %}
+{% if latest_version_id %}
+  <p><a href="/courses/{{ course_ctx.course.id }}/guides/{{ guide_id }}/versions/{{ latest_version_id }}" data-testid="guide-progress-latest-link">View the latest saved version</a></p>
+{% endif %}
+{% endblock %}

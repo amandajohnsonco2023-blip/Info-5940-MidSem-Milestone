@@ -81,3 +81,38 @@ U3_PURE_MODULES = [
 def test_u3_pure_module_has_no_framework_or_network_imports(module):
     for name in imported_modules(ROOT / module):
         assert not name.startswith(U2_FORBIDDEN), f"{module} imports {name}"
+
+
+# U4 pure modules (plan Step 3): same rule as U2's and U3's.
+U4_PURE_MODULES = [
+    "app/coverage/gaps.py",
+    "app/coverage/report.py",
+    "app/agent/limits.py",
+    "app/agent/errors.py",
+    "app/agent/progress.py",
+    "app/agent/citations.py",
+    "app/agent/messages.py",
+    "app/guides/scopes.py",
+    "app/guides/document.py",
+    "app/guides/compare.py",
+    "app/guides/assembly.py",
+]
+
+
+@pytest.mark.parametrize("module", U4_PURE_MODULES)
+def test_u4_pure_module_has_no_framework_or_network_imports(module):
+    for name in imported_modules(ROOT / module):
+        assert not name.startswith(U2_FORBIDDEN), f"{module} imports {name}"
+
+
+def test_gaps_imports_nothing_from_the_app():
+    """U4-MAINT-1: gaps.py is shared with U5 and the evaluation script."""
+    assert not any(n.startswith("app") for n in imported_modules(ROOT / "app/coverage/gaps.py"))
+
+
+@pytest.mark.parametrize("package", ["app/agent", "app/guides", "app/coverage"])
+def test_u4_never_imports_the_gemini_sdk(package):
+    """U4-MAINT-1: only app/llm/ talks to Gemini."""
+    for path in (ROOT / package).rglob("*.py"):
+        for name in imported_modules(path):
+            assert not name.startswith("google"), f"{path} imports {name}"

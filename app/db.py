@@ -18,6 +18,7 @@ MODEL_MODULES = [
     "app.ingestion.models",  # U2
     "app.trust.models",  # U3
     "app.conflicts.models",  # U3
+    "app.guides.models",  # U4
 ]
 
 SessionFactory = Callable[[], Session]

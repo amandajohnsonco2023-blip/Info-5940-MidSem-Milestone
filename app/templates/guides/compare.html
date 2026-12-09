@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Compare guide versions{% endblock %}
+{% block content %}
+{% set base = "/courses/" ~ course_ctx.course.id ~ "/guides/" ~ guide_id %}
+<h1>Compare versions</h1>
+<form method="get" action="{{ base }}/compare" data-testid="guide-compare-form">
+  <label for="older">Older</label>
+  <select id="older" name="older" data-testid="guide-compare-older">
+    {% for ref in versions %}<option value="{{ ref.id }}" {% if ref.id == diff.older.id %}selected{% endif %}>Version {{ ref.number }}</option>{% endfor %}
+  </select>
+  <label for="newer">Newer</label>
+  <select id="newer" name="newer" data-testid="guide-compare-newer">
+    {% for ref in versions %}<option value="{{ ref.id }}" {% if ref.id == diff.newer.id %}selected{% endif %}>Version {{ ref.number }}</option>{% endfor %}
+  </select>
+  <button type="submit" data-testid="guide-compare-button">Compare</button>
+</form>
+<p><a href="{{ base }}/versions/{{ diff.newer.id }}" data-testid="guide-compare-back-link">Back to version {{ diff.newer.number }}</a></p>
+<p class="muted">Version {{ diff.older.number }} compared with version {{ diff.newer.number }}.</p>
+{% if diff.empty %}
+  <p data-testid="guide-compare-empty">No changes between these versions.</p>
+{% else %}
+  {% if diff.added %}
+    <h2>Added sections</h2>
+    <ul data-testid="guide-compare-added">{% for path in diff.added %}<li class="diff-added">+ {{ path|join(" › ") }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if diff.removed %}
+    <h2>Removed sections</h2>
+    <ul data-testid="guide-compare-removed">{% for path in diff.removed %}<li class="diff-removed">&minus; {{ path|join(" › ") }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if diff.changed %}
+    <h2>Changed sections</h2>
+    {% for change in diff.changed %}
+      <section data-testid="guide-compare-changed">
+        <h3>{{ change.heading_path|join(" › ") }}</h3>
+        <pre>{% for kind, line in change.lines %}{% if kind == "added" %}+ {% elif kind == "removed" %}&minus; {% else %}  {% endif %}{{ line }}
+{% endfor %}</pre>
+      </section>
+    {% endfor %}
+  {% endif %}
+{% endif %}
+{% endblock %}

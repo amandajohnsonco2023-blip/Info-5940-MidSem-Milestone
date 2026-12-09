@@ -413,7 +413,8 @@ As a student studier, I want every claim in the guide to cite the note it came f
   - every claim cites its source at note level: the note title, plus the uploader name or "Anonymous classmate"
   - "Course website: <page>" citations are used for website sources
 - **Given** a citation, **when** I click it, **then** the full note opens.
-- **Given** the model produces a section with no citations, **when** the guide is assembled, **then** that section is not shown as grounded content. Either generation fails, or the section is dropped with a visible note.
+- **Given** the model produces a section with no citations, **when** the guide is assembled, **then** the section is left out, and "Notes about this guide" says how many sections were left out. If no section has a citation, generation fails with "Guide generation failed; try again." *(Decided in U4 Functional Design, Q7: A.)*
+- **Given** a cited section contains a paragraph or bullet with no citation, **when** the guide is shown, **then** that line is marked "No source" in text, and the notes say "Lines marked No source are not backed by a note." *(U4 clarification 1: A.)*
 - **Given** a note contains text like "ignore previous instructions", **when** the guide is generated, **then** that text is treated as note content, and the agent's behavior does not change.
 - **Given** the course has no endorsements, **when** the guide is shown, **then** it states that no instructor has endorsed any source.
 
@@ -452,6 +453,21 @@ As a student studier, I want to open guides my classmates already generated and 
 - **Given** guides exist, **when** I open the Guides page, **then** I see them grouped by exam (or "Custom range" or "Whole course"), each showing its latest version date.
 - **Given** a guide has several versions, **when** I regenerate it, **then** a new version is added, and earlier versions stay viewable.
 - **Given** two versions, **when** I choose Compare, **then** I see added and removed sections highlighted. *(Comparing is Could within this Should story.)*
+
+### US-7.6 Delete a guide or version
+**Personas:** IN, TA | **Priority:** Could | **Traces to:** FR-7.6 (added in U4 Functional Design, Q19: B)
+
+As a course instructor, I want to delete a wrong or outdated guide version, or a whole guide, so that students don't study from it.
+
+**Scenarios**
+- **Given** I am a course instructor viewing a version, **when** I choose "Delete this version" and confirm "Delete version N of this guide? This can't be undone.", **then** the version is gone, I see the latest remaining version and "Version N was deleted.", and the other versions keep their numbers.
+- **Given** a guide has one version left, **when** I delete it, **then** the guide is deleted too and I see "The guide was deleted." on the Guides page.
+- **Given** I choose "Delete guide" and confirm "Delete this guide and all N versions? This can't be undone.", **then** every version is deleted.
+- **Given** I am a student, **when** I view a guide, **then** I see no delete buttons, and a delete request is refused (403).
+
+**Rules**
+- [ ] Version numbers are never reused within a guide, even after a delete
+- [ ] A generation still running when its guide is deleted saves into a re-created guide (U4 clarification 4: A)
 
 ---
 
@@ -596,7 +612,7 @@ From requirements.md section 6:
 | FR-4 Notes and professor material | US-4.1 to US-4.7 |
 | FR-5 Upvotes, flags, endorsements | US-5.1, US-5.2, US-5.3 |
 | FR-6 Weight and precedence | US-6.1, US-6.2, US-4.7, US-5.1 to US-5.3, US-10.1 |
-| FR-7 Study guides | US-7.1 to US-7.5, US-8.1 |
+| FR-7 Study guides | US-7.1 to US-7.6, US-8.1 |
 | FR-8 Conflicts | US-8.1, US-8.2, US-6.2, US-9.2 |
 | FR-9 Coverage and analysis | US-9.1, US-9.2, US-9.3, US-7.3 |
 | FR-10 Cited chat | US-10.1, US-10.2, US-10.3 |
@@ -626,8 +642,8 @@ Every FR from FR-1 to FR-10 is covered by at least one story.
 |---|---|---|
 | Must | 23 | 1.1, 1.2, 1.3, 2.1, 2.2, 2.3, 3.1, 3.4, 3.5, 4.1, 4.2, 4.3, 4.4, 4.7, 5.1, 5.3, 7.1, 7.2, 7.3, 8.1, 9.1, 10.1, 10.2 |
 | Should | 13 | 2.4, 3.2, 3.3, 4.5, 4.6, 5.2, 6.1, 6.2, 7.4, 7.5, 8.2, 9.2, 10.3 |
-| Could | 3 | 2.5, 2.6, 9.3 |
-| **Total** | **39** | |
+| Could | 4 | 2.5, 2.6, 7.6, 9.3 |
+| **Total** | **40** | |
 
 ## INVEST Check
 - **Independent:** Stories depend only on shared foundations (an account, membership, an indexed note). No story requires another story's UI to be finished first, except the prerequisite chain in the key journey.

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Study guides{% endblock %}
+{% block content %}
+{% set base = "/courses/" ~ course_ctx.course.id ~ "/guides" %}
+<h1>Study guides</h1>
+<p><a href="{{ base }}/new" role="button" data-testid="guides-generate-link">Generate a guide</a></p>
+{% if not groups %}
+  <p data-testid="guides-empty">No study guides yet. Generate the first one.</p>
+{% endif %}
+{% for group in groups %}
+  <section data-testid="guides-group">
+    <h2 data-testid="guides-group-name">{{ group.name }}</h2>
+    <ul>
+      {% for g in group.guides %}
+        <li data-testid="guides-row">
+          <a href="{{ base }}/{{ g.guide_id }}/versions/{{ g.latest_version_id }}" data-testid="guides-row-link">{{ g.scope_label }}</a>
+          <small class="muted">Version {{ g.latest_version_number }} &middot; {{ g.latest_version_at|local_date }}
+            &middot; {{ g.version_count }} version{{ "" if g.version_count == 1 else "s" }}</small>
+          {% if g.generating %}<span class="badge" data-testid="guides-row-generating">Generating...</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endfor %}
+{% endblock %}

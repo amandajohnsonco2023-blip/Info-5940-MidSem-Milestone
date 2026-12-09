@@ -1,0 +1,21 @@
+{# Polls while the job runs; on success the route answers with HX-Redirect (Q24: A). #}
+{% set base = "/courses/" ~ course_ctx.course.id ~ "/guides/" ~ guide_id %}
+{% if not job.is_final %}
+<div class="job-status" id="guide-progress" aria-busy="true" data-testid="guide-progress"
+     hx-get="{{ base }}/progress/status?job={{ job.job_id }}" hx-trigger="every 1.5s" hx-swap="outerHTML">
+  <progress aria-label="In progress"></progress>
+  <p aria-live="polite" data-testid="guide-progress-message">{{ job.message }}</p>
+</div>
+{% elif job.status.value == "failed" %}
+<div class="job-status" id="guide-progress" data-testid="guide-progress">
+  <p class="form-error" role="alert" data-testid="guide-progress-message">{{ failed_message }}</p>
+  <form method="post" action="{{ base }}/regenerate" data-testid="guide-try-again-form">
+    <button type="submit" data-testid="guide-try-again-button">Try again</button>
+  </form>
+</div>
+{% else %}
+<div class="job-status" id="guide-progress" data-testid="guide-progress">
+  <p data-testid="guide-progress-message">Done</p>
+  <p><a href="/courses/{{ course_ctx.course.id }}/guides" data-testid="guide-progress-guides-link">Go to study guides</a></p>
+</div>
+{% endif %}

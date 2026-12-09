@@ -30,8 +30,13 @@ class Settings(BaseSettings):
     # U2 NFR requirements (tech-stack-decisions.md section 2). Changing the dimension means
     # re-indexing every source.
     gemini_embedding_dim: Literal[768, 1536, 3072] = 3072
-    gemini_timeout_seconds: int = Field(default=30, ge=5, le=120)
+    # U4-REL-2: 60 s (was 30) so the agent's final writing turn has room.
+    gemini_timeout_seconds: int = Field(default=60, ge=5, le=120)
     gemini_embed_timeout_seconds: int = Field(default=20, ge=5, le=120)
+
+    # U4 (tech-stack-decisions.md section 2.1). THIN_THRESHOLD is shared with U5's coverage view.
+    thin_threshold: int = Field(default=2, ge=1)
+    guide_time_budget_seconds: int = Field(default=150, ge=30, le=600)
 
     @field_validator("gemini_embedding_dim", mode="before")
     @classmethod
