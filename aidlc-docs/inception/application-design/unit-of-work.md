@@ -16,7 +16,7 @@ Margins is one FastAPI application (a modular monolith). A **unit of work** here
 |---|---|---|---|---|---|
 | 1 | **U1 Platform and Access** | C1 Web Shell and Auth, C2 Accounts, C3 Courses and Membership, C15 Jobs and Progress | 10 (7 / 1 / 2) | Amanda Johnson | Yes (auth, sessions) |
 | 2 | **U2 Content Ingestion** | C5 Sources, C6 Ingestion Pipeline, C4 Course Site Import, **C9 Model Client** | 11 (7 / 4 / 0) | Namra Shah | Yes (uploads, safe fetching, Gemini client) |
-| 3 | **U3 Trust and Retrieval** | C7 Trust and Weighting, C8 Retrieval, C11 Conflicts | 7 (3 / 4 / 0) | TBD | No |
+| 3 | **U3 Trust and Retrieval** | C7 Trust and Weighting, C8 Retrieval, C11 Conflicts | 7 (3 / 4 / 0) | Nancy Khosla | No |
 | 4 | **U4 Agent Core and Study Guides** | C10 Agent Core, C12 Study Guides, **`gaps.py` from C13** | 5 (3 / 2 / 0) | TBD | Yes (agent) |
 | 5 | **U5 Chat, Coverage and Evaluation** | C14 Cited Chat, C13 Coverage and Course Analysis (except `gaps.py`), C16 Evaluation Harness | 6 (3 / 2 / 1) | TBD | Yes (chat uses the agent) |
 | | **Total** | 16 components | **39 (23 / 13 / 3)** | | |
@@ -91,7 +91,7 @@ Every component belongs to exactly one unit, with one documented split: C13's pu
 
 ---
 
-### U3: Trust and Retrieval (build order 3)
+### U3: Trust and Retrieval (build order 3; owner: Nancy Khosla)
 **Goal:** decide how much to trust each source, find the best passages, and decide conflicts.
 
 **Components:** C7 Trust and Weighting, C8 Retrieval, C11 Conflicts

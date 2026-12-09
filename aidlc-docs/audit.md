@@ -2028,3 +2028,19 @@ MS Office 365
 **Context**: CONSTRUCTION - U2 complete, pull request for CP2
 
 ---
+
+## Functional Design (U3) - Driver Named; Stage Start on the U2 Branch
+**Timestamp**: 2026-12-09T01:57:00Z
+**User Input**: "ok so the plans changed and namra did U2 and i have to do u3" / "is u1 in main" / (attached a zip of branch unit/u2-content-ingestion)
+**AI Response**: "Recorded Nancy Khosla as U3 owner and driver in aidlc-state.md and unit-of-work.md. Started U3 Functional Design from branch unit/u2-content-ingestion, because U2's pull request is not merged yet (U2 driver Namra Shah suggested starting from the U2 branch; this departs from the integration rule that the next unit starts after the previous merge, so the U3 branch is to be rebased onto main after CP2). Analyzed unit-of-work.md (U3), the story map, components.md and component-methods.md (C7, C8, C11), services.md Flow E, requirements.md (FR-5, FR-6, FR-8, A3), stories.md, U2 functional design and code-summary.md section 7 (open items for U3), and U2 code (Source.weight default 1.0, IndexingStatus.indexed, remove_source_rows, present_source, vectors.unpack_vector, EmbedTask.query). Created construction/plans/u3-trust-and-retrieval-functional-design-plan.md with 24 questions. NFR stages skipped for U3 per unit-of-work.md."
+**Context**: CONSTRUCTION - Functional Design (U3), Steps 1-4
+
+---
+
+## Functional Design (U3) - Answers Filled by AI; Artifacts Generated; Approval Prompt
+**Timestamp**: 2026-12-09T02:10:00Z
+**User Input**: (none for this step; the driver had asked the AI to answer the U2 questions ("answee them for me i just wanna be done") and asked for U3 to be done the same way)
+**AI Response**: "Filled in all 24 answers with the marked recommendations, each with a reason, and noted in the plan that the AI chose them for the driver's review at approval. Generated construction/u3-trust-and-retrieval/functional-design/: domain-entities.md (Upvote, SlidesFlag, Endorsement, AgreementRecord, Conflict, ConflictVersion, ConflictResolution, plus new ConflictSupport; Source.weight; enums and value objects), business-rules.md (signals, permissions, weight formula 1.0 + 0.5U + 0.25F + 0.5E + (A - 0.5) with bounds 0.5-2.75 and instructor material 3.0, precedence, recompute and startup backfill, retrieval 0.8 similarity + 0.2 normalized weight with lecture filter and 3-per-source cap, conflict grouping limits and validation, majority and labels, agreement records replaced per conflict, resolution, effects on U2 delete/replace/refresh, messages, Testable Properties), business-logic-model.md (interface changes, flows, story traceability), frontend-components.md (trust badges and bar, ranking page, instructor Disagreements page, endpoints). Weight constants checked numerically; Mermaid validated with mmdc. PBT compliance: PBT-01 compliant (section 11 of business-rules.md, categories per property, not-tested items with rationale); PBT-02 to PBT-10 N/A at this stage. Security and Resiliency baselines disabled, skipped. Presented the completion message; waiting for explicit driver approval."
+**Context**: CONSTRUCTION - Functional Design (U3), Steps 5-7 complete; Step 8 awaiting approval
+
+---
