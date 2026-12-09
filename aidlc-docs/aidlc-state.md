@@ -43,7 +43,7 @@ Units are built one at a time by one driver (final project instructions: one AI-
 | Order | Unit | Owner (driver) | Status |
 |---|---|---|---|
 | 1 | U1 Platform and Access | Amanda Johnson | **Complete** (CP1): Functional Design, NFR Requirements, NFR Design and Code Generation approved; PR #10 reviewed and merged into `main` 2026-12-04 (284 tests, 96.08% coverage, CI passing) |
-| 2 | U2 Content Ingestion (includes C9 Model Client) | Namra Shah | **Code complete, awaiting CP2 review and merge**: Functional Design, NFR Requirements, NFR Design and Code Generation approved 2026-12-08; D10 model check passed; 680 tests, coverage 96.38%, CI passing; manual live run on CS 2110 and CS 3780. Branch `unit/u2-content-ingestion`; U1 edits need U1-owner review |
+| 2 | U2 Content Ingestion (includes C9 Model Client) | Namra Shah | **Code complete, awaiting CP2 review and merge**: Functional Design, NFR Requirements, NFR Design and Code Generation approved 2026-12-08; D10 model check passed; 681 tests, coverage 96.38%, CI passing; manual live run on CS 2110 and CS 3780. manual browser check by the driver passed 2026-12-08 (checklist A-G). Branch `unit/u2-content-ingestion`; U1 edits need U1-owner review |
 | 3 | U3 Trust and Retrieval | TBD | Not started |
 | 4 | U4 Agent Core and Study Guides (includes `gaps.py`) | TBD | Not started |
 | 5 | U5 Chat, Coverage and Evaluation | TBD | Not started |

@@ -1940,3 +1940,59 @@ MS Office 365
 **Context**: CONSTRUCTION - U2 decision change applied
 
 ---
+
+## U2 - Driver Question: What Is Left and What to Check by Hand
+**Timestamp**: 2026-12-08T22:10:02Z
+**User Input**: "so now is anything left for u2 ? also were there any frontend files or anything created that i need to check manually ?"
+**AI Response**: "Left for U2: open the pull request, U1-owner review of the U1 file edits, merge (CP2); each teammate runs it once on their own laptop with their own key. Listed the U2 frontend files (templates, U1 template edits, CSS) and gave a manual browser checklist, noting that the pages were tested through HTTP but not yet looked at in a browser by a person (assignment: read and run the code before approving)."
+**Context**: CONSTRUCTION - U2 complete, manual check guidance
+
+---
+
+## U2 - Driver Question: Frontend Check by the U4 Teammate
+**Timestamp**: 2026-12-08T22:14:15Z
+**User Input**: "my teammate is going to do u4 so he can check then frontend during that does that work ?"
+**AI Response**: "Advised that it works as an extra check but comes late: U3 is built before U4, U2 should be merged (CP2) before U3 starts, and the assignment asks to read and run code before approving. Recommended a short browser check before merging (by the driver or by the PR reviewer), with the U4 teammate's check as a second look; any problem found later is fixed through the workflow as a U2 change (design document first) and logged."
+**Context**: CONSTRUCTION - U2 complete, review planning
+
+---
+
+## U2 - Driver Request: Browser Checklist
+**Timestamp**: 2026-12-08T22:15:32Z
+**User Input**: "okay give me the list of browser checklist and i can check it"
+**AI Response**: "Gave a step-by-step browser checklist for U2 (setup with seed-demo, CS 2110 import, student upload with suggestion and tags, errors, lecture and Notes pages, anonymity from three viewpoints, name display, replace, delete, instructor material, non-member access, CS 3780 no schedule, optional pending/retry), with the expected text for each step. Results to be reported back; any problem is fixed through the workflow as a U2 change."
+**Context**: CONSTRUCTION - U2 complete, manual browser check
+
+---
+
+## U2 - Manual Browser Check Passed; Question About Where Parsed Text Is Used
+**Timestamp**: 2026-12-09T01:18:36Z
+**User Input**: "okay all of this worked but so where is the parsed text actually being used though and when will the \"merge notes\" part be created - is that done by another unit ? mine is just the uploads ?"
+**AI Response**: "Recorded that the driver ran the U2 browser checklist (sections A-G) and everything worked. Explained that U2 is the content layer: it stores each source's text, passages with embeddings, lecture tags and the outline; inside U2 the text is shown on note pages and used for lecture suggestions and duplicate detection; the passages and embeddings are what U3 retrieval searches. Merging notes into a cited study guide is U4 (C10 Agent Core, C12 Study Guides), using U3's retrieval, weights and conflict detection; U5 uses the same retrieval for cited chat and the coverage view. U2 also provides the model client every later unit uses."
+**Context**: CONSTRUCTION - U2 complete, manual check passed
+
+---
+
+## U2 - Driver Question About the Chat Feature
+**Timestamp**: 2026-12-09T01:20:23Z
+**User Input**: "there will be a querying thing chat thing right"
+**AI Response**: "Confirmed: cited chat is FR-10 (US-10.1 to US-10.3), built in U5 on U4's agent (chat profile) and U3's retrieval over U2's passages; answers cite notes, say plainly when the notes don't cover the question, and chat history is private per user."
+**Context**: CONSTRUCTION - U2 complete, scope question
+
+---
+
+## U2 - Status Check and Record Update
+**Timestamp**: 2026-12-09T01:22:31Z
+**User Input**: "okay so whats next for me ? is everything update with according to AI DLC and also is U2 done fully and also is everything accordign to the final project assignment ?"
+**AI Response**: "Checked: all U2 plan files have no unchecked boxes; main still has only U1 (U2 not merged); audit.md had uncommitted entries; aidlc-state.md said 680 tests and did not record the driver's browser check. Answered: U2 is done except the pull request, U1-owner review and merge (CP2); next steps are commit and push, open the PR, review, merge, and hand off to the U3 owner (still TBD) in a new conversation; for the final assignment, U2's share is met and the team still has U3-U5, Build and Test, the final carry-back review, the README overview and fresh-laptop run, the video and peer evaluations, due 2026-12-16."
+**Context**: CONSTRUCTION - U2 complete, status check
+
+---
+
+## U2 - Record Updated, Commit and Push
+**Timestamp**: 2026-12-09T01:22:31Z
+**User Input**: "yes update it and commit and push"
+**AI Response**: "Updated aidlc-state.md (681 tests; the driver's manual browser check passed 2026-12-08). Committed the record (audit.md entries for the recent questions, the browser check and this update) and pushed unit/u2-content-ingestion."
+**Context**: CONSTRUCTION - U2 complete, awaiting pull request and merge (CP2)
+
+---
