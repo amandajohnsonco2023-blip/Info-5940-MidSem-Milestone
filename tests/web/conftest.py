@@ -13,7 +13,9 @@ from app.accounts.models import User
 from app.config import Settings
 from app.factory import create_app
 from app.jobs.runner import InlineExecutor
+from app.llm.fake import FakeModelClient
 from tests.helpers import TEST_BCRYPT_ROUNDS, TEST_PASSWORD, TEST_SECRET, FixedClock
+from tests.ingestion.site.fakes import FakeInternet
 
 HTMX = {"HX-Request": "true"}
 
@@ -40,6 +42,8 @@ class Web:
     app: FastAPI
     client: TestClient
     clock: FixedClock
+    model: FakeModelClient  # U2: every test app uses the fake model (consistency check r1)
+    internet: FakeInternet  # U2: and a fake internet; an empty one makes every fetch fail
 
     def db(self) -> Session:
         return self.app.state.session_factory()
@@ -63,9 +67,13 @@ class Web:
 
 
 def start(tmp_path, clock: FixedClock, *, raise_errors: bool = True, **settings) -> Iterator[Web]:
-    app = create_app(make_settings(tmp_path, **settings), clock, InlineExecutor())
+    config = make_settings(tmp_path, **settings)
+    model = FakeModelClient(config.gemini_embedding_dim)
+    internet = FakeInternet()
+    app = create_app(config, clock, InlineExecutor(), model_client=model,
+                     fetcher_factory=internet.factory())
     with TestClient(app, raise_server_exceptions=raise_errors) as client:
-        yield Web(app, client, clock)
+        yield Web(app, client, clock, model, internet)
 
 
 @pytest.fixture

@@ -137,7 +137,7 @@ The timed route tests (U1-PERF-2, U1-PERF-3, U1-TEST-7) confirm the targets. No 
 
 ### S4. Redacting log filter (Q9: A)
 - `RedactingFilter` is installed at startup on **every handler** of the root logger and of the `uvicorn`, `uvicorn.error` and `uvicorn.access` loggers (a filter on a handler sees records from all child loggers; a filter on a logger does not).
-- For each record it builds the final message (`record.getMessage()`), replaces every current secret value with `[redacted]`, stores it back in `record.msg` with empty `record.args`, and does the same for the formatted traceback (`record.exc_text`) and `record.stack_info`.
+- For each record it builds the final message (`record.getMessage()`) and replaces every current secret value with `[redacted]`. Only when a secret was found does it store the redacted message back in `record.msg` with empty `record.args`; other records keep their `args`, because formatters such as uvicorn's access log read them (changed at U2 Code Generation, 2026-12-08, CD20: clearing `args` on every record broke every access-log line). It does the same for the formatted traceback (`record.exc_text`) and `record.stack_info`.
 - Secret values: `SESSION_SECRET` and `GEMINI_API_KEY` (when set). Values shorter than 8 characters are ignored so the filter never rewrites ordinary words.
 - It is a safety net. The rule stays: never pass passwords, hashes, secrets or cookies to a log call; the app never logs request bodies, headers or cookies (uvicorn's access log has the method, path and status only).
 - Tests: the U1-SEC-9 log-capture test, plus a unit test that a log line and a traceback containing the secret come out with `[redacted]`.

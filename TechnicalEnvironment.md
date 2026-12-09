@@ -14,6 +14,7 @@
 - **FastAPI** + Pydantic v2 models for input validation
 - **Jinja2** server-side templates + **HTMX** for dynamic updates (no frontend build)
 - **SQLModel** + **SQLite** for app data and stored embeddings
+- **Content ingestion (added in U2, 2026-12-08):** `pypdf` for PDF text, `beautifulsoup4` for course-site HTML, `httpx` for safe fetching (only public addresses on ports 80/443, `robots.txt` respected)
 
 ## 3. Hosting and LLM Provider
 
@@ -21,9 +22,11 @@
 - **Demo data**: `uv run seed-demo` creates a demo instructor, two demo students and one course with a seeded lecture outline, and prints the logins and join codes, so a fresh laptop has a working course in one command (added 2026-12-04, U1 NFR Requirements Q8)
 - **Google Gemini API** as the only external service, via the official `google-genai` Python SDK
   - **`gemini-3.5-flash-lite`**: every text-generation call: study-guide agent, cited chat, course analysis, site outline extraction, conflict grouping and lecture suggestions. Function calling and structured output are confirmed by a two-call check before U2's NFR Requirements stage.
-  - **`gemini-embedding-001`**: embeddings for semantic search
+  - **`gemini-embedding-001`**: embeddings for semantic search (3,072 dimensions, `GEMINI_EMBEDDING_DIM`)
   - Model IDs are settings, not code: `GEMINI_MODEL` and `GEMINI_EMBEDDING_MODEL` in `.env`, with the current values in `.env.example`
   - Changed 2026-12-04 from `gemini-2.5-flash`, which returns 404 "no longer available to new users" for new Google AI Studio projects
+  - **Getting a key:** create one at <https://aistudio.google.com/apikey> (Google AI Studio, free tier). Each team member creates their own free-tier key; it goes only in their own `.env` and is never shared or committed. `uv run python scripts/check_model.py` checks the key and models (function calling, structured output, embeddings)
+  - Requests time out after 30 s (20 s for embeddings) and are tried up to 3 times; there is no client-side rate limiter, so large site imports on the free tier can leave some pages "Indexing pending" until retried
 
 ## 4. Test Tooling
 
@@ -32,6 +35,7 @@
 - **ruff** for lint and style checks
 - **Hypothesis** for property-based tests (required by the AI-DLC Property-Based Testing extension)
 - **GitHub Actions CI** (`.github/workflows/ci.yml`) on every push and pull request: `ruff check`, then `pytest` with coverage and a fixed-seed Hypothesis profile. CI uses `FakeModelClient` and needs no Gemini key or other secrets (added 2026-12-04, U1 NFR Requirements Q14)
+- **No network in tests** (added in U2): the regular tests use `FakeModelClient` and a fake internet, and any test that opens a real connection or DNS lookup fails; live behavior is checked by hand with `scripts/check_model.py` and a manual import of real course sites
 
 ## 5. Libraries and Services We Are Not Using
 
@@ -54,7 +58,7 @@
 - **Validating input**
   - Pydantic type and length limit on every field
   - Uploads: `.md`, `.txt`, `.pdf` only, max 5 MB
-  - Course-site fetching: public http/https URLs only, with timeouts and size caps
+  - Course-site fetching: public http/https URLs only, with timeouts and size caps; ports 80/443 only, every resolved address checked, connection pinned to the checked address (added in U2)
   - Note and website text passed to the model as content, never as instructions
 - **Secrets**
   - `GEMINI_API_KEY` and `SESSION_SECRET` in a git-ignored `.env`

@@ -1,0 +1,35 @@
+{# U2 sections of U1's course page (frontend-components 2), included only with U2 context. #}
+{% set base = "/courses/" ~ course_ctx.course.id %}
+{% if course_ctx.is_course_instructor and course_ctx.course.website_url or import_job %}
+  <section aria-labelledby="import-heading" data-testid="course-import">
+    <h2 id="import-heading">Course website import</h2>
+    {% if course_ctx.course.outline_updated_at %}<p class="muted" data-testid="course-import-last">Last imported {{ course_ctx.course.outline_updated_at|local_datetime }}</p>{% endif %}
+    {% if import_job %}{% set job = import_job %}{% include "partials/job_status.html" %}{% endif %}
+    {% if course_ctx.is_course_instructor and course_ctx.course.website_url %}
+      <form method="post" action="{{ base }}/import" data-testid="course-refresh-form">
+        <button type="submit" data-testid="course-refresh-button">Refresh from the course website</button>
+      </form>
+    {% endif %}
+  </section>
+{% endif %}
+{% if course_sources.retag_count %}
+  <p class="badge badge-warning" data-testid="course-retag-notice">{{ course_sources.retag_count }} of your notes need new lecture tags.
+    <a href="{{ base }}/notes" data-testid="course-retag-link">See your notes</a></p>
+{% endif %}
+<section aria-labelledby="untagged-heading" data-testid="course-untagged">
+  <h2 id="untagged-heading">{{ "Not tied to a lecture" if has_schedule else "Notes" }}</h2>
+  <p><a href="{{ base }}/sources/new" data-testid="course-upload-link">Upload a note</a> &middot; <a href="{{ base }}/notes" data-testid="course-notes-link">All notes</a></p>
+  {% set sources = course_sources.untagged %}
+  {% set empty_message = "Every note is tied to a lecture." if has_schedule else "No notes yet. Be the first to upload one." %}
+  {% set list_testid = "course-untagged-list" %}
+  {% include "sources/partials/source_list.html" %}
+</section>
+{% if course_sources.website_sources %}
+  <section aria-labelledby="website-heading" data-testid="course-website-sources">
+    <h2 id="website-heading">Course website</h2>
+    {% set sources = course_sources.website_sources %}
+    {% set empty_message = "" %}
+    {% set list_testid = "course-website-list" %}
+    {% include "sources/partials/source_list.html" %}
+  </section>
+{% endif %}

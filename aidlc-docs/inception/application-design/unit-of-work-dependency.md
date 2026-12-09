@@ -101,5 +101,5 @@ All 39 stories, including the Could stories, are met by CP5. Every story's check
 | `Source.weight` column | Owned by U2's table, **written only by U3's `WeightService`**; left at its default until U3 is built |
 | Base layout template | U1 owns it; units add their own templates under `app/templates/<package>/` |
 | `app/coverage/` | `gaps.py` is U4's; everything else is U5's |
-| Gemini API key | One key in a local `.env`; never committed |
+| Gemini API key | Each team member's own free-tier key in their local `.env`; never shared or committed |
 | Agent tools | Live in U4's `app/agent/tools/`; the owner of the unit whose service a tool wraps reviews that tool |

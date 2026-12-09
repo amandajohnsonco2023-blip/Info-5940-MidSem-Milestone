@@ -1,0 +1,22 @@
+{# Upload progress (FD Q16: A). Polls itself while the job runs; then offers the next step. #}
+{% set base = "/courses/" ~ course_ctx.course.id ~ "/sources/" ~ detail.source.id %}
+<div id="processing-status" data-testid="processing-status"
+     {% if job and not job.is_final %}hx-get="{{ base }}/processing" hx-trigger="every 1.5s" hx-swap="outerHTML"{% endif %}>
+  {% if job and not job.is_final %}
+    <progress aria-label="In progress"></progress>
+    <p aria-live="polite" data-testid="processing-status-message">{{ job.message }}</p>
+  {% elif job and job.status.value == "failed" %}
+    <p class="form-error" role="alert" data-testid="processing-status-message">{{ job.message }}</p>
+    <p><a href="{{ base }}" data-testid="processing-note-link">Go to your note</a></p>
+  {% else %}
+    <p data-testid="processing-status-message">Your note is ready.</p>
+    {% if has_schedule %}
+      <p><a href="{{ base }}/tags" data-testid="processing-continue-link">Continue to lecture tags</a></p>
+    {% else %}
+      <p><a href="{{ base }}" data-testid="processing-note-link">Go to your note</a></p>
+    {% endif %}
+  {% endif %}
+  {% if has_schedule and job and not job.is_final %}
+    <p><a href="{{ base }}/tags" data-testid="processing-tag-now-link">Tag by hand now</a></p>
+  {% endif %}
+</div>

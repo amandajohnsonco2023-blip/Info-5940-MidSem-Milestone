@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Notes{% endblock %}
+{% block content %}
+{% set base = "/courses/" ~ course_ctx.course.id %}
+<h1>Notes</h1>
+<p><a href="{{ base }}/sources/new" role="button" data-testid="notes-upload-link">Upload a note</a></p>
+<form method="get" action="{{ base }}/notes" data-testid="notes-filter-form">
+  <label for="filter">Show</label>
+  <select id="filter" name="filter" data-testid="notes-filter-select">
+    <option value="" {% if not filter %}selected{% endif %}>All notes</option>
+    <option value="instructor" {% if filter == "instructor" %}selected{% endif %}>Instructor material</option>
+    {% if has_schedule %}
+      <option value="untagged" {% if filter == "untagged" %}selected{% endif %}>Not tied to a lecture</option>
+      {% for lecture in lectures %}
+        <option value="lecture:{{ lecture.id }}" {% if filter == "lecture:" ~ lecture.id %}selected{% endif %}>L{{ lecture.number }}: {{ lecture.title }}</option>
+      {% endfor %}
+    {% endif %}
+  </select>
+  <button type="submit" data-testid="notes-filter-button">Show</button>
+</form>
+{% set empty_message = "No notes match this filter." if filter else "No notes yet. Be the first to upload one." %}
+{% set list_testid = "notes-list" %}
+{% include "sources/partials/source_list.html" %}
+{% endblock %}

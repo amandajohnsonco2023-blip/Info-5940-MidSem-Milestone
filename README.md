@@ -30,7 +30,7 @@ Anushka Vijay (asv48)
 
 ## Running Margins Locally
 
-Margins runs on your own machine. It needs Python 3.12 or newer and [uv](https://docs.astral.sh/uv/). No internet connection is needed for unit U1: Pico.css and HTMX are committed under `app/static/`.
+Margins runs on your own machine. It needs Python 3.12 or newer and [uv](https://docs.astral.sh/uv/). Pico.css and HTMX are committed under `app/static/`. From unit U2 on, importing a course website and indexing notes use the internet and Google Gemini; everything else works offline.
 
 1. Install the dependencies:
    ```bash
@@ -41,7 +41,8 @@ Margins runs on your own machine. It needs Python 3.12 or newer and [uv](https:/
    cp .env.example .env
    python -c "import secrets; print(secrets.token_urlsafe(32))"
    ```
-   Paste the printed value into `SESSION_SECRET`. `.env` is git-ignored; never commit it. `GEMINI_API_KEY` is not needed until unit U2.
+   Paste the printed value into `SESSION_SECRET`. `.env` is git-ignored; never commit it.
+   For notes and course websites (U2), also set `GEMINI_API_KEY` (see "Getting a Gemini API key" below). Put it only in your own `.env`, never in chat, commits or issues. Without a key the app still runs; uploaded notes are saved as "Indexing pending" and website imports fail with a retryable message.
 3. Start the app:
    ```bash
    uv run fastapi dev app/main.py
@@ -81,9 +82,27 @@ uv run seed-instructors instructors.csv
 
 The whole file is checked first; if any row is invalid, the command lists every problem with its line number and changes nothing. A new email gets an instructor account with a temporary password, **printed once** in the terminal; hand it to the instructor directly. An existing account keeps its password and is marked as an instructor. Running the command again with the same file changes nothing.
 
+### Getting a Gemini API key
+
+Margins uses Google Gemini (`gemini-3.5-flash-lite` for text, `gemini-embedding-001` for embeddings).
+
+1. Go to [Google AI Studio](https://aistudio.google.com/apikey) and sign in with a Google account. If a university account is blocked from AI Studio, use a personal Google account.
+2. Click **Create API key** (let it create a new Google Cloud project if it asks) and copy the key.
+3. Paste it into your `.env` after `GEMINI_API_KEY=`, with no quotes or spaces.
+4. Check it: `uv run python scripts/check_model.py` should print three `PASS` lines.
+
+New keys start on Google's free tier, which is enough for a demo. The free tier limits requests per minute; if a large course-site import leaves some pages "Indexing pending", wait a minute and click **Retry indexing** on those pages. A paid key only needs to replace the value in `.env`. Each team member uses their own free-tier key; never share or commit a key.
+
+### Notes and course websites (unit U2)
+
+- **Check the key and models:** `uv run python scripts/check_model.py` makes one function-calling round trip, one structured output and one embedding with your key, and prints pass or fail with timings (never the key). It is not part of the tests or CI.
+- **Course website import:** creating a course with a website URL imports it automatically; course instructors can **Refresh** from the course page. Margins reads the entered page plus same-site pages in the same folder one level deep (at most 20 pages and 15 PDFs, 5 MB each, 5 minutes of fetching), respects `robots.txt`, and only fetches public `http`/`https` addresses on ports 80 and 443. Pages and PDFs it couldn't use are listed in the import's progress ("Skipped 2 of 15 PDFs (too large)").
+- **Uploads:** `.md`, `.txt` (UTF-8) and typed `.pdf` files up to 5 MB and about 250,000 characters. Students choose "Anonymous classmate" (the default) or their name; course instructors' uploads are Instructor material with their name. After upload, Margins indexes the note and suggests up to two lectures to tag.
+- **Known limitations:** when a site lists dated lectures without numbers, Margins numbers them by date, so a lecture inserted mid-semester shifts later numbers on Refresh; Refresh replaces all website sources; duplicate detection between website PDFs and instructor uploads only catches identical text; pages that need JavaScript may show no schedule.
+
 ### When a unit changes the database
 
-Margins creates its tables at startup and has no migration tool. When a new unit adds or changes a table, stop the app, delete the database and start again (then run `uv run seed-demo` again if you want the demo data):
+Margins creates its tables at startup and has no migration tool. New tables (such as U2's `sources`, `source_lecture_tags` and `passages`) are added to an existing database automatically. When a unit changes an existing table, stop the app, delete the database and start again (then run `uv run seed-demo` again if you want the demo data):
 
 ```bash
 rm data/margins.db*
@@ -98,7 +117,7 @@ uv run pytest --cov
 
 - `HYPOTHESIS_PROFILE=ci` runs the property-based tests with more examples and a fixed seed (as CI does). The default `dev` profile is faster.
 - `TIMING_MARGIN=3` multiplies the time limits of the timed tests (marked `timed`). Use it on a slower machine; CI sets it to 3. Skip them with `-m "not timed"`.
-- Tests use their own temporary databases and a throwaway session secret. They never need `.env` or a Gemini key.
+- Tests use their own temporary databases and a throwaway session secret. They never need `.env` or a Gemini key, and never use the network: they run against a fake model client and a fake internet, and any test that opens a real network connection or DNS lookup fails.
 
 ### Continuous integration
 

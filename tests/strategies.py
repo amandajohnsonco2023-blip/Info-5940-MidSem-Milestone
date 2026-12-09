@@ -215,3 +215,264 @@ def extracted_outlines(draw, max_lectures: int = 12):
 
 job_kinds = st.sampled_from(list(JobKind))
 event_messages = st.text(min_size=1, max_size=200).filter(lambda s: s.strip() != "")
+
+
+# === U2 Content Ingestion (functional design 18.6; NFR requirements U2-TEST-3) =============
+
+# --- Model client (C9) --------------------------------------------------------------------
+
+json_scalars = st.one_of(
+    st.none(), st.booleans(), st.integers(-10**6, 10**6),
+    st.floats(allow_nan=False, allow_infinity=False, width=32), st.text(max_size=20),
+)
+json_values = st.recursive(
+    json_scalars,
+    lambda children: st.one_of(st.lists(children, max_size=4),
+                               st.dictionaries(st.text(string.ascii_letters, min_size=1,
+                                                       max_size=8), children, max_size=4)),
+    max_leaves=10,
+)
+json_objects = st.dictionaries(st.text(string.ascii_letters, min_size=1, max_size=8),
+                               json_values, max_size=4)
+tool_names = st.from_regex(r"[a-z_][a-z0-9_]{0,15}", fullmatch=True)
+tool_ids = st.one_of(
+    st.text(string.ascii_letters + string.digits, min_size=1, max_size=10).map(lambda s: "t" + s),
+    st.integers(0, 10**19).map(lambda n: f"call_{n}"),  # Gemini's own IDs look like this
+)
+signatures = st.none() | st.binary(min_size=1, max_size=32)
+nonempty_text = st.text(min_size=1, max_size=60).filter(lambda s: s != "")
+
+
+@st.composite
+def model_messages(draw):
+    """Valid Margins messages of every role, with tool calls and results."""
+    from app.llm.types import Message, ToolCall, ToolResult
+
+    role = draw(st.sampled_from(["user", "model", "tool"]))
+    if role == "user":
+        return Message(role="user", text=draw(nonempty_text))
+    if role == "tool":
+        results = draw(st.lists(st.builds(ToolResult, tool_ids, tool_names, json_objects),
+                                min_size=1, max_size=3))
+        return Message(role="tool", tool_results=tuple(results))
+    calls = tuple(draw(st.lists(st.builds(ToolCall, tool_ids, tool_names, json_objects,
+                                          signatures), max_size=3)))
+    text = draw(st.none() | nonempty_text) if calls else draw(nonempty_text)
+    return Message(role="model", text=text, tool_calls=calls)
+
+
+# --- Ingestion (C6) -----------------------------------------------------------------------
+
+_words = st.text(string.ascii_letters + "éß", min_size=1, max_size=12)
+long_words = st.text(string.ascii_lowercase, min_size=40, max_size=400)
+
+
+@st.composite
+def sentences(draw) -> str:
+    words = draw(st.lists(st.one_of(_words, _words, _words, long_words), min_size=1,
+                          max_size=25))
+    return " ".join(words) + draw(st.sampled_from([".", "?", "!", ""]))
+
+
+@st.composite
+def markdown_notes(draw, max_blocks: int = 20) -> str:
+    """Markdown-like notes: headings, paragraphs of sentences, blank lines, CRLF sometimes."""
+    blocks = []
+    for _ in range(draw(st.integers(1, max_blocks))):
+        if draw(st.integers(0, 4)) == 0:
+            blocks.append("#" * draw(st.integers(1, 6)) + " " + draw(_words))
+        else:
+            blocks.append(" ".join(draw(st.lists(sentences(), min_size=1, max_size=4))))
+    sep = draw(st.sampled_from(["\n\n", "\n\n\n", "\r\n\r\n", "\n\f\n"]))
+    return sep.join(blocks)
+
+
+note_texts = st.one_of(markdown_notes(), st.text(max_size=3000))
+
+
+@st.composite
+def paged_texts(draw):
+    """(text, pages) like extract_pdf_text output: non-empty pages joined by a page break."""
+    from app.ingestion.parsing import PAGE_BREAK
+
+    page_texts = draw(st.lists(st.text(string.ascii_letters + " .\n", min_size=1,
+                                       max_size=400).filter(lambda s: s.strip()),
+                               min_size=1, max_size=8))
+    numbers = sorted(draw(st.sets(st.integers(1, 40), min_size=len(page_texts),
+                                  max_size=len(page_texts))))
+    pages, parts, offset = [], [], 0
+    for number, page_text in zip(numbers, page_texts, strict=True):
+        if parts:
+            offset += len(PAGE_BREAK)
+        pages.append((number, offset))
+        parts.append(page_text)
+        offset += len(page_text)
+    return PAGE_BREAK.join(parts), pages
+
+
+file_names = st.builds(
+    lambda stem, ext: f"{stem}.{ext}",
+    st.text(string.ascii_letters + " ._-", min_size=1, max_size=20),
+    st.sampled_from(["md", "MD", "Md", "txt", "TXT", "pdf", "Pdf", "docx", "png", "md.exe",
+                     "tar.gz", "", "html"]),
+)
+upload_sizes = st.one_of(st.integers(-1, 10), st.integers(5 * 1024 * 1024 - 3,
+                                                          5 * 1024 * 1024 + 3),
+                         st.integers(0, 10 * 1024 * 1024))
+
+
+@st.composite
+def raw_suggestions(draw):
+    from app.ingestion.suggest import LectureSuggestion, SuggestionConfidence
+
+    return draw(st.lists(st.builds(LectureSuggestion,
+                                   lecture_number=st.integers(-2, 40),
+                                   confidence=st.sampled_from(list(SuggestionConfidence))),
+                         max_size=10))
+
+
+finite_vectors = st.lists(st.floats(allow_nan=False, allow_infinity=False, width=32),
+                          max_size=64)
+
+
+# --- Sources (C5) ---------------------------------------------------------------------------
+
+@st.composite
+def source_and_viewer(draw):
+    """A source-like object of any kind and a viewer of any role, uploader or not."""
+    from types import SimpleNamespace
+
+    from app.sources.enums import IndexingStatus, SourceKind
+
+    kind = draw(st.sampled_from(list(SourceKind)))
+    uploader_id = None if kind is SourceKind.website else draw(st.integers(1, 5))
+    viewer_id = draw(st.integers(1, 5))
+    role = draw(st.sampled_from(list(CourseRole)))
+    if kind is SourceKind.professor_material:
+        # Only course instructors upload professor material (BR-U2-1.7).
+        if viewer_id == uploader_id:
+            role = CourseRole.course_instructor
+    source = SimpleNamespace(
+        id=1, course_id=1, kind=kind, uploader_id=uploader_id,
+        anonymous=kind is SourceKind.student_note and draw(st.booleans()),
+        title=draw(st.text(string.ascii_letters + " ", min_size=1, max_size=30)),
+        indexing_status=draw(st.sampled_from(list(IndexingStatus))),
+        retag_needed=draw(st.booleans()), created_at=None, updated_at=None,
+        text="", original_filename=None, origin_url=None, processing_job_id=None,
+    )
+    viewer = SimpleNamespace(user=SimpleNamespace(id=viewer_id), role=role)
+    name = draw(st.sampled_from(["Priya Raman", "Jordan Lee", "Sam Okafor"]))
+    return source, viewer, name
+
+
+tag_maps = st.dictionaries(st.integers(1, 20), st.sets(st.integers(1, 15), max_size=5),
+                           max_size=10)
+removed_lecture_sets = st.sets(st.integers(1, 15), max_size=8)
+
+
+# --- Course site import (C4) -----------------------------------------------------------------
+
+SCOPE = "https://www.cs.example.edu/courses/cs2110/2026fa/"
+_path_words = st.sampled_from(["lectures", "slides", "schedule", "staff", "notes", "exam",
+                               "about", "hw", "syllabus", "a", "b", "01", "02"])
+_link_texts = st.sampled_from(["Lecture 1", "Slides", "Staff", "Office hours", "Prelim 1",
+                               "Calendar", "Home", "Notes", "Resources", "", "Syllabus"])
+
+
+@st.composite
+def hrefs(draw) -> str:
+    """Relative, absolute in and out of scope, other hosts, fragments, odd schemes."""
+    words = draw(st.lists(_path_words, min_size=1, max_size=3))
+    leaf = "/".join(words) + draw(st.sampled_from(["", ".html", ".pdf", ".PDF", "/"]))
+    return draw(st.sampled_from([
+        leaf,
+        "./" + leaf,
+        "../" + leaf,
+        "/courses/cs2110/2026fa/" + leaf,
+        "/courses/cs2110/2025sp/" + leaf,
+        "/" + leaf,
+        "https://www.cs.example.edu/courses/cs2110/2026fa/" + leaf,
+        "HTTPS://WWW.CS.EXAMPLE.EDU/courses/cs2110/2026fa/" + leaf,
+        "https://courses.cis.example.edu/" + leaf,
+        "http://www.cs.example.edu:8080/courses/cs2110/2026fa/" + leaf,
+        "mailto:staff@example.edu",
+        "javascript:void(0)",
+        "#top",
+        "",
+    ])) + draw(st.sampled_from(["", "#section", "?x=1"]))
+
+
+link_lists = st.lists(st.tuples(hrefs(), _link_texts), max_size=40)
+
+
+def html_with_links(links: list[tuple[str, str]]) -> str:
+    from html import escape
+
+    items = "".join(f'<li><a href="{escape(h, quote=True)}">{escape(t)}</a></li>'
+                    for h, t in links)
+    return f"<html><head><title>Course</title></head><body><ul>{items}</ul></body></html>"
+
+
+@st.composite
+def crawl_links(draw):
+    from app.ingestion.site.urls import CrawlLink
+
+    n = draw(st.integers(0, 60))
+    return [CrawlLink(url=f"{SCOPE}item{i}" + (".pdf" if draw(st.booleans()) else ".html"),
+                      link_text="", is_pdf=False, priority=draw(st.booleans()), page_order=i)
+            for i in range(n)]
+
+
+@st.composite
+def html_pages(draw) -> tuple[str, list[str]]:
+    """(html, secrets) where secrets appear only inside script/style/comments."""
+    secret = "SECRET" + draw(st.text(string.ascii_uppercase, min_size=3, max_size=6))
+    visible = draw(st.lists(st.text(string.ascii_letters + " <>&", max_size=20), max_size=5))
+    from html import escape
+
+    body = "".join(f"<p>{escape(v)}</p>" for v in visible)
+    html = (f"<html><head><style>.{secret} {{}}</style></head><body>{body}"
+            f"<script>var x = '{secret}';</script><!-- {secret} -->"
+            f"<noscript>{secret}</noscript><table><tr><td>a</td><td>b</td></tr></table>"
+            f"</body></html>")
+    return html, [secret]
+
+
+@st.composite
+def raw_outlines(draw):
+    """Model outputs: numbered, dated, both, neither, with non-lecture entries and duplicates."""
+    from app.ingestion.site.outline import RawOutline, RawOutlineEntry
+
+    start = date(2026, 8, 27)
+    entries = []
+    for _ in range(draw(st.integers(0, 25))):
+        kind = draw(st.sampled_from(["lecture", "lecture", "lecture", "exam", "review",
+                                     "holiday", "other"]))
+        number = draw(st.one_of(st.none(), st.integers(-3, 1005), st.integers(1, 30)))
+        day = draw(st.one_of(st.none(), st.integers(0, 120)))
+        when = draw(st.sampled_from(["iso", "bad", "datetime"])) if day is not None else None
+        date_text = (None if day is None else
+                     (start + timedelta(days=day)).isoformat() if when == "iso" else
+                     f"{(start + timedelta(days=day)).isoformat()}T10:00" if when == "datetime"
+                     else "Sept 1st")
+        entries.append(RawOutlineEntry(
+            kind=kind, number=number, date=date_text,
+            title=draw(st.one_of(st.none(), st.text(max_size=250),
+                                 st.sampled_from(["Prelim 1", "prelim  1", "Final", "Intro"]))),
+            topics=draw(st.lists(st.text(max_size=120), max_size=25)),
+            exam_first_lecture=draw(st.one_of(st.none(), st.integers(-1, 40))),
+            exam_last_lecture=draw(st.one_of(st.none(), st.integers(-1, 40))),
+        ))
+    return RawOutline(entries=entries)
+
+
+robots_texts = st.lists(
+    st.tuples(st.sampled_from(["*", "MarginsBot", "OtherBot"]),
+              st.lists(st.tuples(st.sampled_from(["Disallow", "Allow"]),
+                                 st.sampled_from(["/", "/courses/", "/courses/cs2110/",
+                                                  "/courses/cs2110/2026fa/slides/", "/private",
+                                                  ""])), max_size=4)),
+    max_size=3,
+).map(lambda groups: "\n\n".join(
+    f"User-agent: {agent}\n" + "\n".join(f"{k}: {v}" for k, v in rules)
+    for agent, rules in groups))

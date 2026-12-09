@@ -178,6 +178,13 @@ class JobService:
         self._commit()
         return len(jobs)
 
+    def latest_for_course(self, course_id: int, kind: JobKind) -> Job | None:
+        """The most recent job of this kind for the course (added for U2's course page)."""
+        return self.session.exec(
+            select(Job).where(Job.course_id == course_id, Job.kind == kind)
+            .order_by(col(Job.created_at).desc(), col(Job.id).desc()).limit(1)
+        ).first()
+
     def get_status(self, ctx: CourseContext, job_id: int) -> JobStatusView:
         """BR-8.7 to BR-8.9. Two queries while active (NFR design P2)."""
         require(Action.poll_job, ctx.role, ctx.user.is_instructor)

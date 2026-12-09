@@ -785,3 +785,1246 @@ Yes, also make the other fixes you listed: add the pinning rule to tech-stack-de
 **Context**: CONSTRUCTION - U1 complete; repository bookkeeping
 
 ---
+
+## U2 Planning Discussion (exploratory, no documents updated) - Retroactive Entry
+**Timestamp**: 2026-12-08T18:25:00Z
+**User Input** (the driver's planning prompts on 2026-12-08, in order, verbatim; the pasted final project description is omitted for length and is the course's published assignment text):
+- "no that was meant to be a fullstop, now i am doing the U2, so first give a plan for it etc, but make sure its according to our overarching plan, the class requirements and AI dlc. right now dont update anything just give a plan. Here are the final submission description for refernece: [pasted final project description]"
+- "isnt U4 doing the gemini client and stuff, they can do the gemini api key and integration right or do I need to do it. also no we update the timeline u2 has to be done today thats why it has to be the barebones of u2 dont include topics that other u's include give a new plan"
+- "how long will doing the entire approved u2 take ? can that be done today ?"
+- "okay give the full U2 plan then"
+- "okay but a few clarifications for the plan: where do the course websites come from ? like cant we create them as demo webpages too ? i dont think there are current public website i can use."
+- "what exactly does the demo course website need though, like check the web too see if you can find any current public websites that we can use (Cornell)"
+- "okay but so this will work for my U2 with the created notes right"
+- "okay but so now that we know this whats the updated U2 plan ? and like all assumptions and decisions here will be checked during u5 automatically right ?"
+**AI Response** (summary of the answers given; no documents were changed during the discussion):
+- The Model Client (C9) stays in U2: it moved from U4 to U2 on 2026-12-04 (see "Construction Sequencing" entries) because U2 needs `embed` and `generate_structured` for upload indexing, lecture suggestions and outline extraction. Every teammate who runs the app needs their own `GEMINI_API_KEY`; the D10 model check is run by the U2 driver.
+- A "barebones U2" (deferring the four Should stories and splitting C9 with U4) was considered and **not chosen**: U1 took about 1 hour 45 minutes from Functional Design to merge (audit timestamps 2026-12-04T19:01Z to 20:44Z), so the full approved U2 (11 stories) is estimated at 4 to 5.5 hours and can finish today. Fallback kept: if late at the Code Generation plan, defer US-3.2, US-3.3, US-4.5 and US-4.6 through an impact assessment.
+- A locally hosted demo site is refused by the approved safe-fetching rules (localhost and private addresses, US-2.1 note and US-3.1). Public Cornell CS Fall 2026 course sites were checked (plain HTTP GET, no JavaScript; https://www.cs.cornell.edu/robots.txt does not disallow /courses/): **CS 2110 Fall 2026** (https://www.cs.cornell.edu/courses/cs2110/2026fa/) has a numbered, dated lecture table, a static page per lecture and same-site slide PDFs; **CS 3780 Fall 2026** (https://www.cs.cornell.edu/courses/cs3780/2026fa/) has no schedule (the US-3.4 case); CS 4787 Fall 2026 has a noisy calendar layout; CS 4820 has dates but no lecture numbers. Text extraction with pypdf confirmed real text in one CS 2110 slide deck (31 pages) and the CS 4787 lecture 1 notes. Findings: no site lists exam lecture ranges (US-3.2 "Lecture range unknown" is the normal case); CS 2110 links to another host (courses.cis.cornell.edu); slide PDFs can be about 3 MB each.
+- Proposed (to be decided in U2 Functional Design): CS 2110 as the main demo site, CS 3780 for the no-schedule case, team-written CS 2110 notes for upload and tagging, and small synthetic HTML and note fixtures for automated tests (no Cornell pages or slides committed).
+- U5 does not re-check U2 decisions automatically: U2's own tests and the driver's manual run check U2; Build and Test re-runs all tests after U5; U5's evaluation script tests the agents; the end-of-Construction carry-back checks the documents.
+**Context**: CONSTRUCTION - U2 pre-planning, logged retroactively at the start of U2 per Working with AI-DLC (exploratory questions are added to the record afterwards)
+
+---
+
+## Session Resumption - U2 Functional Design
+**Timestamp**: 2026-12-08T18:26:00Z
+**User Input**: "okay now that we have all the prep lets start u2 step by step"
+**AI Response**: "Read aidlc-state.md: U1 complete (CP1); first unchecked item is Functional Design for U2 Content Ingestion. Loaded session-continuity, question-format-guide and functional-design rules, the Property-Based Testing extension (enabled, full; PBT-01 applies to Functional Design), and U2 inputs: unit-of-work.md (U2 section and revision notes), unit-of-work-story-map.md, unit-of-work-dependency.md (CP2), components.md and component-methods.md (C4, C5, C6, C9), requirements.md (FR-3, FR-4, NFR-2, NFR-4, NFR-5, NFR-7), stories.md (US-2.1, US-3.1 to US-3.5, US-4.1 to US-4.7), U1 business-rules.md section 6 and U1 code summary section 9 (interfaces ready for U2). Recorded the U2 owner and driver: Namra Shah (nns33), per the driver's statement 'now i am doing the U2'. Created branch unit/u2-content-ingestion from main (decision D6: one branch per unit). Noted: no .env file exists yet locally, so the driver must create one with GEMINI_API_KEY before the D10 model check (not needed for Functional Design). Created aidlc-docs/construction/plans/u2-content-ingestion-functional-design-plan.md with questions. Awaiting answers (GATE)."
+**Context**: CONSTRUCTION - Functional Design (U2), Steps 1-4
+
+---
+
+## Repository - Commit and Push
+**Timestamp**: 2026-12-08T18:40:00Z
+**User Input**: "commit and push"
+**AI Response**: "Committed the U2 Functional Design start (plan file with 29 questions, U2 owner recorded in unit-of-work.md, aidlc-state.md and audit.md updates) on branch unit/u2-content-ingestion and pushed it to origin. The plan's questions are still awaiting the team's answers."
+**Context**: CONSTRUCTION - Functional Design (U2), before the answer gate
+
+---
+
+## Session Resumption - U2 Functional Design Answer Collection
+**Timestamp**: 2026-12-08T18:37:41Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point. I am Namra Shah, the U2 owner and driver, and I'm ready to answer the U2 Functional Design questions. Please go through the questions in u2-content-ingestion-functional-design-plan.md one at a time: for each one, briefly explain what it decides and how it affects Margins, then wait for my answer. Record each answer exactly as I give it in the question's [Answer]: tag, and log my exact replies in audit.md, not a summary. After the last question, check all answers for ambiguities before generating the design."
+**AI Response**: "Read aidlc-state.md: first unchecked stage is Functional Design (U2 in progress). In u2-content-ingestion-functional-design-plan.md the first unchecked step is Step 5 (collect answers); all 29 [Answer]: tags are empty. Starting the one-at-a-time walkthrough with Question 1, per the driver's request. Each answer will be written verbatim into its [Answer]: tag and each reply logged verbatim here; an ambiguity check follows Question 29 before any artifact is generated."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5 (answer collection, one question at a time)
+
+---
+
+## Functional Design (U2) - Question 1 Answer
+**Timestamp**: 2026-12-08T18:41:03Z
+**User Input**: "A, students often name notes generally like "Lecture 5""
+**AI Response**: "Recorded the answer verbatim in the Question 1 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 2 (keep the original uploaded file or only the extracted text)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 1 of 29
+
+---
+
+## Functional Design (U2) - Question 2 Answer
+**Timestamp**: 2026-12-08T18:43:28Z
+**User Input**: "A, extracted text is what guides cite anyway and for the MVP this could work with security issues"
+**AI Response**: "Recorded the answer verbatim in the Question 2 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Noted for the end-of-questions ambiguity check: the phrase 'could work with security issues' may mean 'without security issues'. Presented Question 3 (default name choice on the upload form and professor material)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 2 of 29
+
+---
+
+## Functional Design (U2) - Question 3 Answer
+**Timestamp**: 2026-12-08T18:44:21Z
+**User Input**: "B, anonymous by default encourages more students to share"
+**AI Response**: "Recorded the answer verbatim in the Question 3 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 4 (whether a course instructor can upload an ordinary student-style note instead of professor material)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 3 of 29
+
+---
+
+## Functional Design (U2) - Question 4 Answer
+**Timestamp**: 2026-12-08T18:45:19Z
+**User Input**: "A, keeps it simple and matches US-4.7"
+**AI Response**: "Recorded the answer verbatim in the Question 4 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 5 (who can change a note's lecture tags after upload)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 4 of 29
+
+---
+
+## Functional Design (U2) - Question 5 Answer
+**Timestamp**: 2026-12-08T18:45:37Z
+**User Input**: "A, matches FR-4.3 and keeps ownership clear"
+**AI Response**: "Recorded the answer verbatim in the Question 5 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 6 (what happens to tags and title when a note's file is replaced)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 5 of 29
+
+---
+
+## Functional Design (U2) - Question 6 Answer
+**Timestamp**: 2026-12-08T18:46:17Z
+**User Input**: "A, keeps replace simple with no extra model call"
+**AI Response**: "Recorded the answer verbatim in the Question 6 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 7 (what deleting a note removes in U2)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 6 of 29
+
+---
+
+## Functional Design (U2) - Question 7 Answer
+**Timestamp**: 2026-12-08T18:46:44Z
+**User Input**: "A, one delete path that U3 and U4 extend"
+**AI Response**: "Recorded the answer verbatim in the Question 7 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 8 (how website sources appear in the course)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 7 of 29
+
+---
+
+## Functional Design (U2) - Question 8 Answer
+**Timestamp**: 2026-12-08T18:47:08Z
+**User Input**: "A, keeps website text separate from student note counts"
+**AI Response**: "Recorded the answer verbatim in the Question 8 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 9 (how note text is split into passages)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 8 of 29
+
+---
+
+## Functional Design (U2) - Question 9 Answer
+**Timestamp**: 2026-12-08T18:47:35Z
+**User Input**: "A, passages follow the note's sections so citations read better"
+**AI Response**: "Recorded the answer verbatim in the Question 9 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 10 (when a PDF counts as having no extractable text)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 9 of 29
+
+---
+
+## Functional Design (U2) - Question 10 Answer
+**Timestamp**: 2026-12-08T18:47:52Z
+**User Input**: "A, slide decks often have little text per page"
+**AI Response**: "Recorded the answer verbatim in the Question 10 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 11 (how .md and .txt files are decoded)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 10 of 29
+
+---
+
+## Functional Design (U2) - Question 11 Answer
+**Timestamp**: 2026-12-08T18:48:25Z
+**User Input**: "A, predictable and matches TechnicalEnvironment.md security essentials"
+**AI Response**: "Recorded the answer verbatim in the Question 11 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 12 (what text is embedded for each passage)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 11 of 29
+
+---
+
+## Functional Design (U2) - Question 12 Answer
+**Timestamp**: 2026-12-08T18:49:00Z
+**User Input**: "A, the header gives short passages context for search"
+**AI Response**: "Recorded the answer verbatim in the Question 12 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 13 (how a note in Indexing pending gets indexed again)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 12 of 29
+
+---
+
+## Functional Design (U2) - Question 13 Answer
+**Timestamp**: 2026-12-08T18:49:16Z
+**User Input**: "A, matches US-4.1 with no hidden background behavior"
+**AI Response**: "Recorded the answer verbatim in the Question 13 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 14 (how Margins suggests which lecture a new note covers)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 13 of 29
+
+---
+
+## Functional Design (U2) - Question 14 Answer
+**Timestamp**: 2026-12-08T18:49:57Z
+**User Input**: "A, CS 2110 titles need language understanding"
+**AI Response**: "Recorded the answer verbatim in the Question 14 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 15 (how many lectures a suggestion can contain, and which uploads get one)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 14 of 29
+
+---
+
+## Functional Design (U2) - Question 15 Answer
+**Timestamp**: 2026-12-08T18:50:19Z
+**User Input**: "A, notes often span two consecutive lectures"
+**AI Response**: "Recorded the answer verbatim in the Question 15 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 16 (what the uploader sees while the note is being processed)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 15 of 29
+
+---
+
+## Functional Design (U2) - Question 16 Answer
+**Timestamp**: 2026-12-08T18:50:38Z
+**User Input**: "A, reuses U1's job-status partial and shows errors in context"
+**AI Response**: "Recorded the answer verbatim in the Question 16 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 17 (which links count as same site for the crawl)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 16 of 29
+
+---
+
+## Functional Design (U2) - Question 17 Answer
+**Timestamp**: 2026-12-08T18:51:04Z
+**User Input**: "A, keeps the crawl inside the course folder"
+**AI Response**: "Recorded the answer verbatim in the Question 17 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 18 (page, PDF and size caps for one import)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 17 of 29
+
+---
+
+## Functional Design (U2) - Question 18 Answer
+**Timestamp**: 2026-12-08T18:51:31Z
+**User Input**: "A, covers most CS 2110 slides within free-tier limits"
+**AI Response**: "Recorded the answer verbatim in the Question 18 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 19 (which links are fetched first when a site exceeds the caps)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 18 of 29
+
+---
+
+## Functional Design (U2) - Question 19 Answer
+**Timestamp**: 2026-12-08T18:51:57Z
+**User Input**: "A, so lecture and slide links get fetched first"
+**AI Response**: "Recorded the answer verbatim in the Question 19 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 20 (whether the crawler respects robots.txt)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 19 of 29
+
+---
+
+## Functional Design (U2) - Question 20 Answer
+**Timestamp**: 2026-12-08T18:52:44Z
+**User Input**: "A, polite and cs.cornell.edu allows /courses/ anyway"
+**AI Response**: "Recorded the answer verbatim in the Question 20 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 21 (which fetched text is sent to the model to extract the outline and exams)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 20 of 29
+
+---
+
+## Functional Design (U2) - Question 21 Answer
+**Timestamp**: 2026-12-08T18:53:01Z
+**User Input**: "A, covers schedules on subpages like CS 4820"
+**AI Response**: "Recorded the answer verbatim in the Question 21 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 22 (when an import counts as no schedule found)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 21 of 29
+
+---
+
+## Functional Design (U2) - Question 22 Answer
+**Timestamp**: 2026-12-08T18:53:23Z
+**User Input**: "A, a plain topic list like CS 3780's isn't a schedule"
+**AI Response**: "Recorded the answer verbatim in the Question 22 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 23 (how lectures are numbered when the site lists dated lectures without numbers)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 22 of 29
+
+---
+
+## Functional Design (U2) - Question 23 Answer
+**Timestamp**: 2026-12-08T18:53:52Z
+**User Input**: "A, lecture numbers keep tags stable across refresh"
+**AI Response**: "Recorded the answer verbatim in the Question 23 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Noted for the end-of-questions check: synthesized numbers can shift if a site inserts a lecture mid-semester, which Question 27's refresh rule does not catch. Presented Question 24 (how exam lecture ranges are set)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 23 of 29
+
+---
+
+## Functional Design (U2) - Question 24 Answer
+**Timestamp**: 2026-12-08T18:54:21Z
+**User Input**: "A, only what the site states, matches BR-6.3"
+**AI Response**: "Recorded the answer verbatim in the Question 24 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 25 (what happens when parts of an import fail)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 24 of 29
+
+---
+
+## Functional Design (U2) - Question 25 Answer
+**Timestamp**: 2026-12-08T18:54:40Z
+**User Input**: "A, partial failures shouldn't block the whole import"
+**AI Response**: "Recorded the answer verbatim in the Question 25 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 26 (deduplicating a document that is both a website PDF and instructor-uploaded material)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 25 of 29
+
+---
+
+## Functional Design (U2) - Question 26 Answer
+**Timestamp**: 2026-12-08T18:55:22Z
+**User Input**: "A, a content hash catches renamed copies of the same PDF"
+**AI Response**: "Recorded the answer verbatim in the Question 26 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 27 (what happens to the Re-tag needed badge on Refresh)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 26 of 29
+
+---
+
+## Functional Design (U2) - Question 27 Answer
+**Timestamp**: 2026-12-08T18:55:59Z
+**User Input**: "A, keeps the badge rare and avoids badge fatigue"
+**AI Response**: "Recorded the answer verbatim in the Question 27 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 28 (where the automatic website import on course creation is wired in)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 27 of 29
+
+---
+
+## Functional Design (U2) - Question 28 Answer
+**Timestamp**: 2026-12-08T18:56:13Z
+**User Input**: "A, covers both creation paths in one place"
+**AI Response**: "Recorded the answer verbatim in the Question 28 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. Presented Question 29 (where students browse all notes in a course)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 28 of 29
+
+---
+
+## Functional Design (U2) - Question 29 Answer
+**Timestamp**: 2026-12-08T18:57:29Z
+**User Input**: "A, a simple ui for students to study before exams"
+**AI Response**: "Recorded the answer verbatim in the Question 29 [Answer]: tag of u2-content-ingestion-functional-design-plan.md. All 29 answers collected. Started the ambiguity check across all answers before generating artifacts."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Question 29 of 29
+
+---
+
+## Functional Design (U2) - Ambiguity Analysis
+**Timestamp**: 2026-12-08T18:57:50Z
+**User Input**: (none; analysis step after Question 29)
+**AI Response**: "Checked all 29 answers individually and for cross-answer consistency; all are clear letter choices and consistent. Two follow-ups created in aidlc-docs/construction/plans/u2-content-ingestion-functional-design-clarification-questions.md: Clarification 1 (Question 2 reason 'could work with security issues' has two readings) and Clarification 2 (Question 23 date-order numbering can shift on Refresh if a lecture is inserted; not covered by Question 27). Presented Clarification 1 to the driver; artifact generation waits until both are answered."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5 (ambiguity analysis, follow-up questions)
+
+---
+
+## Functional Design (U2) - Clarification 1 Answer
+**Timestamp**: 2026-12-08T18:58:50Z
+**User Input**: "A, I meant without security issues"
+**AI Response**: "Recorded the answer verbatim in the Clarification 1 [Answer]: tag of u2-content-ingestion-functional-design-clarification-questions.md. Question 2 is resolved: keep only extracted text, no file-storage risk note needed. Presented Clarification 2 (date-order lecture numbering shifting on Refresh)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5, Clarification 1 of 2
+
+---
+
+## Functional Design (U2) - Clarification 2 Answer
+**Timestamp**: 2026-12-08T18:59:49Z
+**User Input**: "A, demo site has its own numbers and U2 finishes today"
+**AI Response**: "Recorded the answer verbatim in the Clarification 2 [Answer]: tag. Margins-assigned lecture numbering shifting on Refresh is accepted as a known limitation; BR-6.4 unchanged. All ambiguities resolved; marked plan Step 5 complete. Starting Step 6 (generate functional design artifacts)."
+**Context**: CONSTRUCTION - Functional Design (U2), Step 5 complete
+
+---
+
+## Functional Design (U2) - Artifacts Generated and Approval Prompt
+**Timestamp**: 2026-12-08T19:07:31Z
+**User Input**: (none; generation step after the clarifications)
+**AI Response**: "Generated U2 functional design artifacts in aidlc-docs/construction/u2-content-ingestion/functional-design/: domain-entities.md (Source, SourceLectureTag, Passage; enums; value objects; model-client message types; interface changes), business-rules.md (BR-U2-1 to BR-U2-17, 105 rule IDs, and section 18 Testable Properties P-6.1 to P-6.13, P-5.1 to P-5.6, P-4.1 to P-4.9, P-9.1 to P-9.5 with PBT-01 categories and a Not property-tested list), business-logic-model.md (upload and processing, tagging and retag hook, anonymity, replace, delete, site import, refresh, no schedule, auto-import on course creation, model client calls, reads), frontend-components.md (course page additions, upload form, processing view, tag step, Notes page, note page, replace form, lecture page additions, routes). Updated inception/application-design/component-methods.md to match the interface changes (C3 on_course_created hook, C4 start_import note, C5 upload without kind, present_source with viewer context, new read methods, C6 retry_indexing and recover_interrupted, C9 embed task argument, C15 latest_for_course). Known limitations recorded in business-rules.md section 17, including L-1 from clarification 2. Extension compliance: Property-Based Testing PBT-01 compliant (Testable Properties per component with categories; components without properties: none, non-tested items listed with rationale); PBT-02 to PBT-08 and PBT-10 N/A at Functional Design (they apply in Code Generation); PBT-09 compliant (Hypothesis, NFR-5). Security Baseline and Resiliency Baseline disabled in aidlc-state.md: skipped. Updated the plan checkboxes (Steps 6-7), and aidlc-state.md (U2 owner Namra Shah in the unit table; current stage). Presented the standard 2-option completion message (Request Changes / Continue to Next Stage: D10 model check, then NFR Requirements - U2)."
+**Context**: CONSTRUCTION - Functional Design (U2), Steps 6-7; awaiting explicit approval (Step 8)
+
+---
+
+## Functional Design (U2) - Approval
+**Timestamp**: 2026-12-08T19:09:53Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: "Recorded approval of the U2 Functional Design. Marked plan Steps 8-9 complete; updated aidlc-state.md (Functional Design: U2 approved 2026-12-08; current stage: D10 model check - U2; next: NFR Requirements - U2). Explained the D10 model check the driver runs by hand before NFR Requirements."
+**Context**: CONSTRUCTION - Functional Design (U2) approved; moving to the D10 model check
+
+---
+
+## Repository - Commit and Push
+**Timestamp**: 2026-12-08T19:13:08Z
+**User Input**: "commit and push first"
+**AI Response**: "Committed the approved U2 Functional Design (answers to Questions 1-29 in the plan, clarification questions file, four functional design artifacts, component-methods.md interface updates, aidlc-state.md and audit.md updates) on branch unit/u2-content-ingestion and pushed it to origin. The D10 model check has not started."
+**Context**: CONSTRUCTION - U2 Functional Design approved; before the D10 model check
+
+---
+
+## D10 Model Check (U2) - Environment Setup
+**Timestamp**: 2026-12-08T19:18:12Z
+**User Input**: "create an empty .env based on the example and guide me where to get my gemini API key from"
+**AI Response**: "Created .env from .env.example with SESSION_SECRET and GEMINI_API_KEY left blank and the non-secret defaults kept (BCRYPT_ROUNDS, DATABASE_URL, JOB_MAX_WORKERS, GEMINI_MODEL, GEMINI_EMBEDDING_MODEL); file permissions set to owner-only; confirmed .env is git-ignored. Explained how to create a Gemini API key in Google AI Studio and how to fill in both secrets. No key was read or logged."
+**Context**: CONSTRUCTION - D10 model check (U2), setup before the live calls
+
+---
+
+## D10 Model Check (U2) - Results
+**Timestamp**: 2026-12-08T19:22:23Z
+**User Input**: "I added both values to .env, run the model check"
+**AI Response**: "Added google-genai (3.8.0) to pyproject.toml and uv.lock with uv add. Wrote a one-off check script outside the repository (session scratchpad) that reads GEMINI_* from .env without printing the key, and ran it with the driver's key. Results (requirements D10, run 2026-12-08):
+- Function-calling round trip with gemini-3.5-flash-lite: PASS on the second run, 8.22 s for both calls (model called get_lecture with number 5, received the result, answered 'Lecture 5 of the course is called \"Linked Data\".'; reported model_version gemini-3.5-flash-lite). The first run failed with 400 INVALID_ARGUMENT \"Role 'tool' is not supported. Please use a valid role: user, model.\" because the script sent the function response with role 'tool'; this was a script error, fixed by sending it with role 'user'. Design note for NFR/Code Generation: GeminiClient must map Margins' Message role 'tool' to Gemini role 'user' with function-response parts (BR-U2-13.5).
+- Structured output (U2 LectureSuggestionResult schema, response_schema with a Pydantic model): PASS both runs, 4.82 s and 0.73 s; returned lecture 5 with confidence high for a linked-list note against a 3-lecture CS 2110-style outline.
+- Embeddings with gemini-embedding-001 (task type RETRIEVAL_DOCUMENT, 2 texts): PASS both runs, 0.22 s; 2 vectors of dimension 3072 (default; NFR Requirements decides the stored dimension).
+Conclusion: gemini-3.5-flash-lite and gemini-embedding-001 work for U2 and later units; no model change is needed. Next stage: NFR Requirements - U2."
+**Context**: CONSTRUCTION - D10 model check (U2) complete; before NFR Requirements
+
+---
+
+## Repository - Commit and Push
+**Timestamp**: 2026-12-08T19:28:14Z
+**User Input**: "commit and push, then start NFR Requirements"
+**AI Response**: "Committed the D10 model check results (audit.md, aidlc-state.md) and the google-genai dependency (pyproject.toml, uv.lock) on branch unit/u2-content-ingestion and pushed to origin. .env stays git-ignored. Starting NFR Requirements - U2."
+**Context**: CONSTRUCTION - after the D10 model check (U2)
+
+---
+
+## NFR Requirements (U2) - Start
+**Timestamp**: 2026-12-08T19:29:33Z
+**User Input**: (continuation of "commit and push, then start NFR Requirements")
+**AI Response**: "Loaded construction/nfr-requirements.md rules, the approved U2 functional design, U1 NFR plan and tech-stack decisions, and the D10 results. Created aidlc-docs/construction/plans/u2-content-ingestion-nfr-requirements-plan.md with 20 questions (model client timeouts, retries, rate limiting, embedding dimension and batch size, structured-output retry, model-call logging; note length limit, processing-time targets, PDF safety; HTTP client and timeouts, DNS rebinding, ports, crawl politeness, import time limit; PDF and HTML libraries; GeminiClient test transport, test PDFs, live check script). Presenting the questions one at a time, as the driver did for Functional Design. Awaiting answers (GATE)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Steps 1-4
+
+---
+
+## NFR Requirements (U2) - Question 1 Answer
+**Timestamp**: 2026-12-08T19:32:52Z
+**User Input**: "A, 30 s leaves plenty of margin over D10 timings"
+**AI Response**: "Recorded the answer verbatim in the Question 1 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 2 (retry policy for GeminiClient)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 1 of 20
+
+---
+
+## NFR Requirements (U2) - Question 2 Answer
+**Timestamp**: 2026-12-08T19:33:09Z
+**User Input**: "A, rides out short free-tier bursts without long waits"
+**AI Response**: "Recorded the answer verbatim in the Question 2 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 3 (client-side rate limiting to Gemini)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 2 of 20
+
+---
+
+## NFR Requirements (U2) - Question 3 Answer
+**Timestamp**: 2026-12-08T19:33:53Z
+**User Input**: "B, Dont need multiple complex rate limits"
+**AI Response**: "Recorded the answer verbatim in the Question 3 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 4 (stored embedding dimension)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 3 of 20
+
+---
+
+## NFR Requirements (U2) - Question 4 Answer
+**Timestamp**: 2026-12-08T19:34:34Z
+**User Input**: "B, the load for demo wouldnt be as high to make this an issue"
+**AI Response**: "Recorded the answer verbatim in the Question 4 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 5 (embedding batch size)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 4 of 20
+
+---
+
+## NFR Requirements (U2) - Question 5 Answer
+**Timestamp**: 2026-12-08T19:34:48Z
+**User Input**: "A, one request covers a typical note"
+**AI Response**: "Recorded the answer verbatim in the Question 5 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 6 (invalid structured output handling)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 5 of 20
+
+---
+
+## NFR Requirements (U2) - Question 6 Answer
+**Timestamp**: 2026-12-08T19:35:06Z
+**User Input**: "A, one retry fixes most rare misses"
+**AI Response**: "Recorded the answer verbatim in the Question 6 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 7 (what is logged about model calls)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 6 of 20
+
+---
+
+## NFR Requirements (U2) - Question 7 Answer
+**Timestamp**: 2026-12-08T19:35:23Z
+**User Input**: "A, keeps note text out of log files"
+**AI Response**: "Recorded the answer verbatim in the Question 7 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 8 (maximum text per note)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 7 of 20
+
+---
+
+## NFR Requirements (U2) - Question 8 Answer
+**Timestamp**: 2026-12-08T19:40:13Z
+**User Input**: "A, keeps one upload within free-tier limits"
+**AI Response**: "Recorded the answer verbatim in the Question 8 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 9 (processing time targets)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 8 of 20
+
+---
+
+## NFR Requirements (U2) - Question 9 Answer
+**Timestamp**: 2026-12-08T19:40:33Z
+**User Input**: "A, 15 s for notes leaves room for one retry"
+**AI Response**: "Recorded the answer verbatim in the Question 9 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 10 (PDF parsing safety)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 9 of 20
+
+---
+
+## NFR Requirements (U2) - Question 10 Answer
+**Timestamp**: 2026-12-08T19:41:05Z
+**User Input**: "A"
+**AI Response**: "Recorded the answer verbatim in the Question 10 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 11 (HTTP client and fetch timeouts for SafeFetcher)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 10 of 20
+
+---
+
+## NFR Requirements (U2) - Question 11 Answer
+**Timestamp**: 2026-12-08T19:41:26Z
+**User Input**: "A, httpx is already installed and streaming handles the cap"
+**AI Response**: "Recorded the answer verbatim in the Question 11 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 12 (DNS rebinding protection)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 11 of 20
+
+---
+
+## NFR Requirements (U2) - Question 12 Answer
+**Timestamp**: 2026-12-08T19:41:45Z
+**User Input**: "A, closes the check-then-connect gap TE-6 is about"
+**AI Response**: "Recorded the answer verbatim in the Question 12 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 13 (restrict fetching to standard ports)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 12 of 20
+
+---
+
+## NFR Requirements (U2) - Question 13 Answer
+**Timestamp**: 2026-12-08T19:42:00Z
+**User Input**: "A, course sites use standard ports"
+**AI Response**: "Recorded the answer verbatim in the Question 13 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 14 (crawl politeness and User-Agent)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 13 of 20
+
+---
+
+## NFR Requirements (U2) - Question 14 Answer
+**Timestamp**: 2026-12-08T19:42:42Z
+**User Input**: "A, polite to department servers and simple"
+**AI Response**: "Recorded the answer verbatim in the Question 14 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Noted: robots.txt checks will use the MarginsBot user agent (BR-U2-11.8 named it Margins); to be aligned in the NFR artifacts. Presented Question 15 (overall import time limit)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 14 of 20
+
+---
+
+## NFR Requirements (U2) - Question 15 Answer
+**Timestamp**: 2026-12-08T19:43:03Z
+**User Input**: "A, a slow site shouldn't hold a job worker"
+**AI Response**: "Recorded the answer verbatim in the Question 15 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Noted for the end-of-questions check: a 5-minute fetch limit plus extraction and indexing can exceed Question 9's 5-minute whole-import target. Presented Question 16 (PDF library)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 15 of 20
+
+---
+
+## NFR Requirements (U2) - Question 16 Answer
+**Timestamp**: 2026-12-08T19:43:21Z
+**User Input**: "A, pure Python and already worked on CS 2110 slides"
+**AI Response**: "Recorded the answer verbatim in the Question 16 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 17 (HTML parsing library)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 16 of 20
+
+---
+
+## NFR Requirements (U2) - Question 17 Answer
+**Timestamp**: 2026-12-08T19:43:42Z
+**User Input**: "A, tolerant of messy course pages and widely known"
+**AI Response**: "Recorded the answer verbatim in the Question 17 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 18 (how GeminiClient is tested without the live API)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 17 of 20
+
+---
+
+## NFR Requirements (U2) - Question 18 Answer
+**Timestamp**: 2026-12-08T19:44:01Z
+**User Input**: "A, fake transport tests retries and role mapping exactly"
+**AI Response**: "Recorded the answer verbatim in the Question 18 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 19 (how test PDFs are made)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 18 of 20
+
+---
+
+## NFR Requirements (U2) - Question 19 Answer
+**Timestamp**: 2026-12-08T19:44:32Z
+**User Input**: "A, no new dependency and works with property tests"
+**AI Response**: "Recorded the answer verbatim in the Question 19 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. Presented Question 20 (live model check script)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 19 of 20
+
+---
+
+## NFR Requirements (U2) - Question 20 Answer
+**Timestamp**: 2026-12-08T19:45:43Z
+**User Input**: "A, teammates can use before U3-U5 but i will use my key for the entire project"
+**AI Response**: "Recorded the answer verbatim in the Question 20 [Answer]: tag of u2-content-ingestion-nfr-requirements-plan.md. All 20 answers collected. Started the ambiguity check across all answers."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Question 20 of 20
+
+---
+
+## NFR Requirements (U2) - Ambiguity Analysis
+**Timestamp**: 2026-12-08T19:45:57Z
+**User Input**: (none; analysis step after Question 20)
+**AI Response**: "Checked all 20 answers individually and together; all are clear letter choices. Two follow-ups created in aidlc-docs/construction/plans/u2-content-ingestion-nfr-requirements-clarification-questions.md: Clarification 1 (Question 9's 5-minute whole-import target vs Question 15's 5-minute fetch limit) and Clarification 2 (Question 20 'i will use my key for the entire project': how teammates run with the live model; shared quota relates to Question 3 B). Presented Clarification 1; artifact generation waits until both are answered."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5 (ambiguity analysis, follow-up questions)
+
+---
+
+## NFR Requirements (U2) - Clarification 1 Answer
+**Timestamp**: 2026-12-08T19:46:54Z
+**User Input**: "A, 7 minutes total still fits a normal import"
+**AI Response**: "Recorded the answer verbatim in the Clarification 1 [Answer]: tag. Fetch limit stays 5 minutes; whole-import target becomes 7 minutes. Presented Clarification 2 (how teammates run with the live model when the driver's key is used for the whole project)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5, Clarification 1 of 2
+
+---
+
+## NFR Requirements (U2) - Clarification 2 Answer
+**Timestamp**: 2026-12-08T19:47:37Z
+**User Input**: "A"
+**AI Response**: "Recorded the answer verbatim in the Clarification 2 [Answer]: tag. The driver shares the key privately with teammates for their own git-ignored .env (never in chat, commits or issues); one shared free-tier quota (assumption A2). All ambiguities resolved; marked plan Step 5 complete. Starting Step 6 (generate NFR requirements artifacts)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Step 5 complete
+
+---
+
+## NFR Requirements (U2) - Artifacts Generated and Approval Prompt
+**Timestamp**: 2026-12-08T19:49:26Z
+**User Input**: (none; generation step after the clarifications)
+**AI Response**: "Generated aidlc-docs/construction/u2-content-ingestion/nfr-requirements/nfr-requirements.md (U2-PERF-1 to 7, U2-REL-1 to 10, U2-SEC-1 to 8, U2-MAINT-1 to 4, U2-USE-1 to 2, U2-TEST-1 to 6, not-applicable list, extension compliance) and tech-stack-decisions.md (new dependencies pypdf and beautifulsoup4, explicit httpx, google-genai already added; new settings GEMINI_EMBEDDING_DIM, GEMINI_TIMEOUT_SECONDS, GEMINI_EMBED_TIMEOUT_SECONDS; fixed constants; GeminiClient transport seam and tool-to-user role mapping; embedding storage; SafeFetcher with IP pinning; parsing; logging; test fakes, PDF builder, generators; scripts/check_model.py; options not chosen). Aligned the approved functional design with NFR answers: SkippedItem reasons too_long and over_time (domain-entities.md), robots.txt agent MarginsBot and the skip list in BR-U2-11.8 and BR-U2-11.15 (business-rules.md). Extension compliance: PBT-09 compliant (Hypothesis); PBT-01 carried forward with new property P-6.14; PBT-02 to 08 and PBT-10 N/A until Code Generation; Security and Resiliency Baselines disabled (skipped). Updated plan checkboxes (Steps 6-7) and aidlc-state.md. Presented the standard 2-option completion message (next stage: NFR Design - U2)."
+**Context**: CONSTRUCTION - NFR Requirements (U2), Steps 6-7; awaiting explicit approval (Step 8)
+
+---
+
+## NFR Requirements (U2) - Approval
+**Timestamp**: 2026-12-08T19:51:17Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: "Recorded approval of the U2 NFR Requirements. Marked plan Steps 8-9 complete; updated aidlc-state.md (NFR Requirements: U2 approved 2026-12-08; current stage NFR Design - U2; next Code Generation - U2). Starting NFR Design - U2."
+**Context**: CONSTRUCTION - NFR Requirements (U2) approved; moving to NFR Design
+
+---
+
+## NFR Design (U2) - Start
+**Timestamp**: 2026-12-08T19:52:13Z
+**User Input**: (continuation of "Continue to Next Stage")
+**AI Response**: "Loaded construction/nfr-design.md rules, the approved U2 NFR requirements and tech stack decisions, and U1's NFR design patterns and logical components (U1 patterns R1, R3, R4, R5, S3, S4, S5, T1, T3 reused, not asked again). Created aidlc-docs/construction/plans/u2-content-ingestion-nfr-design-plan.md with 11 questions covering resilience (transactions around model calls, stale-job guard, rerun helper), performance (upload parsing time, indexes, embedding batches), security (IP pinning mechanism) and logical components (model client lifetime, missing-key client, course-created hook wiring, vector packing). Presenting the questions one at a time. Awaiting answers (GATE)."
+**Context**: CONSTRUCTION - NFR Design (U2), Steps 1-4
+
+---
+
+## NFR Design (U2) - Question 1 Answer
+**Timestamp**: 2026-12-08T20:03:49Z
+**User Input**: "A, short transactions keep other saves from waiting on Gemini"
+**AI Response**: "Recorded the answer verbatim in the Question 1 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 2 (stale-job guard on final writes)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 1 of 11
+
+---
+
+## NFR Design (U2) - Question 2 Answer
+**Timestamp**: 2026-12-08T20:19:41Z
+**User Input**: "A, stale jobs shouldn't overwrite newer replaces or deleted notes"
+**AI Response**: "Recorded the answer verbatim in the Question 2 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 3 (use of U1's run_with_rerun helper)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 2 of 11
+
+---
+
+## NFR Design (U2) - Question 3 Answer
+**Timestamp**: 2026-12-08T20:20:40Z
+**User Input**: "A, same rule as U1 so double-clicks quietly succeed"
+**AI Response**: "Recorded the answer verbatim in the Question 3 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 4 (upload parsing time for large PDFs)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 3 of 11
+
+---
+
+## NFR Design (U2) - Question 4 Answer
+**Timestamp**: 2026-12-08T20:21:07Z
+**User Input**: "A, keeps bad-file errors on the upload form"
+**AI Response**: "Recorded the answer verbatim in the Question 4 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Noted: U2-PERF-2 in nfr-requirements.md to be updated to exclude the PDF upload POST (5-second target for a 300-page PDF). Presented Question 5 (database indexes)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 4 of 11
+
+---
+
+## NFR Design (U2) - Question 5 Answer
+**Timestamp**: 2026-12-08T20:21:23Z
+**User Input**: "A, one index per query the pages actually run"
+**AI Response**: "Recorded the answer verbatim in the Question 5 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 6 (embedding batches during import: sequential or parallel)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 5 of 11
+
+---
+
+## NFR Design (U2) - Question 6 Answer
+**Timestamp**: 2026-12-08T20:21:37Z
+**User Input**: "A, one batch at a time keeps the shared key's rate low"
+**AI Response**: "Recorded the answer verbatim in the Question 6 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 7 (how SafeFetcher connects to the pinned IP with TLS checks)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 6 of 11
+
+---
+
+## NFR Design (U2) - Question 7 Answer
+**Timestamp**: 2026-12-08T20:22:04Z
+**User Input**: "A, uses built-in httpx features and is easy to test"
+**AI Response**: "Recorded the answer verbatim in the Question 7 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 8 (GeminiClient lifetime and injection)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 7 of 11
+
+---
+
+## NFR Design (U2) - Question 8 Answer
+**Timestamp**: 2026-12-08T20:22:21Z
+**User Input**: "A, same pattern as U1 so tests swap in the fake"
+**AI Response**: "Recorded the answer verbatim in the Question 8 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 9 (model client when GEMINI_API_KEY is missing)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 8 of 11
+
+---
+
+## NFR Design (U2) - Question 9 Answer
+**Timestamp**: 2026-12-08T20:22:41Z
+**User Input**: "A, callers already handle the error so no special cases"
+**AI Response**: "Recorded the answer verbatim in the Question 9 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 10 (course-created hook wiring without U1 importing U2)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 9 of 11
+
+---
+
+## NFR Design (U2) - Question 10 Answer
+**Timestamp**: 2026-12-08T20:23:01Z
+**User Input**: "A, keeps U1 free of U2 imports"
+**AI Response**: "Recorded the answer verbatim in the Question 10 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. Presented Question 11 (where vector packing lives)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 10 of 11
+
+---
+
+## NFR Design (U2) - Question 11 Answer
+**Timestamp**: 2026-12-08T20:24:37Z
+**User Input**: "A, one shared format so U3 reads what U2 writes"
+**AI Response**: "Recorded the answer verbatim in the Question 11 [Answer]: tag of u2-content-ingestion-nfr-design-plan.md. All 11 answers collected; ambiguity check next."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5, Question 11 of 11
+
+---
+
+## NFR Design (U2) - Ambiguity Analysis
+**Timestamp**: 2026-12-08T20:24:37Z
+**User Input**: (none; analysis step after Question 11)
+**AI Response**: "Checked all 11 answers individually and together: all are A with consistent reasons; no ambiguities and no follow-up questions. Marked plan Step 5 complete. Applied two consequences of the answers to approved documents: U2-PERF-2 in nfr-requirements.md now gives the PDF upload/replace POST a 5-second target (Q4: A); business-rules.md section 18 lists P-6.14 (from NFR Requirements U2-TEST-4) and new P-6.15 (vector pack/unpack round trip, Q11: A). Starting Step 6 (generate NFR design artifacts)."
+**Context**: CONSTRUCTION - NFR Design (U2), Step 5 complete
+
+---
+
+## NFR Design (U2) - Artifacts Generated and Approval Prompt
+**Timestamp**: 2026-12-08T20:26:06Z
+**User Input**: (none; generation step after the answers)
+**AI Response**: "Generated aidlc-docs/construction/u2-content-ingestion/nfr-design/nfr-design-patterns.md (UR1 short transactions, UR2 stale-job guard, UR3 retry wrapper, UR4 rerun on conflicts, UR5 source recovery, UR6 unavailable model client, UR7 bounded fetching; scalability table; UP1 parse in request with 5 s PDF target, UP2 four indexes, UP3 cheap queries, UP4 sequential batches; US1 resolve-validate-pin with Host header and sni_hostname, US2-US5; UT1-UT7; traceability; design decisions UD1-UD3) and logical-components.md (component table, app wiring: model client on app.state, course-created hook registered on app.state and read by U1 routes, startup order; key interactions; test doubles; not included; extension compliance). Extension compliance: PBT-01 compliant (P-6.15 added), PBT-09 compliant, PBT-02 to 08 and PBT-10 N/A until Code Generation; Security and Resiliency Baselines disabled (skipped). Updated plan Steps 6-7 and aidlc-state.md. Presented the standard 2-option completion message (next stage: Code Generation - U2)."
+**Context**: CONSTRUCTION - NFR Design (U2), Steps 6-7; awaiting explicit approval (Step 8)
+
+---
+
+## NFR Design (U2) - Approval
+**Timestamp**: 2026-12-08T20:28:06Z
+**User Input**: "continue to next statge but commit and push first"
+**AI Response**: "Recorded approval of the U2 NFR Design. Marked plan Steps 8-9 complete; updated aidlc-state.md (NFR Design: U2 approved 2026-12-08; current stage Code Generation - U2). Committed the U2 NFR Requirements and NFR Design work (plans, clarification file, nfr-requirements and nfr-design artifacts, functional design alignment edits, aidlc-state.md and audit.md) on branch unit/u2-content-ingestion and pushed to origin. Starting Code Generation - U2, Part 1 (planning)."
+**Context**: CONSTRUCTION - NFR Design (U2) approved; moving to Code Generation
+
+---
+
+## Code Generation (U2) - Part 1 Plan and Approval Prompt
+**Timestamp**: 2026-12-08T20:29:54Z
+**User Input**: (continuation of "continue to next statge but commit and push first")
+**AI Response**: "Loaded construction/code-generation.md rules and the U1 code generation plan (format), U1 code layout and factory. Created aidlc-docs/construction/plans/u2-content-ingestion-code-generation-plan.md: unit context (13 stories, U1 dependencies, interfaces provided, owned tables, code layout, U1 files modified), plan-level decisions (a)-(e) for review, 22 steps (dependencies and settings; model client and tests; ingestion, sources and site pure modules and tests; summaries; services and tests; U1 integration edits; routes; templates; web tests; CP2 integration test; scripts and README; CI and local verification plus the driver's manual live run; code summary), the 35-property test map and the PBT compliance plan. Asking the driver to approve the plan before any code is written."
+**Context**: CONSTRUCTION - Code Generation (U2), Part 1 Steps 1-6; awaiting explicit approval (Step 7)
+
+---
+
+## Code Generation (U2) - Part 1 Approval
+**Timestamp**: 2026-12-08T20:31:38Z
+**User Input**: "yes, make sure nothing from u1 plans disagrees and conduct thoroguh testing of the functionality"
+**AI Response**: "Recorded approval of the U2 code generation plan including decisions (a)-(e). Before Step 1, checking the plan against U1's design documents, plans and code for disagreements; any disagreement will be fixed in the U2 documents and logged before coding. Testing follows the plan's property, example, safety, reliability, web and CP2 integration tests, plus local verification and the manual live run."
+**Context**: CONSTRUCTION - Code Generation (U2), Part 1 approved; starting Part 2
+
+---
+
+## Code Generation (U2) - U1 Consistency Check
+**Timestamp**: 2026-12-08T20:33:17Z
+**User Input**: (driver's instruction at approval: "make sure nothing from u1 plans disagrees")
+**AI Response**: "Read U1's code-summary (interfaces for U2), config, errors, rerun, db, structure service and models, jobs (service, runner, routes, models), web deps, htmx helpers, permissions, handlers, factory, templating, course and lecture routes and templates, base template, job-status partial, and the shared test fixtures; ran the U1 suite as a baseline (284 passed). Interfaces used by U2 match the plan (JobService.create/add_event/succeed/fail, JobRunner.start(job, work(session, job_id)), UserFacingError, replace_structure(course_id, outline, before_remove), ExtractedOutline Pydantic models, name_key, CourseContext, require_member/require_course_instructor, render, job-status route /courses/{id}/jobs/{job_id}/status). Three disagreements found and resolved before coding: (r1) U1 web tests create courses with https://example.edu URLs and set a fake Gemini key, so the automatic import would make real network calls: create_app gains model_client and fetcher test seams, the web fixture passes FakeModelClient and an offline fetcher, and an autouse guard blocks non-loopback network access in tests; (r2) course and lecture page additions would make U1 routes import U2: replaced by page extensions registered on app.state; (r3) app/factory.py is the only U1 file allowed to import U2 (composition root). Updated the code generation plan (consistency section, Step 14), logical-components.md (wiring rows) and nfr-requirements.md (U2-MAINT-2)."
+**Context**: CONSTRUCTION - Code Generation (U2), before Step 1
+
+---
+
+## Code Generation (U2) - Step 4 Design Clarification (chunking)
+**Timestamp**: 2026-12-08T20:38:12Z
+**User Input**: (none; found while coding Step 4)
+**AI Response**: "Two approved chunking rules conflicted: BR-U2-3.10 / P-6.4 (a text of at most max_chars gives one passage) vs P-6.5 (a heading after min_chars starts a new passage), and BR-U2-3.9 (every later passage starts with overlap) vs P-6.5 (a heading starts the passage). Resolved without changing any decision's intent: texts of at most 1,000 characters stay one passage; passages started at a heading have no overlap (they begin exactly at the heading), passages started by the size limit keep the 150-character overlap. Also made U2-PERF-7's length limit exact: a text is refused when it has more than 300,000 characters or more than 300 passages (P-6.14 reworded). Updated business-rules.md BR-U2-3.9, BR-U2-3.10, P-6.5 and P-6.14."
+**Context**: CONSTRUCTION - Code Generation (U2), Step 4
+
+---
+
+## Code Generation (U2) - Step 21 Verification and Manual Live Run
+**Timestamp**: 2026-12-08T21:23:12Z
+**User Input**: (none; plan Step 21, run by the AI for the driver as part of "conduct thoroguh testing of the functionality")
+**AI Response**: "Local verification: uv lock --check consistent; ruff clean; HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 pytest --cov: 678 passed, coverage 96.37% (before the fixes below). Started the real app with the driver's .env (uv run fastapi dev app/main.py): GET /login 200; the key never appears in the log. Found a pre-existing U1 bug: U1's RedactingFilter cleared record.args on every record, so every uvicorn access-log line failed with 'Logging error ... expected 5, got 0'; fixed to rewrite only records that contain a secret, regression test added (CD20, U1 edit for review). Manual live run with the driver's key and a throwaway database (data/margins.db untouched): scripts/check_model.py first FAILED the function-calling round trip with 400 'Function call is missing a thought_signature' (Gemini 3 requires the function call's thought_signature when the turn is replayed; Gemini's call IDs also start with 'call_', the old synthetic prefix): fixed by carrying ToolCall.signature and using the 'margins-local-' prefix (CD17); then all three checks PASS (round trip 1.07 s, structured 0.66 s, embedding 0.22 s, 3,072 dimensions, one attempt each, log lines metadata only). Live CS 2110 Fall 2026 import first FAILED at outline extraction (transient model error; with the same input the model then returned 34 entries twice); investigation found single lecture pages chosen as schedule pages, the syllabus page sent twice and dates without a year returned as 2025: fixed (CD18) and extraction failures now log their cause (CD19). Final live results: CS 2110 import succeeded in 120.0 s (U2-PERF-4 target 7 min): 28 lectures (L1 2026-08-25 Introduction to Java ... L28 2026-12-03 Real-World Software Engineering), 3 exams (Prelim 1 2026-09-29, Prelim 2 2026-11-05, Final Exam 2026-12-16) all not_listed (the site states no ranges; FD Q24: A), 26 website sources (15 PDFs and 3 HTML pages indexed, 8 HTML pages Indexing pending after free-tier embedding rate limits outlasted the 3 retries: the accepted no-limiter trade-off of NFR Q3: B; retryable by course instructors), skipped items reported (8 of 101 pages not a page or PDF, 82 of 101 pages and 50 of 65 PDFs over the import limit). A team-style linked-list note upload was indexed with suggestion 'L13 Linked Data' in 3.0 s (U2-PERF-3 target 15 s). CS 3780 Fall 2026 import succeeded in 4.8 s with 'No lecture schedule was found' and 1 website source. Design documents updated: business-rules.md BR-U2-11.11; business-logic-summary.md CD17-CD20."
+**Context**: CONSTRUCTION - Code Generation (U2), Step 21
+
+---
+
+## Code Generation (U2) - Part 2 Complete and Approval Prompt
+**Timestamp**: 2026-12-08T21:25:34Z
+**User Input**: (none; end of plan Steps 1-22)
+**AI Response**: "Executed all 22 steps of the U2 code generation plan. Created the model client (app/llm), sources (app/sources), ingestion (app/ingestion) and site import (app/ingestion/site) packages, U2 templates, scripts/check_model.py and 16 test files; modified the U1 files listed in code-summary.md section 2 (for U1-owner review), including a fix for a pre-existing U1 logging bug (CD20). All 13 U2 stories checked. Final run: HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 uv run pytest --cov: 680 passed (284 U1 + 396 U2), coverage 96.38%; ruff clean; uv lock --check consistent. Manual live run results in the Step 21 entry. Wrote code-summary.md, business-logic-summary.md and web-and-frontend-summary.md. Updated the plan checkboxes and aidlc-state.md. Committing and pushing the branch to confirm CI (plan Step 21), then presenting the standard 2-option completion message (next: CP2 review and merge, then U3)."
+**Context**: CONSTRUCTION - Code Generation (U2), Part 2 Steps 10-14; awaiting CI and explicit approval
+
+---
+
+## Code Generation (U2) - CI Result
+**Timestamp**: 2026-12-08T21:28:47Z
+**User Input**: (none; plan Step 21 CI check)
+**AI Response**: "Committed the U2 code as 0c37d6c and pushed unit/u2-content-ingestion. GitHub Actions run 48165087093 completed with success (checked through the public GitHub API because the gh CLI is not installed). Checked the last plan box; updated code-summary.md and aidlc-state.md. Presenting the Code Generation completion message for the driver's approval."
+**Context**: CONSTRUCTION - Code Generation (U2), Step 21 complete; awaiting explicit approval
+
+---
+
+## Code Generation (U2) - Driver Question About U1 Edits
+**Timestamp**: 2026-12-08T21:34:44Z
+**User Input**: "no no dont modify any u1 files list me why they were edit"
+**AI Response**: "Did not change any file. Listed every U1-owned file changed on unit/u2-content-ingestion (compared with origin/main) and why, grouped by whether U2 needs it to work, and asked the driver to choose whether to keep, revert, or reduce them. No approval of Code Generation recorded."
+**Context**: CONSTRUCTION - Code Generation (U2), awaiting the driver's decision on U1 edits
+
+---
+
+## Code Generation (U2) - Driver Reply About U1 Edits and Real Internet in Tests
+**Timestamp**: 2026-12-08T21:38:06Z
+**User Input**: "no so keep it if its required but like i am fine if the tests use real internet whats wrong with that"
+**AI Response**: "No files changed. Required U1 edits (groups 1 and 2) are kept. Explained why the regular tests use a fake model and fake internet (approved requirement NFR-5 and U2-TEST-1: no live Gemini in the regular suite; CI has no key; quota, speed, flakiness and load on Cornell servers), and that live behavior is covered by scripts/check_model.py and the manual live run. Asked the driver to confirm keeping the offline test setup and whether to keep or revert the optional U1 logging bug fix."
+**Context**: CONSTRUCTION - Code Generation (U2), awaiting the driver's decision
+
+---
+
+## Code Generation (U2) - Driver Decision on U1 Edits
+**Timestamp**: 2026-12-08T21:39:52Z
+**User Input**: "keep the offline tests and keep the logging fix"
+**AI Response**: "Recorded the decision: all U1 edits on unit/u2-content-ingestion are kept, including the offline test setup (fake model, fake internet, network guard; NFR-5, U2-TEST-1) and the U1 logging fix (CD20). No files changed. The U1 edits remain listed in code-summary.md section 2 for U1-owner review in the PR. Code Generation approval is still pending."
+**Context**: CONSTRUCTION - Code Generation (U2), awaiting explicit approval
+
+---
+
+## Code Generation (U2) - Approval
+**Timestamp**: 2026-12-08T21:40:46Z
+**User Input**: "commit and push, then continue to next stage - U3 is not mine so dont start that"
+**AI Response**: "Recorded approval of U2 Code Generation; all U2 stages (Functional Design, NFR Requirements, NFR Design, Code Generation) are approved. Updated aidlc-state.md: current stage is CP2 review and merge (pull request from unit/u2-content-ingestion to main, with U1-owner review of the U1 file edits); next is U3 Functional Design by U3's owner. U3 is not started, per the driver. Committed and pushed."
+**Context**: CONSTRUCTION - Code Generation (U2) approved; CP2 review and merge next
+
+---
+
+## Code Generation (U2) - Completeness Check and Follow-up
+**Timestamp**: 2026-12-08T21:43:44Z
+**User Input**: "but are you sure literally everything to be done for U2 is done and complete for sure ?"
+**AI Response**: "Checked the CP2 definition, stories and design documents against the code. Reported: code, tests (680), CI and the live run are done and every CP2 criterion is met; not done: (1) component-methods.md and domain-entities.md no longer match changed contracts (same_site_links, extract with term, upload, present_source, process_source, extract_pdf_text, UploadForm.name_display, ToolCall.signature), (2) two test gaps (U2-PERF-1 timing at demo scale of about 200 notes; US-3.1 unsafe link skipped and logged end to end through an import), (3) 8 of 26 live website pages pending after rate limits (team decision), (4) CP2 needs the pull request reviewed and merged."
+**Context**: CONSTRUCTION - Code Generation (U2), post-approval completeness check
+
+---
+
+## Code Generation (U2) - Driver Request to Fix Gaps 1 and 2
+**Timestamp**: 2026-12-08T21:43:44Z
+**User Input**: "yes fix 1 and 2, then commit and push"
+**AI Response**: "Updating component-methods.md and domain-entities.md to match the code, adding the two tests, rerunning the full suite, then committing and pushing unit/u2-content-ingestion."
+**Context**: CONSTRUCTION - Code Generation (U2), follow-up fixes
+
+---
+
+## Code Generation (U2) - Gaps 1 and 2 Fixed
+**Timestamp**: 2026-12-08T21:46:46Z
+**User Input**: (continuation of "yes fix 1 and 2, then commit and push")
+**AI Response**: "Gap 1: rewrote the C4, C5, C6 and C9 contracts in component-methods.md from the code (SiteImportService and hook, SafeFetcher with FetchError reasons, validate_public_url ports, same_site_links taking (href, text) pairs, plan_crawl, CourseStructureExtractor.extract with term, SourceService methods and remove_source_rows, present_source with lectures and any viewer, IngestionService including index_website_source and start_job, parse_file returning ParsedFile, pack/unpack_vector, ToolCall.signature and the role mapping) and added U2's U1 additions to C1 (get_on_course_created, page_extensions, create_app seams); updated domain-entities.md (UploadForm.name_display, ParsedFile.pages, ToolCall.signature, ProcessingResult not built, PublicSourceDetail fields, FetchedDocument kind/charset, CrawlPlan.over_cap, RawOutlineEntry date as string). Gap 2: the U2 page-timing test now seeds demo scale (25 lectures, 200 tagged notes, 20 website sources) and passes at TIMING_MARGIN=1; new test_link_to_a_private_address_is_skipped_and_logged (same-site link redirecting to 127.0.0.1 is skipped as 'not a public address', never contacted, import succeeds). Full run: HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 pytest --cov: 681 passed, coverage 96.38%; ruff clean. Committing and pushing."
+**Context**: CONSTRUCTION - Code Generation (U2), follow-up fixes complete
+
+---
+
+## Code Generation (U2) - Driver Question About Rate Limits for the Demo
+**Timestamp**: 2026-12-08T21:52:19Z
+**User Input**: "but so even if 8 pages led to rate limits there is still enough websites that could work for a demo mvp right ? we could scale it later when we upgrade to non free tier"
+**AI Response**: "Agreed for the MVP demo: the outline (28 lectures, 3 exams) does not depend on embeddings, 18 of 26 website sources (all 15 slide PDFs) were indexed, uploads use one embedding request each, and pending pages can be retried once the per-minute quota resets. A paid tier needs only a new key in .env; no code change. Suggested importing the demo site ahead of time and retrying pending pages. No change to the NFR Q3 decision."
+**Context**: CONSTRUCTION - U2 complete, demo readiness
+
+---
+
+## U2 - Driver Question About the Final Assignment Requirements
+**Timestamp**: 2026-12-08T21:53:01Z
+**User Input**: "so it follows the final assignment requirements for now right"
+**AI Response**: "Searched the repository: the final project description is not stored (the 2026-12-08 planning entry omitted the pasted text for length); the only recorded requirement is one AI-DLC workflow with one driver at a time. Confirmed U2 follows that and the AI-DLC stage process, but said full compliance can't be confirmed without the assignment text, and asked the driver to paste it for a requirement-by-requirement check."
+**Context**: CONSTRUCTION - U2 complete, requirements check
+
+---
+
+## U2 - Final Assignment Requirements Check
+**Timestamp**: 2026-12-08T21:55:29Z
+**User Input** (complete, verbatim):
+````text
+here is the description:
+
+Final Project: Build Your LLM Product with AI-DLC v1.0.1
+Due: Wednesday, December 16, 2026, 11:59 PM · Points: 350 (35% of the course grade) · One team submission, plus the internal peer evaluation
+
+About the project
+This semester’s project is one team project, built in two stages, where your team uses an AI coding agent, guided by the AI-Driven Development Lifecycle (AI-DLC v1.0.1), to design and build a product that itself uses LLMs. In other words, you use LLMs to build a product that leverages LLMs.
+
+In the mid-semester milestone, your team completed the Inception phase: you decided what to build and why, and the AI-DLC framework helped split your MVP into manageable units of work. For the final project, you will complete the Construction phase, which determines how to build it: AI-DLC designs and builds each unit of work, and then builds and tests the whole product. The result is (and should be) a working product that runs on your team’s laptops, plus the record of how you built it.
+
+Reiterating previously provided guidance, the product must use LLMs as part of how it works, and we especially encourage products that use agentic patterns, where the LLM decides what steps to take, calls tools, and uses the results before it responds.
+
+Mid-semester Milestone (due Tuesday, November 24, 15% of the course grade): set up AI-DLC in your team repository, write your README and your vision and technical environment documents, then complete the Inception phase.
+Final Project (due Wednesday, December 16, 35% of the course grade): complete the Construction phase for every unit of work, then submit your team repository, one video with your presentation and product demo, and the internal team-based peer evaluation.
+What the final project requires from you
+By the deadline, your team should have used AI-DLC v1.0.1 to complete the Construction phase for every unit of work, including Build and Test, in the same repository you used for the milestone. You will submit:
+
+Your team repository, with the working code, the README, and all the AI-DLC artifacts
+One video with two parts: your recorded presentation (5–7 minutes), followed by your product demo (5–7 minutes)
+The internal team-based peer evaluation (each student submits their own)
+Your repository must contain:
+
+The AI-DLC v1.0.1 rule files for every coding agent your team used
+An updated README (see Step 5)
+Your vision document and technical environment document, updated if your scope or technology changed
+The application code, at the repository root (never inside aidlc-docs/)
+The Inception artifacts in aidlc-docs/inception/, updated with any changes carried back from Construction
+The Construction artifacts in aidlc-docs/construction/ (see Steps 2 and 3)
+The AI-DLC record: aidlc-docs/audit.md and aidlc-docs/aidlc-state.md, covering both phases
+Choosing your tools
+Your AI coding agent
+Keep using the AI coding agent of your choice (this choice will not be evaluated), as long as it loads the AI-DLC v1.0.1 rules and you apply the framework correctly. You can switch agents or use different agents across teammates, as long as the rule files for each agent your team uses are installed and committed correctly. Because AI-DLC saves its progress in aidlc-state.md, a new agent or a new session should be able to pick up where the last one stopped, but we encourage you to verify this.
+
+Construction is the phase where your agent writes code, so it uses more of your agent’s capacity than Inception did. If you run out of your agent’s free or paid usage, Ollama can run some coding agents, including Claude Code and Codex, with free open models. See https://docs.ollama.com/integrations/claude-code and https://docs.ollama.com/integrations/codex. Local models need tool support and a long context window, and results depend on the model you choose.
+
+The LLM inside your product
+Please set up and use the LLM you named in your README and technical environment document. As a reminder, you are free to use the LLMs of your choice (the specific model or provider you choose will not be evaluated), as long as they work for your product. For example, you can run free open models locally with Ollama, and your product can call them through Ollama’s API, including an OpenAI-compatible endpoint.
+
+Download Ollama: https://ollama.com/download
+Browse models: https://ollama.com/library
+Get started: https://docs.ollama.com/quickstart
+OpenAI-compatible API: https://docs.ollama.com/openai
+Set up the model early, before Code Generation reaches the parts of your product that call it, so you can test those parts as soon as they are written.
+
+Your product only needs to run locally; you do not need to deploy it to the cloud or host it online. If your product calls a hosted LLM provider’s API, keep the API key out of your repository, and explain in your README how an end user can obtain one.
+
+AI-DLC v1.0.1 resources
+Please use AI-DLC v1.0.1 only. The main GitHub branch of the AI-DLC repository is now version 2, so please use these v1.0.1 links:
+
+Setup instructions for each coding agent: https://github.com/awslabs/aidlc-workflows/blob/v1.0.1/README.md
+Working with AI-DLC (see section 3, Construction Phase, and section 4, Never Vibe Code): https://github.com/awslabs/aidlc-workflows/blob/v1.0.1/docs/WORKING-WITH-AIDLC.md
+Every artifact AI-DLC can generate: https://github.com/awslabs/aidlc-workflows/blob/v1.0.1/docs/GENERATED_DOCS_REFERENCE.md
+The methodology (AWS DevOps Blog): https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/
+How to work as a team
+Construction involves more code than Inception, but AI-DLC still asks questions and stops for your approval at every stage, so keep making decisions together.
+
+Keep running one AI-DLC workflow. Continue the workflow your team started in the mid-semester milestone. Please do not have each member run AI-DLC separately or build parts of the product outside the AI-DLC workflow. The record in audit.md should show your team’s shared answers and approvals, which will be evaluated.
+One driver at a time. One team member runs the coding agent and commits during each working session. You can rotate the driver between sessions. If your team is comfortable with GitHub and source control, other members can commit too, for example through branches and pull requests.
+Share the work of reviewing. Members can take the lead on reviewing particular units of work, design documents, or code, but every approval is a team decision. Everyone should understand how the product works and why it was built that way; your presentation should show this.
+Involve your more technical members in code review, and make sure everyone runs the product on their own laptop at least once.
+Start as early as you can. Each unit of work has its own design questions, plans, and approvals, and code takes time to generate, run, and fix. Leave time at the end for the README, the video, and the peer evaluation.
+What to complete
+Step 1. Pick up where Inception ended
+Check that aidlc-state.md shows Units Generation complete and Construction not started. If your Inception phase is incomplete, or the feedback provided by the course staff on your milestone calls for changes, address it first through the workflow (for example, ask the agent to revise the requirements or stories), not by editing files by hand.
+Start a new conversation with your coding agent. It won’t remember the milestone, but AI-DLC saves everything in files (one of the reasons we use this framework), so tell it where to look, with a prompt like this:
+Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point.
+
+Tell the agent your team is ready to begin Construction. AI-DLC builds the units one at a time, in the order its plan calls for, and completes each unit’s design and code before it moves to the next one. The agent will find the next stage, usually Functional Design for your first unit of work, and continue from there.
+Throughout the final project, keep following the same practices as in the milestone:
+
+Keep the AI-DLC record complete. Check audit.md and aidlc-state.md at each gate. If something wasn’t logged, ask the agent to add it rather than editing the file yourself.
+Reset the context at each gate, and commit and push your work whenever you do. You can ask the agent: Please commit and push all current changes to the repository.
+Start exploratory questions with “Do not update any documents.” If the agent then leaves the question out of audit.md, ask it to add the entry once you’re done.
+Answer every question deliberately. Never leave an [Answer]: blank. As in the milestone, a short label and a reason after the letter (for example, “B — keep it local, no account needed”) give the agent useful context.
+One topic per prompt. Put closely related changes in one prompt, and send unrelated changes separately.
+Step 2. Design and build each unit of work
+Each unit of work goes through the same steps: first design, then code. Your execution plan from the milestone (execution-plan.md) already says which design stages to run for each unit. As in Inception, each design stage asks questions in a plan file, which you answer, and then stops for your approval: Request Changes or Approve & Continue.
+
+Here is what each stage covers:
+
+Functional Design: what the unit does and the rules it must follow (for example, “never suggest a recipe that contains an allergen”).
+NFR Requirements (non-functional requirements): how well the unit must work, such as speed or security, and which technologies to use (for example, “a reply arrives in about 30 seconds”).
+NFR Design: how the design will meet those targets.
+Infrastructure Design: how the unit maps to cloud services. Because your product runs locally, your plan may skip this stage.
+Code Generation always runs, and needs your approval twice:
+First, the plan: a numbered list of every file the agent will create or change. Check that it covers everything in your design documents, and that application code goes at the repository root, never inside aidlc-docs/.
+Then, the code: the agent writes the code step by step. Read it and run it before you approve.
+Please note: If you turned on any extensions (security, resiliency, or property-based testing) during Inception, their rules are enforced during Construction.
+
+Read before you approve. Please make sure to read what your agent presents to you before you approve. The design documents are the source of truth for code generation, so mistakes that slip through a design gate are harder to fix later.
+
+Never vibe code. “Vibe coding” means editing the generated code yourself to make a quick fix or try something out, bypassing AI-DLC. Please do not do this, even for a one-line fix. AI-DLC treats your design documents as the source of truth: every later step (the next unit, Build and Test, a resumed session) reads the design documents, not your edits. If the code and the documents disagree, the agent works from out-of-date information, and your audit.md no longer shows how the code was produced, which is part of criterion A.
+
+When you find a problem, such as a bug, a change of mind, or a new requirement, fix it through AI-DLC in three steps:
+
+Describe the problem without changing anything. Do not update any documents yet. I have discovered issue [describe the problem]. Review the design and help me understand where this needs to be addressed.
+Fix the design first. Please update [the design document] to reflect [the fix]. Then check whether any upstream documents, such as the requirements or user stories, also need to be updated.
+Then regenerate the code. The design for [unit name] has been updated. Please re-run code generation for the affected files only.
+If you ever have to edit a file directly to unblock your team, tell the agent right away so it can update the design documents and the record:
+
+We made a temporary direct edit to [file] to unblock the team. The fix was [description]. Please update [design document] to reflect this and verify no other documents are inconsistent.
+
+More prompts that help in Construction (from Working with AI-DLC):
+
+Set two standing rules at the start of Construction, so the documents stay in sync without you having to remember:
+Every time you update a document, check whether the change impacts the requirements document and user stories, and prompt me if it does.
+When you make a design decision during code generation, always make sure the documentation reflects this change before proceeding.
+Before code generation starts, invite questions so ambiguities are resolved in the plan rather than in the middle of writing files: Please ask any questions you have before proceeding.
+Request a targeted correction: name the item, what is wrong, and what it should be. The [item] should use [correct value], not [incorrect value]. Please update the [design document] accordingly.
+Assess a change before committing to it: Do not change anything. Assess the impact of [proposed change].
+Keep your own notes out of aidlc-docs/. If you ask the agent for a summary or report for yourselves, save it in a separate folder (for example, reports/), because AI-DLC loads everything in aidlc-docs/ as design input.
+For each unit, AI-DLC creates these files in aidlc-docs/construction/:
+
+plans/: a plan file for each design stage that ran, and the approved {unit-name}-code-generation-plan.md
+{unit-name}/: a folder for each design stage that ran (for example, functional-design/ and nfr-requirements/), plus code/ with markdown summaries of the generated code
+The application code itself goes at the repository root, not in aidlc-docs/.
+
+Step 3. Build and test the product
+After all units are complete, AI-DLC runs Build and Test. It writes build and test instructions in aidlc-docs/construction/build-and-test/, such as build-instructions.md and unit-test-instructions.md, and a build-and-test-summary.md.
+
+Follow the instructions: build the product and run the tests, yourselves or by asking the agent to run them.
+If anything fails, fix it through the workflow, as in Step 2, and run the tests again.
+Make sure build-and-test-summary.md reports your real results, including anything that still fails, before you approve it.
+Stop after Build and Test. Its approval prompt offers to continue to the Operations phase, which is not required for this project. Approve the build and test results, and tell the agent to stop there.
+
+Step 4. Carry changes back to Inception
+Building usually changes some earlier decisions. When code generation is finished, ask AI-DLC to update the requirements and user stories so they match what you built. Working with AI-DLC suggests:
+
+When you have finished polishing the code, review each unit’s final design files and propagate any changes back up the chain to requirements and user stories. Make a plan for how to do this step by step before executing.
+
+Update your vision document and technical environment document too if your scope or technology changed.
+
+Step 5. Update your README
+Update your README.md so that anyone can understand and run your product. It must include:
+
+Every team member’s full name and NetID
+The coding agent or agents you used, and the AI-DLC version (v1.0.1)
+An updated overview of the four areas from the milestone: the problem and the rationale for using LLMs, how LLMs are integrated in the product you built, the final scope, and how your team worked together
+How to run the product: what to install, how to set up the LLM (for example, which Ollama model to download), any settings or keys a user needs to provide (without including real keys), and the commands to start the product and run the tests
+Before you submit, have a team member follow your own instructions on a laptop where the product has not been set up yet, and fix anything that is missing or unclear.
+
+Step 6. Record your video (presentation, then demo)
+Record one video with two parts, in this order. Keep each part within its time limit, so the whole video is about 10 to 14 minutes.
+
+Part 1: Presentation (5–7 minutes). Explain your product and your experience building it with AI-DLC. Cover these three areas:
+
+Your product: the problem you chose and why, who it is for, your vision for the product, and why LLMs are a good fit for it. Explain how the LLM or agent works inside your product and the main technical choices you made (for example, your technology stack and how your units of work divided the product).
+What you planned versus what you built: whether the finished product delivers the vision in your vision document, whether the LLM features work the way you planned, and what changed along the way and why. If what you built is different from what you planned, explain why, based on your experience. Your audit.md records the key answers, changes, and approvals you can point to.
+Your experience with AI-DLC: reflect on your experience working with AI-DLC, including how the framework helped you, or got in the way, when building a product with AI. Include a short critique: what you would do differently if you used AI-DLC again, and what you would change about the framework itself if you could.
+Part 2: Product demo (5–7 minutes). Show your product running on a team member’s laptop, as a user would use it.
+
+Walk through its main features; your user stories are a good guide to what to show.
+Make sure the demo shows where the LLM or agent does its work.
+Explain what is happening on screen as you go. A viewer who has never seen your product should come away understanding what it does and how to use it.
+You can record with any tool you like (for example, Zoom). Upload the video somewhere it can be viewed with a link, and check that the link works without signing in.
+
+Step 7. Complete the peer evaluation
+Each student completes the internal team-based peer evaluation on Canvas by the deadline. Your peer evaluation score is individual: it is based on how your teammates rate you (see criterion D).
+
+Before you submit
+aidlc-state.md shows every unit’s stages and Build and Test complete, and Operations not started.
+audit.md shows your answers and approvals for every Construction stage.
+Each unit has its files in aidlc-docs/construction/, and build-and-test-summary.md reports your real results.
+The requirements and user stories in aidlc-docs/inception/, and your vision document and technical environment document, match what you built.
+Your README has every item from Step 5, and a teammate has followed its run instructions on a fresh laptop.
+No API keys or other secrets are in the repository.
+Everything is committed and pushed, and both links open in a private or incognito browser window without signing in.
+How to submit
+Commit and push all your work to your team’s GitHub repository by the deadline. Then one team member submits on Canvas:
+
+the link to your team repository
+the link to your video (presentation and demo)
+Please make sure that both links open in a private or incognito browser window without signing in. Each student also completes the peer evaluation separately (Step 7).
+
+Rubric (350 points)
+A. Repository (AI-DLC process and artifacts, code, updated documents, and README): 105 points (30%)
+B. Presentation: 105 points (30%)
+C. Product demo: 105 points (30%)
+D. Peer evaluation (individual): 35 points (10%)
+Total: 350 points
+Criteria A–C are team scores: every member of a team receives the same score. Criterion D is an individual score. Each criterion is graded separately, and points within a level are at the grader’s discretion.
+
+How we apply the levels. We grade each criterion against the level descriptions as a whole, not as a checklist. Work with no or very few items missing can still earn Excellent if everything else meets the Excellent description. Having every item present is not enough on its own: we also look at whether the content is specific to your product and shows your team’s thinking. For example, design documents name your product’s own components, rules, and data rather than repeating generic text; your answers to the AI’s questions show the reasoning behind important choices; and your tests check your product’s actual features rather than placeholders. These are examples, not a checklist. Content that could describe almost any product, or that shows little sign your team reviewed what the AI produced, is considered thin or generic, and earns Good or lower. When we place work below Excellent, our feedback will say which part of the description it did not meet.
+
+A. Repository: AI-DLC process and artifacts, code, updated documents, and README (105 points)
+This criterion evaluates your team repository: whether you built the product through the AI-DLC workflow, the code that resulted, your updated documents, and your README. We use aidlc-docs/audit.md, aidlc-docs/aidlc-state.md, the artifacts, the code, the documents, and the README as evidence. We look at five things:
+
+Following AI-DLC: every unit went through the stages its plan called for, and the code was produced through the workflow. A complete and consistent record shows each stage, your answers, and your approvals, and matches the artifacts and code in your repository. A record is incomplete or inconsistent when artifacts or code exist that the record does not show being produced: for example, if code was edited by hand or written outside the workflow, or if files were produced with another tool.
+Engagement: you responded to every request from the AI (its questions and approval prompts), and engaged beyond approving: asking questions, pushing back, and requesting changes when a design or plan did not fit your product.
+Artifacts and code: every unit has its design artifacts for the stages that ran, its approved code-generation plan, and its code summaries. Build and Test ran, and build-and-test-summary.md reflects the real state of the product. The code runs, and it matches the design documents.
+Updated documents: as described in Step 4, the requirements and user stories in aidlc-docs/inception/, and your vision document and technical environment document, match what you built.
+README: it has every item listed in Step 5, and its instructions let someone else set up and run the product. The repository is organized and easy to follow.
+Levels:
+
+Excellent (92–105): The AI-DLC record is complete and consistent, and shows the team engaging actively beyond approvals. The artifacts are complete, with no or very few items missing, and of high quality: Build and Test ran and its summary reflects the real state, changes were carried back, and the code runs and matches the design documents. The README is complete, and its run instructions work.
+Good (79–91): The work is sound, with some gaps: a few items are missing or thin, a few changes were not carried back, there is minor drift between the design and the code, or the README is missing a small item. Or every item is present, but the content is thin or generic. Every AI request was answered, but there is little engagement beyond approving what the AI proposed.
+Fair (66–78): Several items are missing, Build and Test is incomplete, some AI requests were not answered, some code was changed outside the workflow, or the README run instructions are incomplete.
+Poor (0–65): Most artifacts are missing, the record is missing or does not match the artifacts, AI-DLC was not used as required, the code does not run, or there is no usable README (for example, names or NetIDs are missing).
+B. Presentation (105 points)
+This criterion evaluates Part 1 of your video. A clear presentation communicates the three areas listed in Step 6, and shows that your team understands the decisions behind the product.
+
+Your product: the problem, why you chose it, the vision, why LLMs fit, and how the LLM or agent works inside the product, including your main technical choices.
+What you planned versus what you built: whether the product delivers your vision, whether the LLM features work as planned, and what changed and why.
+Your experience with AI-DLC: how it helped or got in the way, and a thoughtful critique of the process and the framework.
+Levels:
+
+Excellent (92–105): All three areas are covered clearly and specifically, within 5–7 minutes. The team explains its technical decisions and the decisions it made at AI-DLC gates with confidence, compares the product honestly against its vision, and offers a thoughtful critique of AI-DLC. Professional-quality delivery.
+Good (79–91): All three areas are covered, within the time limit, but one is less specific or less well explained, or the critique is brief.
+Fair (66–78): One area is missing or superficial, the explanations of technical decisions are vague, or the presentation is outside the time limit.
+Poor (0–65): The presentation is missing, or most areas are missing, unclear, or show little understanding of the product or the process.
+C. Product demo (105 points)
+This criterion evaluates Part 2 of your video: the product you built, as it runs. A clear demo is easy to follow for someone who has no prior knowledge of your product.
+
+Clarity: a viewer understands what the product does and how to use it.
+The product works: it runs on a team member’s laptop, and its main features, as described in your user stories, work from start to finish.
+LLM integration and technical implementation: the demo shows where the LLM or agent does its work, and the LLM is well integrated into the product. Multiple features are implemented and work together.
+Levels:
+
+Excellent (92–105): An exceptionally clear demo, within 5–7 minutes. The product demonstrates advanced technical implementation: multiple features are successfully integrated and work from start to finish, and the LLM is well integrated and central to how the product works.
+Good (79–91): A clear demo within the time limit. Several features work, with a clear role for the LLM, but some parts are less polished or less clearly shown.
+Fair (66–78): The demo is somewhat unclear or outside the time limit, the product shows a limited set of features or limited LLM use, or some main features do not work.
+Poor (0–65): The demo is missing or unclear, the product does not run, or it shows no meaningful LLM use.
+D. Peer evaluation (35 points, individual)
+This criterion is scored individually, based on how your teammates rated you in the internal team-based peer evaluation (Step 7), so members of the same team can receive different scores.
+
+Late work follows the syllabus policy.
+
+Class Project: Final Submission (Group Submission))
+Criteria	Ratings	Points
+A. Repository: AI-DLC process and artifacts, code, updated documents, and README (105 points)
+view longer description
+
+Excellent
+The AI-DLC record is complete and consistent, and shows the team engaging actively beyond approvals. The artifacts are complete, with no or very few items missing, and of high quality: Build and Test ran and its summary reflects the real state, changes were carried back, and the code runs and matches the design documents. The README is complete, and its run instructions work.
+105 to >91 pts
+
+Good
+The work is sound, with some gaps: a few items are missing or thin, a few changes were not carried back, there is minor drift between the design and the code, or the README is missing a small item. Or every item is present, but the content is thin or generic. Every AI request was answered, but there is little engagement beyond approving what the AI proposed.
+91 to >78 pts
+
+Fair
+Several items are missing, Build and Test is incomplete, some AI requests were not answered, some code was changed outside the workflow, or the README run instructions are incomplete.
+78 to >65 pts
+
+Poor
+Most artifacts are missing, the record is missing or does not match the artifacts, AI-DLC was not used as required, the code does not run, or there is no usable README (for example, names or NetIDs are missing).
+65 to >0 pts
+/105 pts
+B. Presentation (105 points)
+view longer description
+
+Excellent
+All three areas are covered clearly and specifically, within 5–7 minutes. The team explains its technical decisions and the decisions it made at AI-DLC gates with confidence, compares the product honestly against its vision, and offers a thoughtful critique of AI-DLC. Professional-quality delivery.
+105 to >91 pts
+
+Good
+All three areas are covered, within the time limit, but one is less specific or less well explained, or the critique is brief.
+91 to >78 pts
+
+Fair
+One area is missing or superficial, the explanations of technical decisions are vague, or the presentation is outside the time limit.
+78 to >65 pts
+
+Poor
+The presentation is missing, or most areas are missing, unclear, or show little understanding of the product or the process.
+65 to >0 pts
+/105 pts
+C. Product demo (105 points)
+view longer description
+
+Excellent
+An exceptionally clear demo, within 5–7 minutes. The product demonstrates advanced technical implementation: multiple features are successfully integrated and work from start to finish, and the LLM is well integrated and central to how the product works.
+105 to >91 pts
+
+Good
+A clear demo within the time limit. Several features work, with a clear role for the LLM, but some parts are less polished or less clearly shown.
+91 to >78 pts
+
+Fair
+The demo is somewhat unclear or outside the time limit, the product shows a limited set of features or limited LLM use, or some main features do not work.
+78 to >65 pts
+
+Poor
+The demo is missing or unclear, the product does not run, or it shows no meaningful LLM use.
+65 to >0 pts
+/105 pts
+Keep in mind, this submission will count for everyone in your Class Groups group.
+Choose a submission type
+
+
+Web URL
+
+Media
+
+Upload
+
+
+Google Apps (Ret…
+
+
+Google Assignme…
+
+
+MS Office 365
+````
+**AI Response**: "Checked U2 against the final project requirements and rubric criterion A. Met: U2 went through every stage its plan called for (Functional Design, NFR Requirements, NFR Design, Code Generation; Infrastructure Design skipped per the execution plan) with answers, ambiguity checks and approvals in this record; code produced through the workflow; code generation plan approved and checked off; code summaries; PBT extension enforced; tests check real features; README has names, NetIDs, coding agent and AI-DLC v1.0.1; no secrets in the repository. Gaps found for U2: (1) several design decisions made during code generation are recorded only in the code summaries, not in the design documents (minor design/code drift under criterion A); (2) README does not explain how an end user obtains a Gemini API key (an explicit requirement); (3) U2 changes not yet carried back to requirements.md, stories.md and TechnicalEnvironment.md (Step 4); (4) process note: context was not reset at each gate in this session. Team-level items outside U2: U3-U5, Build and Test, README overview, fresh-laptop run, video, peer evaluation. Asked the driver which gaps to fix now."
+**Context**: CONSTRUCTION - U2 complete, final requirements check (the earlier 2026-12-08T18:25:00Z planning entry omitted this pasted text for length; it is recorded in full here)
+
+---
+
+## U2 - Driver Request to Fix the Fixable Gaps
+**Timestamp**: 2026-12-08T21:57:50Z
+**User Input**: "okay fix all the fiable gaps"
+**AI Response**: "Fixing gaps 1-3 (gap 4, context resets at past gates, cannot be fixed retroactively): (1) bring the design documents in line with decisions made during code generation; (2) add Gemini API key instructions to the README; (3) carry U2's changes back to requirements.md, stories.md and TechnicalEnvironment.md, following a step-by-step carry-back plan (Working with AI-DLC, Step 4) written before executing."
+**Context**: CONSTRUCTION - U2 gap fixes
+
+---
+
+## U2 - Gap Fixes and Carry-Back Done
+**Timestamp**: 2026-12-08T22:00:46Z
+**User Input**: (continuation of "okay fix all the fiable gaps")
+**AI Response**: "Wrote aidlc-docs/construction/plans/u2-content-ingestion-carry-back-plan.md before executing, then: (1) design documents now reflect decisions made during code generation: business-rules.md BR-U2-1.1 (titles collapse inner spaces), BR-U2-3.3 (PDFs with an empty password are read, CD4), BR-U2-3.8 (pieces of max_chars - overlap, CD2), section 16 messages (already running, import started, already indexed, retry started); domain-entities.md (IDs never reused, CD14); tech-stack-decisions.md (empty key means no key, CD10; quieted loggers and extraction warning, CD19); frontend-components.md (Refresh while running, WD5); U1 nfr-design-patterns.md S4 (redacting filter rewrites only records with a secret, CD20; U1 document edit for U1-owner review). (2) README: new section 'Getting a Gemini API key' (Google AI Studio steps, personal account fallback, check script, free-tier note) and step 2 points to it. (3) Carried U2 back to Inception: requirements.md FR-3.1, FR-3.2, FR-3.3, FR-3.7, FR-4.1, FR-4.2, FR-4.3, FR-4.5, FR-4.6, FR-4.7, NFR-4, A2 as 'Built in U2 (D12)' notes, plus decision row D12; stories.md US-3.1, US-3.2 (range wording), US-3.3 (badge only when all lectures lost), US-4.1 (Retry indexing scenario, limits), US-4.2 (up to two suggestions), US-4.3 (anonymous default), US-4.4 (Notes page), US-4.7; TechnicalEnvironment.md (new libraries, embedding dimension, key setup and check script, retries and no limiter, offline tests, fetching rules). Vision.md unchanged: its MVP capabilities already match; the 'photographed notes' journey is the labeled Full Vision. Gap 4 (context resets at past gates) cannot be fixed retroactively. Tests rerun: 681 passed (documents only). Updated aidlc-state.md. Committing and pushing."
+**Context**: CONSTRUCTION - U2 gap fixes complete
+
+---
+
+## U2 - Driver Change: Each Teammate Uses Their Own Gemini Key
+**Timestamp**: 2026-12-08T22:04:17Z
+**User Input**: "actually make a slight change, my teammates can use their own gemini key from the free tier so update that wherever and whichever doc states etc"
+**AI Response**: "This revises U2 NFR Requirements clarification 2 (answer A: one key shared privately within the team) and assumption A2. Updating every document and template that states a shared key (requirements, NFR requirements, tech-stack decisions, NFR design, code summary, carry-back plan, README, TechnicalEnvironment.md, Vision.md, .env.example); the recorded answers in plan files and earlier audit entries stay as they were, since they are the record."
+**Context**: CONSTRUCTION - U2 change after approval (decision change)
+
+---
+
+## U2 - Own-Key Change Applied
+**Timestamp**: 2026-12-08T22:06:07Z
+**User Input**: (continuation of "actually make a slight change, my teammates can use their own gemini key from the free tier so update that wherever and whichever doc states etc")
+**AI Response**: "Replaced the shared-key decision (U2 NFR clarification 2: A) with: each team member creates and uses their own free-tier Gemini key, kept only in their own git-ignored .env, never shared or committed; each laptop has its own quota. Updated: nfr-requirements.md U2-REL-3, U2-SEC-8, U2-MAINT-4; tech-stack-decisions.md (GEMINI_API_KEY row); nfr-design-patterns.md (scalability row now 'Per-person quota'); code-summary.md (run instructions); carry-back plan (A2 row); code-generation plan (notes on the .env.example and README steps); requirements.md A2 ('Changed in U2'); execution-plan.md and unit-of-work.md (model check uses the driver's own key); unit-of-work-dependency.md (shared resource row); Vision.md (LLM provider constraint, assumption, dependency); TechnicalEnvironment.md (getting a key); README.md (key section); .env.example (comment with the AI Studio link); scripts/check_model.py (empty-key message, through the workflow as a U2 code change). Recorded answers in plan files and earlier audit entries are unchanged. Tests: 681 passed. Committing and pushing."
+**Context**: CONSTRUCTION - U2 decision change applied
+
+---
+
+## U2 - Driver Question: What Is Left and What to Check by Hand
+**Timestamp**: 2026-12-08T22:10:02Z
+**User Input**: "so now is anything left for u2 ? also were there any frontend files or anything created that i need to check manually ?"
+**AI Response**: "Left for U2: open the pull request, U1-owner review of the U1 file edits, merge (CP2); each teammate runs it once on their own laptop with their own key. Listed the U2 frontend files (templates, U1 template edits, CSS) and gave a manual browser checklist, noting that the pages were tested through HTTP but not yet looked at in a browser by a person (assignment: read and run the code before approving)."
+**Context**: CONSTRUCTION - U2 complete, manual check guidance
+
+---
+
+## U2 - Driver Question: Frontend Check by the U4 Teammate
+**Timestamp**: 2026-12-08T22:14:15Z
+**User Input**: "my teammate is going to do u4 so he can check then frontend during that does that work ?"
+**AI Response**: "Advised that it works as an extra check but comes late: U3 is built before U4, U2 should be merged (CP2) before U3 starts, and the assignment asks to read and run code before approving. Recommended a short browser check before merging (by the driver or by the PR reviewer), with the U4 teammate's check as a second look; any problem found later is fixed through the workflow as a U2 change (design document first) and logged."
+**Context**: CONSTRUCTION - U2 complete, review planning
+
+---
+
+## U2 - Driver Request: Browser Checklist
+**Timestamp**: 2026-12-08T22:15:32Z
+**User Input**: "okay give me the list of browser checklist and i can check it"
+**AI Response**: "Gave a step-by-step browser checklist for U2 (setup with seed-demo, CS 2110 import, student upload with suggestion and tags, errors, lecture and Notes pages, anonymity from three viewpoints, name display, replace, delete, instructor material, non-member access, CS 3780 no schedule, optional pending/retry), with the expected text for each step. Results to be reported back; any problem is fixed through the workflow as a U2 change."
+**Context**: CONSTRUCTION - U2 complete, manual browser check
+
+---
+
+## U2 - Manual Browser Check Passed; Question About Where Parsed Text Is Used
+**Timestamp**: 2026-12-09T01:18:36Z
+**User Input**: "okay all of this worked but so where is the parsed text actually being used though and when will the \"merge notes\" part be created - is that done by another unit ? mine is just the uploads ?"
+**AI Response**: "Recorded that the driver ran the U2 browser checklist (sections A-G) and everything worked. Explained that U2 is the content layer: it stores each source's text, passages with embeddings, lecture tags and the outline; inside U2 the text is shown on note pages and used for lecture suggestions and duplicate detection; the passages and embeddings are what U3 retrieval searches. Merging notes into a cited study guide is U4 (C10 Agent Core, C12 Study Guides), using U3's retrieval, weights and conflict detection; U5 uses the same retrieval for cited chat and the coverage view. U2 also provides the model client every later unit uses."
+**Context**: CONSTRUCTION - U2 complete, manual check passed
+
+---
+
+## U2 - Driver Question About the Chat Feature
+**Timestamp**: 2026-12-09T01:20:23Z
+**User Input**: "there will be a querying thing chat thing right"
+**AI Response**: "Confirmed: cited chat is FR-10 (US-10.1 to US-10.3), built in U5 on U4's agent (chat profile) and U3's retrieval over U2's passages; answers cite notes, say plainly when the notes don't cover the question, and chat history is private per user."
+**Context**: CONSTRUCTION - U2 complete, scope question
+
+---
+
+## U2 - Status Check and Record Update
+**Timestamp**: 2026-12-09T01:22:31Z
+**User Input**: "okay so whats next for me ? is everything update with according to AI DLC and also is U2 done fully and also is everything accordign to the final project assignment ?"
+**AI Response**: "Checked: all U2 plan files have no unchecked boxes; main still has only U1 (U2 not merged); audit.md had uncommitted entries; aidlc-state.md said 680 tests and did not record the driver's browser check. Answered: U2 is done except the pull request, U1-owner review and merge (CP2); next steps are commit and push, open the PR, review, merge, and hand off to the U3 owner (still TBD) in a new conversation; for the final assignment, U2's share is met and the team still has U3-U5, Build and Test, the final carry-back review, the README overview and fresh-laptop run, the video and peer evaluations, due 2026-12-16."
+**Context**: CONSTRUCTION - U2 complete, status check
+
+---
+
+## U2 - Record Updated, Commit and Push
+**Timestamp**: 2026-12-09T01:22:31Z
+**User Input**: "yes update it and commit and push"
+**AI Response**: "Updated aidlc-state.md (681 tests; the driver's manual browser check passed 2026-12-08). Committed the record (audit.md entries for the recent questions, the browser check and this update) and pushed unit/u2-content-ingestion."
+**Context**: CONSTRUCTION - U2 complete, awaiting pull request and merge (CP2)
+
+---
+
+## U2 - Driver Request: Summary for the U1 Owner's Review
+**Timestamp**: 2026-12-09T01:23:03Z
+**User Input**: "gvie a short summary of what decisions exactly does amanda have to review"
+**AI Response**: "Summarized the six U1-affecting decisions for the U1 owner's pull-request review: course-created hook in the course services, page extensions on the course and lecture pages, the composition-root exception in app/factory.py, U1 test changes for offline tests (including CP1 switching off the hook), the redacting-filter bug fix, and smaller additions (latest_for_course, settings, templates and CSS, db model list)."
+**Context**: CONSTRUCTION - U2 complete, review preparation
+
+---
+
+## U2 - Driver View on the U1 Edits
+**Timestamp**: 2026-12-09T01:24:34Z
+**User Input**: "i think these are okay as without these it would be a blocker, these are not optional so yeah i think these are good so what should i do ?"
+**AI Response**: "Recorded the driver's view that the six U1-affecting decisions are needed and acceptable. Advised that the U1 owner still confirms them in the pull request, because the unit rules require the earlier unit's owner to review edits to its code and the assignment treats approvals as team decisions; then merge and record CP2. Offered to write the pull request description and to commit this record."
+**Context**: CONSTRUCTION - U2 complete, before the pull request
+
+---
+
+## U2 - Driver Question: Is the PR Approval Needed for AI-DLC?
+**Timestamp**: 2026-12-09T01:25:25Z
+**User Input**: "oh so is the pr approval needed for AI DLC audit ?"
+**AI Response**: "Explained: AI-DLC itself only requires each stage's approval in audit.md, which U2 has. The pull request with teammate review comes from the team's own plan (decision D6: one branch per unit, merged to main after teammate review) and the unit rule that the earlier unit's owner reviews edits to its code; the assignment also asks that approvals be team decisions and that audit.md show the team's shared approvals. Recording the U1 owner's confirmation and the merge in audit.md is therefore recommended, not an AI-DLC gate."
+**Context**: CONSTRUCTION - U2 complete, before the pull request
+
+---
+
+## U2 - Pull Request Description Written; Commit and Push
+**Timestamp**: 2026-12-09T01:26:09Z
+**User Input**: "yes write the pr description and commit and push"
+**AI Response**: "Wrote the pull request description for unit/u2-content-ingestion -> main (what U2 adds, the six U1-affecting decisions for the U1 owner to confirm, tests, CI, live run, manual browser check, known limitations), given to the driver to paste on GitHub (not saved in aidlc-docs/). Committed and pushed the audit entries."
+**Context**: CONSTRUCTION - U2 complete, pull request for CP2
+
+---

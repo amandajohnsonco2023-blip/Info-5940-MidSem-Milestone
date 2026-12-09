@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ detail.source.title }}{% endblock %}
+{% block content %}
+{% set s = detail.source %}
+{% set base = "/courses/" ~ course_ctx.course.id ~ "/sources/" ~ s.id %}
+<article data-testid="note">
+  <header>
+    <h1 data-testid="note-title">{{ s.title }}</h1>
+    {% if s.kind.value == "professor_material" %}<span class="badge badge-instructor" data-testid="note-instructor-badge">Instructor material</span>{% endif %}
+    {% if s.kind.value == "website" %}<span class="badge" data-testid="note-website-badge">Course website</span>{% endif %}
+    <p><span data-testid="note-author">{{ s.author_label }}</span>
+      {% if s.kind.value != "website" %}&middot;
+        {% if s.lectures %}Lectures:
+          {% for lec in s.lectures %}<a href="/courses/{{ s.course_id }}/lectures/{{ lec.id }}" data-testid="note-lecture-link">L{{ lec.number }} {{ lec.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+        {% else %}Not tied to a lecture{% endif %}
+      {% endif %}
+    </p>
+    <p class="muted">Uploaded {{ s.created_at|local_date }} &middot; <span data-testid="note-updated">Last updated {{ s.updated_at|local_datetime }}</span>
+      {% if detail.original_filename %}&middot; {{ detail.original_filename }}{% endif %}
+      {% if detail.origin_url %}&middot; {{ s.origin_label }} (<a href="{{ detail.origin_url }}" rel="noopener noreferrer" data-testid="note-origin-link">open on the course website</a>){% endif %}
+    </p>
+  </header>
+
+  {% if s.retag_needed %}
+    <p class="badge badge-warning" data-testid="note-retag-needed">Re-tag needed: the course schedule changed and this note lost its lectures.
+      <a href="{{ base }}/tags" data-testid="note-retag-link">Choose lectures</a></p>
+  {% endif %}
+
+  {% if job %}
+    {% include "partials/job_status.html" %}
+  {% elif s.indexing_status.value == "pending" %}
+    <p class="form-error" data-testid="note-pending">Indexing pending: this note isn't searchable yet.</p>
+    {% if detail.can_retry %}
+      <form method="post" action="{{ base }}/retry" data-testid="note-retry-form">
+        <button type="submit" data-testid="note-retry-button">Retry indexing</button>
+      </form>
+    {% endif %}
+  {% endif %}
+
+  {% if detail.can_edit_tags or detail.can_change_name or detail.can_replace or detail.can_delete %}
+    <details data-testid="note-owner-actions">
+      <summary>Manage this note</summary>
+      {% if detail.can_edit_tags %}<p><a href="{{ base }}/tags" data-testid="note-edit-tags-link">Edit lecture tags</a></p>{% endif %}
+      {% if detail.can_change_name %}
+        <form method="post" action="{{ base }}/anonymity" data-testid="note-name-form">
+          <fieldset><legend>How your name appears to classmates</legend>
+            <label for="nd-anon"><input type="radio" id="nd-anon" name="name_display" value="anonymous" data-testid="note-name-anonymous-radio" {% if detail.anonymous %}checked{% endif %}> Anonymous classmate</label>
+            <label for="nd-named"><input type="radio" id="nd-named" name="name_display" value="named" data-testid="note-name-named-radio" {% if not detail.anonymous %}checked{% endif %}> Show my name</label>
+          </fieldset>
+          <button type="submit" data-testid="note-name-save-button">Save name display</button>
+        </form>
+      {% endif %}
+      {% if detail.can_replace %}<p><a href="{{ base }}/replace" data-testid="note-replace-link">Replace file</a></p>{% endif %}
+      {% if detail.can_delete %}
+        <form method="post" action="{{ base }}/delete" hx-post="{{ base }}/delete"
+              hx-confirm="Delete this note? This can't be undone." data-testid="note-delete-form">
+          <button type="submit" class="secondary" data-testid="note-delete-button">Delete</button>
+        </form>
+      {% endif %}
+    </details>
+  {% endif %}
+
+  <section class="note-content" data-testid="note-content">{{ detail.text|markdown }}</section>
+</article>
+{% endblock %}

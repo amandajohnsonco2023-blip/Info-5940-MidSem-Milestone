@@ -50,10 +50,23 @@ class CourseService:
         session: Session,
         clock: Clock,
         choice: Callable[[str], str] = secrets.choice,
+        on_course_created: Callable[[Course, User], None] | None = None,
     ) -> None:
         self.session = session
         self.clock = clock
         self.choice = choice  # injectable random source for join codes (tests force collisions)
+        # Called once after a course is committed; U2 registers its site import here
+        # (U2 BR-U2-12, NFR design Q10: A). U1 itself never imports U2.
+        self.on_course_created = on_course_created
+
+    def notify_created(self, course: Course, creator: User) -> None:
+        """Run the course-created hook; a failure is logged and never undoes the course."""
+        if self.on_course_created is None:
+            return
+        try:
+            self.on_course_created(course, creator)
+        except Exception:
+            log.error("Course-created hook failed for course %s", course.id, exc_info=True)
 
     # --- join codes -----------------------------------------------------------------------
 
@@ -142,6 +155,7 @@ class CourseService:
 
         course = run_with_rerun(use_case)
         log.info("Course created: course %s by user %s", course.id, creator.id)
+        self.notify_created(course, creator)
         return course
 
     # --- read -----------------------------------------------------------------------------

@@ -18,6 +18,8 @@ from app.forms import parse_form
 from app.web.deps import (
     form_data,
     get_clock,
+    get_on_course_created,
+    page_extensions,
     require_course_instructor,
     require_instructor_flag,
     require_member,
@@ -138,17 +140,20 @@ def create_course(
     user: User = Depends(require_instructor_flag),
     session: Session = Depends(get_session),
     clock: Clock = Depends(get_clock),
+    on_created=Depends(get_on_course_created),
 ) -> Response:
     request_id = int(data["request_id"]) if data.get("request_id", "").isdigit() else None
     values = {k: data.get(k, "") for k in COURSE_FIELDS}
     try:
         form = parse_form(CourseForm, data)
         if request_id is not None:
-            course = CourseRequestService(session, clock).create_from_request(
-                user, request_id, form
-            )
+            course = CourseRequestService(
+                session, clock, on_course_created=on_created
+            ).create_from_request(user, request_id, form)
         else:
-            course = CourseService(session, clock).create_course(user, form)
+            course = CourseService(session, clock, on_course_created=on_created).create_course(
+                user, form
+            )
     except ValidationFailed as exc:
         return _course_form_page(request, clock, values, exc.errors, request_id, status=422)
     flash(request, MSG_COURSE_CREATED)
@@ -166,7 +171,8 @@ def course_page(
     clock: Clock = Depends(get_clock),
 ) -> Response:
     outline = CourseStructureService(session, clock).get_outline(ctx.course.id)
-    return render(request, "course.html", {"course_ctx": ctx, "outline": outline})
+    extra = page_extensions(request, "course_page", session, ctx, outline=outline)
+    return render(request, "course.html", {"course_ctx": ctx, "outline": outline, **extra})
 
 
 @router.get("/courses/{course_id}/lectures/{lecture_id}")
@@ -178,7 +184,8 @@ def lecture_page(
     clock: Clock = Depends(get_clock),
 ) -> Response:
     page = CourseStructureService(session, clock).get_lecture_page(ctx.course.id, lecture_id)
-    return render(request, "lecture.html", {"course_ctx": ctx, "page": page})
+    extra = page_extensions(request, "lecture_page", session, ctx, lecture=page.lecture)
+    return render(request, "lecture.html", {"course_ctx": ctx, "page": page, **extra})
 
 
 @router.get("/courses/{course_id}/settings")

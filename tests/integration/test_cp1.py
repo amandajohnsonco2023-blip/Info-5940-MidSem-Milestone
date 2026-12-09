@@ -30,7 +30,9 @@ from app.courses.structure import CourseStructureService
 from app.factory import create_app
 from app.jobs.enums import JobKind
 from app.jobs.services import JobService
+from app.llm.fake import FakeModelClient
 from tests.helpers import FixedClock
+from tests.ingestion.site.fakes import FakeInternet
 from tests.web.conftest import HTMX, make_settings
 
 TEMP_PASSWORD = "cp1-temporary-password"
@@ -63,7 +65,11 @@ def signup(client, email, name):
 def test_cp1_end_to_end(tmp_path):
     clock = FixedClock()
     pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="cp1-job")
-    app = create_app(make_settings(tmp_path), clock, pool)
+    app = create_app(make_settings(tmp_path), clock, pool, model_client=FakeModelClient(8),
+                     fetcher_factory=FakeInternet().factory())
+    # CP1 checks U1 alone and starts its own import job below; U2's automatic import at
+    # course creation (US-2.1) is covered by CP2 (tests/integration/test_cp2.py).
+    app.state.on_course_created = None
     with TestClient(app) as client:
         factory = app.state.session_factory
 

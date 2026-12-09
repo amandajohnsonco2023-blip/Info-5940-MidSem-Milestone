@@ -1,0 +1,28 @@
+{% from "partials/form_field.html" import field, form_error %}
+{% set base = "/courses/" ~ course_ctx.course.id %}
+<form method="post" action="{{ base }}/sources/new" enctype="multipart/form-data"
+      hx-post="{{ base }}/sources/new" hx-encoding="multipart/form-data" hx-target="this"
+      hx-swap="outerHTML" hx-indicator="#upload-indicator" hx-disabled-elt="find button"
+      novalidate data-testid="upload-form">
+  {{ form_error(errors.get("_form"), "upload-form-error") }}
+  <label for="file">File (.md, .txt or a typed .pdf, up to 5 MB)</label>
+  <input id="file" name="file" type="file" accept=".md,.txt,.pdf" data-testid="upload-form-file-input"
+         {%- if errors.get("file") %} aria-invalid="true" aria-describedby="file-error"{% endif %}>
+  {% if errors.get("file") %}<small id="file-error" class="field-error" data-testid="file-error">{{ errors.get("file") }}</small>{% endif %}
+  {{ field("title", "Title", values.get("title"), errors.get("title"),
+           testid="upload-form-title-input", maxlength=200, required="required") }}
+  {% if course_ctx.is_course_instructor %}
+    <p class="muted" data-testid="upload-form-instructor-note">This will be saved as Instructor material and shown with your name.</p>
+  {% else %}
+    <fieldset data-testid="upload-form-name-display">
+      <legend>How your name appears to classmates</legend>
+      <label for="name-anonymous"><input type="radio" id="name-anonymous" name="name_display" value="anonymous"
+        data-testid="upload-form-anonymous-radio" {% if values.get("name_display", "anonymous") != "named" %}checked{% endif %}> Anonymous classmate</label>
+      <label for="name-named"><input type="radio" id="name-named" name="name_display" value="named"
+        data-testid="upload-form-named-radio" {% if values.get("name_display") == "named" %}checked{% endif %}> Show my name ({{ course_ctx.user.display_name }})</label>
+      <small class="muted">Course instructors always see your name.</small>
+    </fieldset>
+  {% endif %}
+  <button type="submit" data-testid="upload-form-submit-button">Upload</button>
+  <p id="upload-indicator" class="htmx-indicator muted" aria-live="polite">Uploading and reading your file...</p>
+</form>

@@ -31,6 +31,16 @@ def login_user(response: Response, user: User) -> None
 def logout_user(response: Response) -> None
 def render_markdown(text: str) -> Markup
     # markdown-it-py with raw HTML disabled; the result is safe because HTML is escaped.
+
+# Added for U2 (U2 Code Generation; U1 never imports later units):
+def get_on_course_created(request: Request) -> Callable[[Course, User], None] | None
+    # the course-created hook a later unit registered on app.state (U2: site import, BR-U2-12)
+def page_extensions(request: Request, page: str, session: Session, ctx: CourseContext,
+                    **page_context) -> dict
+    # merges the template context later units register on app.state.page_extensions[page]
+    # ("course_page", "lecture_page"); U2 adds note lists and counts, U3 will add badges
+def create_app(settings=None, clock=None, executor=None, model_client=None,
+               fetcher_factory=None) -> FastAPI          # app/factory.py; last two are U2 test seams
 ```
 
 ## C2: Accounts (`app/accounts/`)
@@ -54,6 +64,8 @@ def seed_instructor_rows(session, rows: list[SeedRow], clock, bcrypt_rounds) -> 
 
 ```python
 class CourseService:
+    # constructor takes an optional on_course_created(course, creator) callback, called once after the
+    # course is committed; wired to U2's SiteImportService.start_import (U2 FD Q28: A, BR-U2-12)
     def create_course(self, creator: User, form: CourseForm) -> Course          # instructor flag required
     def get_course(self, course_id: int) -> Course
     def list_my_courses(self, user: User) -> list[CourseWithRole]
@@ -65,6 +77,7 @@ class MembershipService:
     def get_role(self, user: User, course_id: int) -> CourseRole | None
 
 class CourseRequestService:
+    # same optional on_course_created callback as CourseService; create_from_request calls it after commit
     def submit(self, user: User, form: CourseRequestForm) -> CourseRequest
     def list_open(self, viewer: User) -> list[CourseRequest]                    # instructor flag required
     def list_mine(self, user: User) -> list[CourseRequest]                      # BR-5.9 (added at U1 Code Generation)
@@ -87,57 +100,119 @@ def select_exam_lectures(lectures: list[Lecture], exam: Exam) -> list[Lecture]  
 
 ## C4: Course Site Import (`app/ingestion/site/`)
 
+Contracts as built at U2 Code Generation (2026-12-08); decisions CD6, CD17, CD18 in
+`construction/u2-content-ingestion/code/business-logic-summary.md`.
+
 ```python
 class SiteImportService:
-    def start_import(self, ctx: CourseContext) -> Job                               # first add or Refresh
-    def import_site(self, course_id: int, job_id: int) -> ImportResult             # runs inside the job
+    def __init__(self, session, clock, model: ModelClient, runner: JobRunner | None = None,
+                 fetcher_factory: Callable[[], SafeFetcher] = SafeFetcher,
+                 monotonic: Callable[[], float] = time.monotonic)
+    def start_import(self, ctx: CourseContext) -> Job
+        # first import or Refresh; course instructors only; JobAlreadyActive when one is running;
+        # also started by the course-created hook (start_import_after_create, FD Q28: A)
+    def import_site(self, course_id: int, job_id: int) -> str          # runs inside the job; "course:<id>"
+        # fetch phase (no writes) -> outline extraction -> one store transaction -> index website text
 
-class SafeFetcher:
-    def fetch(self, url: str) -> FetchedDocument          # raises UnsafeUrl, FetchTooLarge, FetchTimeout
+def start_import_after_create(session_factory, clock, model_client: Callable[[], ModelClient],
+                              runner, fetcher_factory) -> Callable[[Course, User], None]
+    # the hook registered on app.state.on_course_created; never raises
+
+class SafeFetcher:                       # resolve -> validate -> connect to the checked IP (Host + SNI)
+    def __init__(self, resolver=system_resolver, transport: httpx.BaseTransport | None = None,
+                 monotonic=time.monotonic, sleep=time.sleep)
+    def fetch(self, url: str, *, link_text: str | None = None, is_entry: bool = False,
+              accept: tuple[str, ...] = ("html", "pdf")) -> FetchedDocument
+        # raises FetchError(reason): unsafe | too_large | timeout | unreachable | not_html_or_pdf
+    def fetch_robots(self, url: str) -> RobotsRules                 # unreadable robots.txt allows all
 
 def validate_public_url(url: str, resolve: Callable[[str], list[IPAddress]]) -> ValidatedUrl
-    # pure given the resolver; http/https only; refuses private, loopback, link-local
-def same_site_links(base_url: str, html: str, max_pages: int) -> list[str]      # pure
+    # pure given the resolver; http/https on ports 80/443 only; every resolved address public;
+    # raises UnsafeUrl
+def same_site_links(page_url: str, links: Iterable[tuple[str, str]],
+                    scope_url: str | None = None) -> list[CrawlLink]
+    # pure; (href, link text) pairs from extract_links; in the scope folder, de-duplicated,
+    # priority links first (FD Q17: A, Q19: A)
+def plan_crawl(links: Iterable[CrawlLink], max_pages: int = 19, max_pdfs: int = 15) -> CrawlPlan
+def extract_links(html: str) -> list[tuple[str, str]]
 def extract_html_text(html: str) -> str
-def extract_pdf_text(data: bytes) -> str
+def page_title(html: str) -> str | None
 
 class CourseStructureExtractor:
-    def extract(self, pages: list[FetchedDocument]) -> ExtractedOutline | None
-        # model.generate_structured -> ExtractedOutline(lectures, exams); None when no schedule found
+    def extract(self, pages: list[OutlinePage], term: str | None = None) -> ExtractedOutline | None
+        # one generate_structured call with RawOutline, then build_outline; None = no schedule;
+        # term ("Fall 2026") completes dates the site shows without a year
+def build_outline(raw: RawOutline) -> ExtractedOutline | None    # pure (BR-U2-11.12, 11.13)
 ```
 
 ## C5: Sources (`app/sources/`)
 
 ```python
 class SourceService:
-    def upload(self, ctx: CourseContext, upload: UploadedFile, form: UploadForm,
-               kind: SourceKind) -> tuple[Source, Job]
-        # kind: student_note | professor_material (instructor only); validates type and 5 MB cap
-    def add_website_source(self, course_id: int, doc: FetchedDocument) -> Source     # called by C4
-    def remove_website_sources(self, course_id: int) -> None                          # on refresh
-    def set_lecture_tags(self, ctx: CourseContext, source_id: int, lecture_ids: list[int]) -> None  # [] = untagged
+    def __init__(self, session, clock, model: ModelClient | None = None,
+                 runner: JobRunner | None = None)
+    def upload(self, ctx: CourseContext, upload: UploadedFile | None,
+               form_data: dict[str, str]) -> tuple[Source, Job]
+        # form_data: title, name_display ("anonymous" default | "named"); kind from the role
+        # (FD Q4: A); validates and parses before saving (BR-U2-1); raises ValidationFailed
+    def set_lecture_tags(self, ctx: CourseContext, source_id: int, lecture_ids: Iterable[int]) -> None
+        # uploader only; [] = untagged; clears "Re-tag needed"; rerun on a simultaneous save
     def set_anonymity(self, ctx: CourseContext, source_id: int, anonymous: bool) -> None
-    def replace_file(self, ctx: CourseContext, source_id: int,
-                     upload: UploadedFile) -> Job                                      # keeps ID, ratings, endorsement
-    def delete(self, ctx: CourseContext, source_id: int) -> None                       # uploader only; cascades
-    def list_sources(self, ctx: CourseContext, filters: SourceFilters) -> list[PublicSource]
+    def replace_file(self, ctx: CourseContext, source_id: int, upload: UploadedFile | None) -> Job
+        # keeps ID, title, tags and everything later units attach; old version until indexed
+    def delete(self, ctx: CourseContext, source_id: int) -> None      # uploader only; one transaction
     def get_source(self, ctx: CourseContext, source_id: int) -> PublicSourceDetail
+    def get_owned(self, ctx: CourseContext, source_id: int, action: SourceAction) -> Source
+    def list_sources(self, ctx: CourseContext, filters: SourceFilters | None = None) -> list[PublicSource]
+    def list_for_lecture(self, ctx: CourseContext, lecture_id: int
+                         ) -> tuple[list[PublicSource], list[PublicSource]]   # (material, notes)
+    def list_untagged(self, ctx: CourseContext) -> list[PublicSource]
+    def list_website_sources(self, ctx: CourseContext) -> list[PublicSource]
+    def list_lecture_counts(self, course_id: int) -> dict[int, LectureNoteCounts]
+    def count_retag_needed(self, ctx: CourseContext) -> int          # the viewer's own notes
+    def course_page_sources(self, ctx: CourseContext) -> CoursePageSources
+    def present_many(self, ctx: CourseContext, sources: list[Source]) -> list[PublicSource]
+    def remove_website_sources(self, course_id: int) -> int           # inside the import transaction
+    def professor_hashes(self, course_id: int) -> set[str]
+    def retag_hook(self, course_id: int) -> Callable[[list[int]], None]   # replace_structure's before_remove
 
-def present_source(source: Source, viewer_role: CourseRole) -> PublicSource
-    # the ONLY place uploader names are exposed; "Anonymous classmate" unless viewer is a course instructor
+def remove_source_rows(session, source_ids: Iterable[int]) -> None
+    # THE single row-removal step for sources (BR-U2-8); U3 and U4 add their rows here
+def present_source(source, uploader_name: str | None, viewer, lectures: tuple[LectureRef, ...] = ()
+                   ) -> PublicSource
+    # the ONLY place uploader names are exposed; viewer = anything with .user.id and .role
+    # (a CourseContext fits); "Anonymous classmate" to students other than the uploader
+def present_detail(source, uploader_name, viewer, lectures, has_schedule: bool) -> PublicSourceDetail
+def can_source_action(action: SourceAction, role: CourseRole | None, is_uploader: bool,
+                      kind: SourceKind) -> bool                      # pure permission table
 ```
 
 ## C6: Ingestion Pipeline (`app/ingestion/`)
 
 ```python
 class IngestionService:
-    def process_source(self, source_id: int, job_id: int) -> ProcessingResult
-        # parse -> chunk -> embed -> store passages -> lecture suggestion (student notes only)
-    def suggest_lectures(self, source_id: int) -> list[int]       # [] when the model is unsure
+    def __init__(self, session, clock, model: ModelClient, runner: JobRunner | None = None,
+                 on_replaced: Callable[[Session, Source], None] | None = None)
+    def process_source(self, source_id: int, job_id: int,
+                       replacement: Replacement | None = None) -> str | None
+        # runs in the job: chunk -> embed (batches of 50) -> store passages -> lecture suggestion
+        # (up to 2 lectures, only with a schedule, FD Q15: A); "source:<id>", or None when the
+        # stale-job guard dropped the result (NFR design UR2)
+    def index_website_source(self, source_id: int, job_id: int) -> bool   # inside an import job
+    def start_job(self, source: Source, requester_id: int,
+                  replacement: Replacement | None = None) -> Job
+    def retry_indexing(self, ctx: CourseContext, source_id: int) -> Job    # "Indexing pending" only
+    def recover_interrupted(self) -> int                                   # startup: processing -> pending
 
-def parse_file(filename: str, data: bytes) -> str                 # raises UnsupportedFile, NoExtractableText
-def chunk_text(text: str, max_chars: int, overlap: int) -> list[Chunk]
-    # pure; property targets: chunks cover the whole text, round-trip, size bounds
+def parse_file(filename: str, data: bytes) -> ParsedFile          # ParsedFile(text, file_type, pages)
+    # raises ParseError(message, reason); UTF-8 only for .md/.txt; PDF page cap and text checks
+def extract_pdf_text(data: bytes, max_chars: int = 300_000) -> ParsedFile
+def chunk_text(text: str, max_chars: int = 1000, overlap: int = 150,
+               min_chars: int = 300) -> list[Chunk]               # pure (P-6.1 to P-6.5)
+def select_suggestions(raw: list[LectureSuggestion], valid_numbers: set[int],
+                       limit: int = 2) -> list[int]               # pure (P-6.11)
+def pack_vector(vector: list[float]) -> bytes                     # little-endian float32, shared with U3
+def unpack_vector(data: bytes) -> list[float]
 ```
 
 ## C7: Trust and Weighting (`app/trust/`)
@@ -183,14 +258,23 @@ def combine_scores(similarity: np.ndarray, weights: np.ndarray, alpha: float) ->
 class ModelClient(Protocol):
     def generate(self, messages: list[Message], tools: list[ToolDeclaration] | None = None,
                  system: str | None = None) -> ModelTurn
-        # ModelTurn(text: str | None, tool_calls: list[ToolCall])
+        # ModelTurn(text: str | None, tool_calls: tuple[ToolCall, ...])
     def generate_structured(self, messages: list[Message], schema: type[T],
-                            system: str | None = None) -> T
-    def embed(self, texts: list[str]) -> list[list[float]]
+                            system: str | None = None) -> T     # one schema retry, then ModelOutputError
+    def embed(self, texts: list[str], task: EmbedTask = EmbedTask.document) -> list[list[float]]
+        # task: document (U2 indexing) | query (U3 retrieval); vectors L2-normalized
 
-class GeminiClient(ModelClient): ...      # google-genai; model IDs from settings (GEMINI_MODEL, GEMINI_EMBEDDING_MODEL);
-                                          # timeouts; retries; raises ModelUnavailableError
-class FakeModelClient(ModelClient): ...   # scripted turns, structured outputs and deterministic embeddings
+# Message(role: "user" | "model" | "tool", text, tool_calls, tool_results); role "tool" is sent to
+# Gemini as "user" (D10). ToolCall(id, name, arguments, signature): replay a model turn with its
+# ToolCall objects unchanged; Gemini 3 rejects a replayed call without its `signature` (CD17).
+class GeminiClient(ModelClient): ...      # google-genai via GeminiTransport; settings GEMINI_MODEL,
+                                          # GEMINI_EMBEDDING_MODEL, GEMINI_EMBEDDING_DIM, timeouts;
+                                          # 3 attempts for 429/5xx/timeouts; raises ModelUnavailableError
+class UnavailableModelClient(ModelClient): ...   # no GEMINI_API_KEY: every call raises ModelUnavailableError
+class FakeModelClient(ModelClient): ...   # tests: scripted turns and structured outputs, deterministic
+                                          # embeddings, failure injection, call log
+def get_model_client(request: Request) -> ModelClient            # app.state.model_client
+def quote_content(label: str, text: str) -> str                  # source text as content, never instructions
 ```
 
 ## C10: Agent Core (`app/agent/`)
@@ -301,6 +385,7 @@ class JobService:
     def succeed(self, job_id: int, result_ref: str | None = None) -> None
     def fail(self, job_id: int, user_message: str) -> None
     def get_status(self, ctx: CourseContext, job_id: int) -> JobStatusView     # polled by HTMX
+    def latest_for_course(self, course_id: int, kind: JobKind) -> Job | None   # course page import status (added at U2 FD)
     def recover_interrupted(self) -> int                                        # startup (BR-8.6)
 
 class JobRunner:

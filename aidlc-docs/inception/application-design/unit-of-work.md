@@ -15,13 +15,13 @@ Margins is one FastAPI application (a modular monolith). A **unit of work** here
 | Order | Unit | Components | Stories (Must / Should / Could) | Owner | NFR stages in Construction (Q11: A) |
 |---|---|---|---|---|---|
 | 1 | **U1 Platform and Access** | C1 Web Shell and Auth, C2 Accounts, C3 Courses and Membership, C15 Jobs and Progress | 10 (7 / 1 / 2) | Amanda Johnson | Yes (auth, sessions) |
-| 2 | **U2 Content Ingestion** | C5 Sources, C6 Ingestion Pipeline, C4 Course Site Import, **C9 Model Client** | 11 (7 / 4 / 0) | TBD | Yes (uploads, safe fetching, Gemini client) |
+| 2 | **U2 Content Ingestion** | C5 Sources, C6 Ingestion Pipeline, C4 Course Site Import, **C9 Model Client** | 11 (7 / 4 / 0) | Namra Shah | Yes (uploads, safe fetching, Gemini client) |
 | 3 | **U3 Trust and Retrieval** | C7 Trust and Weighting, C8 Retrieval, C11 Conflicts | 7 (3 / 4 / 0) | TBD | No |
 | 4 | **U4 Agent Core and Study Guides** | C10 Agent Core, C12 Study Guides, **`gaps.py` from C13** | 5 (3 / 2 / 0) | TBD | Yes (agent) |
 | 5 | **U5 Chat, Coverage and Evaluation** | C14 Cited Chat, C13 Coverage and Course Analysis (except `gaps.py`), C16 Evaluation Harness | 6 (3 / 2 / 1) | TBD | Yes (chat uses the agent) |
 | | **Total** | 16 components | **39 (23 / 13 / 3)** | | |
 
-**Owners and drivers (Q7: B, revised).** U1's owner is Amanda Johnson. Owners for U2-U5 are assigned by the team **before each unit's Functional Design begins**; record them in the table above. The unit owner is the **driver** of the AI-DLC workflow for that unit: they run its stages and give its approvals. Only one unit is in progress at a time.
+**Owners and drivers (Q7: B, revised).** U1's owner is Amanda Johnson. U2's owner is Namra Shah (assigned 2026-12-08). Owners for U3-U5 are assigned by the team **before each unit's Functional Design begins**; record them in the table above. The unit owner is the **driver** of the AI-DLC workflow for that unit: they run its stages and give its approvals. Only one unit is in progress at a time.
 
 Every component belongs to exactly one unit, with one documented split: C13's pure module `gaps.py` belongs to U4 and the rest of C13 belongs to U5. Every story has exactly one primary unit (see the story map). Within each unit, **Must stories are built first**, then Should, then Could (Q3: A). No story cuts are planned; if the team falls behind, any cut is decided through the workflow and logged in `audit.md`.
 
@@ -85,7 +85,7 @@ Every component belongs to exactly one unit, with one documented split: C13's pu
 2. Must: US-4.1, US-4.2, US-4.3, US-4.4, US-4.7, US-3.1, US-3.4
 3. Should: US-4.5, US-4.6, US-3.2, US-3.3
 
-**Model check (before NFR Requirements; requirements D10):** after U2's Functional Design, the U2 driver runs one function-calling round trip and one structured-output call with `gemini-3.5-flash-lite` and the team's key, by hand. Results go in `audit.md` and feed NFR Requirements (timeouts, retries). If either call fails, the model choice is decided through the workflow before NFR Requirements.
+**Model check (before NFR Requirements; requirements D10):** after U2's Functional Design, the U2 driver runs one function-calling round trip and one structured-output call with `gemini-3.5-flash-lite` and the driver's own key, by hand. Results go in `audit.md` and feed NFR Requirements (timeouts, retries). If either call fails, the model choice is decided through the workflow before NFR Requirements.
 
 **Testing focus:** `chunk_text` (property tests: coverage of the text, size bounds), `validate_public_url` and `same_site_links` (property tests), anonymity presenter, upload limits; `GeminiClient` retry and timeout behavior against a fake transport; site extraction with `FakeModelClient`. Integration test for checkpoint CP2.
 

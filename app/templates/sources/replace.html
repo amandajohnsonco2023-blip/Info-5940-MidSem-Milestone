@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Replace {{ detail.source.title }}{% endblock %}
+{% block content %}
+<h1>Replace "{{ detail.source.title }}"</h1>
+{% include "sources/partials/replace_form.html" %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% set base = "/courses/" ~ course_ctx.course.id ~ "/sources/" ~ detail.source.id %}
+<form method="post" action="{{ base }}/replace" enctype="multipart/form-data"
+      hx-post="{{ base }}/replace" hx-encoding="multipart/form-data" hx-target="this" hx-swap="outerHTML"
+      hx-indicator="#replace-indicator" hx-disabled-elt="find button" novalidate data-testid="replace-form">
+  <label for="file">Upload a new version (.md, .txt or a typed .pdf, up to 5 MB)</label>
+  <input id="file" name="file" type="file" accept=".md,.txt,.pdf" data-testid="replace-form-file-input"
+         {%- if errors.get("file") %} aria-invalid="true" aria-describedby="file-error"{% endif %}>
+  {% if errors.get("file") %}<small id="file-error" class="field-error" data-testid="file-error">{{ errors.get("file") }}</small>{% endif %}
+  <p class="muted">Title, lecture tags and name display stay the same.</p>
+  <button type="submit" data-testid="replace-form-submit-button">Replace file</button>
+  <p id="replace-indicator" class="htmx-indicator muted" aria-live="polite">Uploading and reading your file...</p>
+</form>
