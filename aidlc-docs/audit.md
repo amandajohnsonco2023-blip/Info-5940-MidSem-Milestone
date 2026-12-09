@@ -2100,3 +2100,11 @@ MS Office 365
 **Context**: CONSTRUCTION - Code Generation (U3) Part 2 complete; awaiting approval
 
 ---
+
+## Code Generation (U3) - Approval
+**Timestamp**: 2026-12-09T15:59:00Z
+**User Input**: "```bash\ngit push\n```\n\nok"
+**AI Response**: "Read the driver's 'ok' after the Code Generation completion message as approval (stated to the driver, who can correct it). Recorded U3 Code Generation as approved in aidlc-state.md. Wrote the pull request description for unit/u3-trust-and-retrieval: U2 owner (Namra Shah) reviews the U2 edits including the app/config.py fix, U1 owner (Amanda Johnson) the U1 edits. CP3 is recorded after the merge."
+**Context**: CONSTRUCTION - Code Generation (U3) approved; next pull request and CP3
+
+---
