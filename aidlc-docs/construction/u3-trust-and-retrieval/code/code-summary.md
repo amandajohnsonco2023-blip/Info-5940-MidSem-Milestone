@@ -10,7 +10,7 @@
 - `app/retrieval/`: `__init__.py`, `scoring.py`, `views.py`, `service.py`
 - `app/conflicts/`: `__init__.py`, `enums.py`, `decisions.py`, `grouping.py`, `views.py`, `models.py`, `service.py`, `routes.py`
 - `app/templates/trust/`: `ranking.html`, `conflicts.html`, `partials/trust_badges.html`, `partials/trust_bar.html`, `partials/conflict_card.html`, `partials/course_links.html`
-- Tests: `tests/u3_helpers.py`, `tests/unit/test_trust_rules.py` (14), `tests/unit/test_retrieval_rules.py` (8), `tests/unit/test_conflict_rules.py` (18), `tests/services/test_trust.py` (12), `tests/services/test_retrieval.py` (10), `tests/services/test_conflicts.py` (15), `tests/services/test_trust_stateful.py` (1 state machine), `tests/web/test_trust_web.py` (11), `tests/web/test_conflicts_web.py` (6), `tests/integration/test_cp3.py` (1)
+- Tests: `tests/web/test_settings_env.py` (U2 fix, 7 cases), `tests/u3_helpers.py`, `tests/unit/test_trust_rules.py` (14), `tests/unit/test_retrieval_rules.py` (8), `tests/unit/test_conflict_rules.py` (18), `tests/services/test_trust.py` (12), `tests/services/test_retrieval.py` (10), `tests/services/test_conflicts.py` (15), `tests/services/test_trust_stateful.py` (1 state machine), `tests/web/test_trust_web.py` (11), `tests/web/test_conflicts_web.py` (6), `tests/integration/test_cp3.py` (1)
 
 ## 2. Modified files (for review by the earlier units' owners)
 
@@ -20,6 +20,7 @@
 | `app/sources/routes.py` | U2 | note page and Notes page merge `page_extensions(... "note_page" / "notes_page" ...)` |
 | `app/templates/sources/partials/source_item.html` | U2 | includes `trust/partials/trust_badges.html` when `trust` is in the context |
 | `app/templates/sources/note.html` | U2 | includes `trust/partials/trust_bar.html` in the header when `trust` is in the context |
+| `app/config.py` | U2 (Namra Shah) | **Bug fix**: `GEMINI_EMBEDDING_DIM` from `.env` or the environment arrives as text ("3072") and `Literal[768, 1536, 3072]` rejected it, so a copied `.env.example` stopped `seed-demo` and the app at startup. A before-validator now converts digits to a number; other values are still refused. Found in U3's browser check; regression test `tests/web/test_settings_env.py` loads a copied `.env.example` |
 | `app/factory.py` | U1 (Amanda Johnson) | composition root: `trust.install(app)` and `trust.on_startup(app, session)` after U2's |
 | `app/db.py` | U1 | `app.trust.models`, `app.conflicts.models` added to `MODEL_MODULES` |
 | `app/templates/course.html` | U1 | includes `trust/partials/course_links.html` when `trust_links` is in the context |
@@ -43,7 +44,7 @@
 
 ## 4. Test results (plan Step 17)
 
-Driver's Codespace run, 2026-12-09: `uv run pytest --cov` **811 passed** (U1, U2 and U3 together; 1 warning), total coverage **96.27%** (threshold 80%). U3 modules: `retrieval/scoring.py` 100%, `retrieval/service.py` 97%, `trust/service.py` 91%, `trust/weighting.py` 99%, `trust/cleanup.py` 95%, other U3 modules 100% (routes are omitted from coverage by the project config). Manual browser check: see plan Step 17.
+Driver's Codespace run, 2026-12-09: `uv run pytest --cov` **811 passed** (U1, U2 and U3 together; 1 warning), total coverage **96.27%** (threshold 80%). U3 modules: `retrieval/scoring.py` 100%, `retrieval/service.py` 97%, `trust/service.py` 91%, `trust/weighting.py` 99%, `trust/cleanup.py` 95%, other U3 modules 100% (routes are omitted from coverage by the project config). Settings fix tests: 26 passed (`test_settings_env.py`, `test_platform_web.py`); `ruff check` passes. Manual browser check passed 2026-12-09 (plan Step 17).
 
 ## 5. Open items for later units
 

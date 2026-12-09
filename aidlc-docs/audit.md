@@ -2084,3 +2084,19 @@ MS Office 365
 **Context**: CONSTRUCTION - Code Generation (U3) Part 2, Step 17 (tests) complete; browser check pending
 
 ---
+
+## Code Generation (U3) - Browser Check Setup and U2 Settings Bug
+**Timestamp**: 2026-12-09T15:46:00Z
+**User Input**: (seed-demo and fastapi dev failed: "SESSION_SECRET must be at least 32 characters", then after creating .env: "gemini_embedding_dim / Input should be 768, 1536 or 3072 [type=literal_error, input_value='3072', input_type=str]") / "* let me add the fix to your U3 branch, listed in the code summary as a U2 fix for Namra to review in your PR."
+**AI Response**: "Gave commands to create a git-ignored .env with a random session secret and no Gemini key. Diagnosed the second error as a U2 bug in app/config.py: Literal[768, 1536, 3072] rejects the text value every .env provides, so a copied .env.example cannot start the app; tests passed because they set the value as a number. Gave a workaround (remove the line from .env; the default is 3072). At the driver's request, added the fix on the U3 branch: a before-validator converting digit strings to int (other values still refused), plus tests/web/test_settings_env.py loading a copied .env.example. Listed in code-summary.md section 2 as a U2 fix for the U2 owner's review in the U3 pull request."
+**Context**: CONSTRUCTION - Code Generation (U3) Part 2, Step 17 (browser check) in progress
+
+---
+
+## Code Generation (U3) - Browser Check Passed; Approval Prompt
+**Timestamp**: 2026-12-09T15:57:00Z
+**User Input**: "@khoslanancy ... uv run pytest tests/web/test_settings_env.py tests/web/test_platform_web.py -q ... 26 passed, 1 warning in 1.88s ... uv run ruff check / All checks passed!" / (screenshots: login page; upload saved with indexing failed (no Gemini key); student2 on student1's note with "Matches slides (1)", "1 upvote" and the toggled buttons, uploader shown as "Anonymous classmate"; student1's own note with disabled buttons and "You can't upvote your own note"; instructor Notes list with "Instructor-endorsed", "Matches slides (1)", "1 upvote" and "Sam Student (shown to students as Anonymous classmate)"; instructor Disagreements page empty state)
+**AI Response**: "Recorded the settings fix tests (26 passed, lint clean) and the passed browser check in the plan (Step 17), code-summary.md and aidlc-state.md. Presented the Code Generation completion message for U3 and asked the driver to choose Request Changes or Continue to Next Stage."
+**Context**: CONSTRUCTION - Code Generation (U3) Part 2 complete; awaiting approval
+
+---

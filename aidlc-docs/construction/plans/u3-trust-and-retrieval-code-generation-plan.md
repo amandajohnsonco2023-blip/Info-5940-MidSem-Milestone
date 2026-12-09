@@ -158,11 +158,11 @@ tests/
 ### Step 16: CP3 integration test (done)
 - [x] `tests/integration/test_cp3.py` (offline, `FakeModelClient`): two students upload notes, one upvotes and flags, an instructor endorses, a comparison with scripted grouping records a majority, retrieval ranks the endorsed note above an equally relevant one, the instructor resolves the conflict, deleting a note cleans up its conflict. This is the CP3 definition in `unit-of-work-dependency.md` section 3.
 
-### Step 17: Run checks (driver, in the Codespace)
+### Step 17: Run checks (driver, in the Codespace) (done)
 - [x] `uv run ruff check .` and `uv run pytest --cov` pass with coverage at or above the project threshold; paste the summary into the session so it is recorded. Done 2026-12-09: 811 passed, coverage 96.27%.
-- [ ] Manual browser check: upvote, flag, endorse, ranking page, Disagreements page with a seeded conflict.
+- [x] Manual browser check: upvote, flag, endorse, ranking page, Disagreements page with a seeded conflict. Done 2026-12-09 by the driver in the Codespace (demo data, no Gemini key): upvote and slides flag toggle without reload; own note shows disabled buttons and "You can't upvote your own note"; anonymous uploader shown as "Anonymous classmate" to students and with the real name to the instructor; endorsement badge on the note and the Notes list; Disagreements page empty state (no conflicts can exist before U4). The seeded-conflict case is covered by `tests/web/test_conflicts_web.py`.
 
-### Step 18: Code summary and documentation (done; test results added after Step 17)
+### Step 18: Code summary and documentation (done)
 - [x] `aidlc-docs/construction/u3-trust-and-retrieval/code/code-summary.md`: created and modified files (U1 and U2 edits listed for review), story status, test counts and coverage, open items for U4 and U5.
 - [x] `README.md`: no change needed (its feature list does not list per-unit pages).
 
