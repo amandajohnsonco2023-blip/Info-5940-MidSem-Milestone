@@ -1996,3 +1996,35 @@ MS Office 365
 **Context**: CONSTRUCTION - U2 complete, awaiting pull request and merge (CP2)
 
 ---
+
+## U2 - Driver Request: Summary for the U1 Owner's Review
+**Timestamp**: 2026-12-09T01:23:03Z
+**User Input**: "gvie a short summary of what decisions exactly does amanda have to review"
+**AI Response**: "Summarized the six U1-affecting decisions for the U1 owner's pull-request review: course-created hook in the course services, page extensions on the course and lecture pages, the composition-root exception in app/factory.py, U1 test changes for offline tests (including CP1 switching off the hook), the redacting-filter bug fix, and smaller additions (latest_for_course, settings, templates and CSS, db model list)."
+**Context**: CONSTRUCTION - U2 complete, review preparation
+
+---
+
+## U2 - Driver View on the U1 Edits
+**Timestamp**: 2026-12-09T01:24:34Z
+**User Input**: "i think these are okay as without these it would be a blocker, these are not optional so yeah i think these are good so what should i do ?"
+**AI Response**: "Recorded the driver's view that the six U1-affecting decisions are needed and acceptable. Advised that the U1 owner still confirms them in the pull request, because the unit rules require the earlier unit's owner to review edits to its code and the assignment treats approvals as team decisions; then merge and record CP2. Offered to write the pull request description and to commit this record."
+**Context**: CONSTRUCTION - U2 complete, before the pull request
+
+---
+
+## U2 - Driver Question: Is the PR Approval Needed for AI-DLC?
+**Timestamp**: 2026-12-09T01:25:25Z
+**User Input**: "oh so is the pr approval needed for AI DLC audit ?"
+**AI Response**: "Explained: AI-DLC itself only requires each stage's approval in audit.md, which U2 has. The pull request with teammate review comes from the team's own plan (decision D6: one branch per unit, merged to main after teammate review) and the unit rule that the earlier unit's owner reviews edits to its code; the assignment also asks that approvals be team decisions and that audit.md show the team's shared approvals. Recording the U1 owner's confirmation and the merge in audit.md is therefore recommended, not an AI-DLC gate."
+**Context**: CONSTRUCTION - U2 complete, before the pull request
+
+---
+
+## U2 - Pull Request Description Written; Commit and Push
+**Timestamp**: 2026-12-09T01:26:09Z
+**User Input**: "yes write the pr description and commit and push"
+**AI Response**: "Wrote the pull request description for unit/u2-content-ingestion -> main (what U2 adds, the six U1-affecting decisions for the U1 owner to confirm, tests, CI, live run, manual browser check, known limitations), given to the driver to paste on GitHub (not saved in aidlc-docs/). Committed and pushed the audit entries."
+**Context**: CONSTRUCTION - U2 complete, pull request for CP2
+
+---
