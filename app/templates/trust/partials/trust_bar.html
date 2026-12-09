@@ -1,0 +1,33 @@
+{# Badges plus the viewer's controls (frontend-components 1; Q22, Q24). Swapped whole by HTMX. #}
+<div class="trust-bar" id="trust-bar-{{ t.source_id }}" data-testid="trust-bar">
+  {% include "trust/partials/trust_badges.html" %}
+  {% if t.signals_apply %}
+    {% set base = "/courses/" ~ t.course_id ~ "/sources/" ~ t.source_id %}
+    {% set target = "#trust-bar-" ~ t.source_id %}
+    <div class="trust-controls">
+      {% if t.can_upvote %}
+        <form method="post" action="{{ base }}/upvote" hx-post="{{ base }}/upvote" hx-target="{{ target }}" hx-swap="outerHTML" data-testid="trust-upvote-form">
+          <button type="submit" aria-pressed="{{ 'true' if t.upvoted_by_me else 'false' }}" data-testid="trust-upvote-button">{{ "Upvoted (click to remove)" if t.upvoted_by_me else "Upvote" }}</button>
+        </form>
+      {% elif t.own_source %}
+        <button type="button" disabled aria-describedby="trust-own-{{ t.source_id }}" data-testid="trust-upvote-disabled">Upvote</button>
+      {% endif %}
+      {% if t.can_flag %}
+        <form method="post" action="{{ base }}/slides-flag" hx-post="{{ base }}/slides-flag" hx-target="{{ target }}" hx-swap="outerHTML" data-testid="trust-flag-form">
+          <button type="submit" class="secondary" aria-pressed="{{ 'true' if t.flagged_by_me else 'false' }}" data-testid="trust-flag-button">{{ "You marked this as matching the slides (click to remove)" if t.flagged_by_me else "Matches the posted slides" }}</button>
+        </form>
+      {% elif t.own_source %}
+        <button type="button" class="secondary" disabled aria-describedby="trust-own-{{ t.source_id }}" data-testid="trust-flag-disabled">Matches the posted slides</button>
+      {% endif %}
+      {% if t.own_source %}<span class="muted" id="trust-own-{{ t.source_id }}" data-testid="trust-own-note">You can't upvote your own note</span>{% endif %}
+      {% if t.can_endorse %}
+        <form method="post" action="{{ base }}/endorse" hx-post="{{ base }}/endorse" hx-target="{{ target }}" hx-swap="outerHTML" data-testid="trust-endorse-form">
+          <input type="hidden" name="endorsed" value="{{ 'false' if t.endorsed else 'true' }}">
+          <button type="submit" aria-pressed="{{ 'true' if t.endorsed else 'false' }}" data-testid="trust-endorse-button">{{ "Remove endorsement" if t.endorsed else "Endorse" }}</button>
+        </form>
+      {% endif %}
+    </div>
+  {% else %}
+    <p class="muted" data-testid="trust-instructor-material">Instructor material is already ranked highest.</p>
+  {% endif %}
+</div>

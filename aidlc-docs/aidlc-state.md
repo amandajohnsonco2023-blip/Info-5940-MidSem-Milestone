@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T17:32:00Z
 - **Current Phase**: CONSTRUCTION
-- **Current Stage**: Code Generation - U3 Trust and Retrieval (driver: Nancy Khosla), Part 1 plan awaiting approval. In parallel: CP2 review and merge - U2 (pull request from `unit/u2-content-ingestion`, U1 owner reviews the U1 file edits; driver Namra Shah).
+- **Current Stage**: Code Generation - U3 Trust and Retrieval (driver: Nancy Khosla), Part 2 generated; tests pass (811, 96.27%); manual browser check pending. In parallel: CP2 review and merge - U2 (pull request from `unit/u2-content-ingestion`, U1 owner reviews the U1 file edits; driver Namra Shah).
 
 ## Input Documents
 - `README.md` - problem, planned LLM integration, scope, team
@@ -44,7 +44,7 @@ Units are built one at a time by one driver (final project instructions: one AI-
 |---|---|---|---|
 | 1 | U1 Platform and Access | Amanda Johnson | **Complete** (CP1): Functional Design, NFR Requirements, NFR Design and Code Generation approved; PR #10 reviewed and merged into `main` 2026-12-04 (284 tests, 96.08% coverage, CI passing) |
 | 2 | U2 Content Ingestion (includes C9 Model Client) | Namra Shah | **Code complete, awaiting CP2 review and merge**: Functional Design, NFR Requirements, NFR Design and Code Generation approved 2026-12-08; D10 model check passed; 681 tests, coverage 96.38%, CI passing; manual live run on CS 2110 and CS 3780. manual browser check by the driver passed 2026-12-08 (checklist A-G). Branch `unit/u2-content-ingestion`; U1 edits need U1-owner review |
-| 3 | U3 Trust and Retrieval | Nancy Khosla | **In progress**: Functional Design approved 2026-12-09; NFR stages skipped; Code Generation Part 1 plan awaiting approval. Branch `unit/u3-trust-and-retrieval` from `main` |
+| 3 | U3 Trust and Retrieval | Nancy Khosla | **In progress**: Functional Design approved 2026-12-09; NFR stages skipped; Code Generation Part 1 approved 2026-12-09; Part 2 code and tests generated; driver's test run 2026-12-09: 811 passed, coverage 96.27%; manual browser check pending (Step 17). Branch `unit/u3-trust-and-retrieval` from `main` |
 | 4 | U4 Agent Core and Study Guides (includes `gaps.py`) | TBD | Not started |
 | 5 | U5 Chat, Coverage and Evaluation | TBD | Not started |
 
@@ -73,7 +73,7 @@ Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `incepti
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U3 Code Generation Part 1 (plan `construction/plans/u3-trust-and-retrieval-code-generation-plan.md`) awaiting approval; U3 Functional Design approved 2026-12-09 (driver Nancy Khosla). In parallel, U2 is in CP2 review and merge (pull request from `unit/u2-content-ingestion`; the U1 owner reviews the U1 file edits, code-summary.md section 2; driver Namra Shah). U2's changes are already carried back to requirements.md (D12), stories.md and TechnicalEnvironment.md.
-- **Next Stage**: Code Generation Part 2 - U3 after plan approval; then pull request (U2 owner reviews the U2 file edits) and CP3. Build and Test runs after all units.
+- **Current Stage**: U3 Code Generation Part 2 generated and tested (811 passed, coverage 96.27%), manual browser check pending (plan `construction/plans/u3-trust-and-retrieval-code-generation-plan.md` approved 2026-12-09); U3 Functional Design approved 2026-12-09 (driver Nancy Khosla). In parallel, U2 is in CP2 review and merge (pull request from `unit/u2-content-ingestion`; the U1 owner reviews the U1 file edits, code-summary.md section 2; driver Namra Shah). U2's changes are already carried back to requirements.md (D12), stories.md and TechnicalEnvironment.md.
+- **Next Stage**: finish Code Generation Part 2 - U3 (driver runs tests in the Codespace); then pull request (U2 owner reviews the U2 file edits) and CP3. Build and Test runs after all units.
 - **Status**: U1 Functional Design, NFR Requirements, NFR Design and Code Generation approved 2026-12-04. U1 code (18 plan steps, three review rounds: start command, members page and US-2.1 scope, CI action pinning) merged into `main` through PR #10 (merge commit 4aa6f13); 284 tests pass, coverage 96.08%, CI passing on GitHub. CP1 reached.
 - **Milestone note**: The team stops after INCEPTION for the mid-semester milestone; CONSTRUCTION is deferred until after the midpoint.

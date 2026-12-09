@@ -65,3 +65,11 @@
 .htmx-indicator { display: none; }
 .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: block; }
 .note-content { overflow-wrap: anywhere; }
+
+/* U3: trust badges and controls, disagreements. */
+.badge-endorsed { color: #1b5e20; }
+.badge-slides { color: #1d4e89; }
+.badge-upvotes { color: #555555; }
+.trust-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.trust-controls form { margin: 0; }
+.conflict-card blockquote { margin: 0.25rem 0; }

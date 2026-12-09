@@ -20,7 +20,7 @@ from app.llm.types import ModelClient
 from app.sources.enums import SourceAction
 from app.sources.service import SourceService, UploadedFile
 from app.sources.views import SourceFilters
-from app.web.deps import get_clock, get_job_runner, require_member
+from app.web.deps import get_clock, get_job_runner, page_extensions, require_member
 from app.web.htmx import flash, redirect, render
 
 router = APIRouter()
@@ -233,8 +233,9 @@ def note_page(source_id: int, request: Request, ctx: CourseContext = Depends(req
         row = session.get(Job, detail.processing_job_id)
         if row is not None and row.status.is_active:
             job = JobService(session, clock).build_view(row)
+    extra = page_extensions(request, "note_page", session, ctx, source_id=source_id)  # U3
     return render(request, "sources/note.html",
-                  {"course_ctx": ctx, "detail": detail, "job": job})
+                  {"course_ctx": ctx, "detail": detail, "job": job, **extra})
 
 
 def _filters(value: str) -> SourceFilters:
@@ -256,4 +257,5 @@ def notes_page(request: Request, filter: str = "", ctx: CourseContext = Depends(
     return render(request, "sources/notes.html", {
         "course_ctx": ctx, "sources": service.list_sources(ctx, _filters(filter)),
         "filter": filter, "lectures": outline.lectures, "has_schedule": outline.has_schedule,
+        **page_extensions(request, "notes_page", session, ctx),  # U3: badges
     })

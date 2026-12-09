@@ -52,6 +52,8 @@ from app.sources.views import (
     PublicSourceDetail,
     SourceFilters,
 )
+from app.trust.cleanup import remove_trust_rows  # U3
+from app.trust.weighting import initial_weight  # U3
 
 log = logging.getLogger(__name__)
 
@@ -73,6 +75,7 @@ def remove_source_rows(session: Session, source_ids: Iterable[int]) -> None:
     ids = list(source_ids)
     if not ids:
         return
+    remove_trust_rows(session, ids)  # U3 (BR-U3-9.1): before the rows they point at
     session.exec(delete(SourceLectureTag).where(col(SourceLectureTag.source_id).in_(ids)))
     session.exec(delete(Passage).where(col(Passage.source_id).in_(ids)))
     session.exec(delete(Source).where(col(Source.id).in_(ids)))
@@ -196,6 +199,7 @@ class SourceService:
             content_hash=content_hash(parsed.text),
             page_starts=[[n, o] for n, o in parsed.pages],
             indexing_status=IndexingStatus.processing, created_at=now, updated_at=now,
+            weight=initial_weight(kind),  # U3: 3.0 for instructor material (BR-U3-9.2)
         )
         try:
             self.session.add(source)

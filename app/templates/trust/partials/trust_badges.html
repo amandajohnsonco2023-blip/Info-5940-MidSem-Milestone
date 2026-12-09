@@ -1,0 +1,5 @@
+{# U3 badges (frontend-components 1). `t` is a TrustSummary: counts only, never names. #}
+{% set ranking_url = "/courses/" ~ t.course_id ~ "/ranking" %}
+{% if t.endorsed %}<a href="{{ ranking_url }}" class="badge badge-endorsed" title="How sources are ranked" data-testid="trust-endorsed-badge">Instructor-endorsed</a>{% endif %}
+{% if t.flags %}<a href="{{ ranking_url }}" class="badge badge-slides" title="How sources are ranked" data-testid="trust-slides-badge">Matches slides ({{ t.flags }})</a>{% endif %}
+{% if t.signals_apply %}<a href="{{ ranking_url }}" class="badge badge-upvotes" title="How sources are ranked" data-testid="trust-upvote-count">{{ t.upvotes }} upvote{{ "" if t.upvotes == 1 else "s" }}</a>{% endif %}

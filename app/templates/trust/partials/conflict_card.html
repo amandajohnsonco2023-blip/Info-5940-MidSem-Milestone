@@ -1,0 +1,42 @@
+{# One disagreement with its versions and the resolve form (frontend-components 4). #}
+{% set base = "/courses/" ~ course_ctx.course.id %}
+<article class="conflict-card" id="conflict-{{ c.id }}" data-testid="conflict-card" data-conflict-id="{{ c.id }}">
+  <header>
+    <h2 data-testid="conflict-topic">{{ c.topic }}</h2>
+    <p class="muted">
+      {% if c.lecture %}<a href="{{ base }}/lectures/{{ c.lecture.id }}" data-testid="conflict-lecture-link">L{{ c.lecture.number }} {{ c.lecture.title }}</a>{% else %}Not tied to a lecture{% endif %}
+      &middot; <span class="badge" data-testid="conflict-status">{{ c.status.label }}</span>
+      {% if c.split %}&middot; <span class="badge badge-warning" data-testid="conflict-split">Sources are split</span>{% endif %}
+      {% if c.resolved_at %}&middot; Resolved {{ c.resolved_at|local_datetime }}{% endif %}
+    </p>
+    {% if saved %}<p data-testid="conflict-saved">Resolution saved.</p>{% endif %}
+  </header>
+  <form method="post" action="{{ base }}/conflicts/{{ c.id }}/resolve" hx-post="{{ base }}/conflicts/{{ c.id }}/resolve" hx-target="#conflict-{{ c.id }}" hx-swap="outerHTML" data-testid="conflict-resolve-form">
+    <fieldset>
+      <legend>Versions</legend>
+      {% for v in c.versions %}
+        <div class="conflict-version" data-testid="conflict-version">
+          <label for="v-{{ v.id }}">
+            <input type="radio" id="v-{{ v.id }}" name="version_id" value="{{ v.id }}" {% if v.chosen %}checked{% endif %} required data-testid="conflict-version-radio">
+            <strong data-testid="conflict-version-statement">{{ v.statement }}</strong>
+          </label>
+          <p>
+            {% for label in v.label_texts %}<span class="badge badge-instructor" data-testid="conflict-version-label">{{ label }}</span> {% endfor %}
+            <span class="muted" data-testid="conflict-version-count">{{ v.count }} source{{ "" if v.count == 1 else "s" }}</span>
+          </p>
+          <ul>
+            {% for support in v.supports %}
+              <li data-testid="conflict-support">
+                <a href="{{ base }}/sources/{{ support.source.id }}" data-testid="conflict-support-link">{{ support.source.title }}</a>
+                <small>({{ support.source.author_label }})</small>
+                <blockquote>{{ support.excerpt }}</blockquote>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    </fieldset>
+    <label for="endorse-{{ c.id }}"><input type="checkbox" id="endorse-{{ c.id }}" name="endorse" data-testid="conflict-endorse-checkbox"> Endorse the notes behind this version</label>
+    <button type="submit" data-testid="conflict-resolve-button">{{ "Change resolution" if c.chosen else "Save resolution" }}</button>
+  </form>
+</article>

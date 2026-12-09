@@ -19,6 +19,7 @@
       {% if detail.original_filename %}&middot; {{ detail.original_filename }}{% endif %}
       {% if detail.origin_url %}&middot; {{ s.origin_label }} (<a href="{{ detail.origin_url }}" rel="noopener noreferrer" data-testid="note-origin-link">open on the course website</a>){% endif %}
     </p>
+    {% if trust is defined and trust.get(s.id) %}{% set t = trust.get(s.id) %}{% include "trust/partials/trust_bar.html" %}{% endif %}
   </header>
 
   {% if s.retag_needed %}
