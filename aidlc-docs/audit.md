@@ -2044,3 +2044,19 @@ MS Office 365
 **Context**: CONSTRUCTION - Functional Design (U3), Steps 5-7 complete; Step 8 awaiting approval
 
 ---
+
+## Functional Design (U3) - Review Walkthrough and Approval
+**Timestamp**: 2026-12-09T15:02:00Z
+**User Input**: "let me approve the design decisions u made" / "approve"
+**AI Response**: "Listed all 24 functional design decisions in plain language, grouped by trust signals, weight formula, retrieval, disagreements, resolution and display. The driver approved. Recorded approval in the functional design plan (Steps 8-9) and aidlc-state.md. Context since the last entry: U2 was merged into main (commit ac9ff60; recording CP2 is left to the U2 driver), and the U3 branch unit/u3-trust-and-retrieval was created from main and the functional design committed there."
+**Context**: CONSTRUCTION - Functional Design (U3) approved; next Code Generation (NFR stages skipped for U3)
+
+---
+
+## Code Generation (U3) - Part 1 Plan Created; Approval Prompt
+**Timestamp**: 2026-12-09T15:10:00Z
+**User Input**: (none; continuation after approval)
+**AI Response**: "Created construction/plans/u3-trust-and-retrieval-code-generation-plan.md: 18 steps (numpy dependency added by the driver; pure modules for trust, retrieval and conflicts; property and example tests P-7.x, P-8.x, P-11.x; models; services; stateful test; U2/U1 integration edits limited to Step 12 and template includes, for U2-owner review; routes; templates; web tests; CP3 integration test; checks run by the driver in the Codespace because this session cannot install packages; code summary). Story traceability included. Asked the driver to approve the plan."
+**Context**: CONSTRUCTION - Code Generation (U3) Part 1, Steps 1-6; awaiting approval
+
+---

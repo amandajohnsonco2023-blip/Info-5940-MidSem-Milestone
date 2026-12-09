@@ -28,8 +28,8 @@
   - [x] `frontend-components.md`: badges and trust controls on note detail, note lists and lecture pages; "How sources are ranked" page; instructor "Disagreements" page with the resolve form
   - [x] "Testable Properties" section (PBT-01; in `business-rules.md`) covering C7, C8 and C11, with a category per property
 - [x] Step 7: Present completion message
-- [ ] Step 8: Wait for explicit approval
-- [ ] Step 9: Record approval; update `aidlc-state.md`
+- [x] Step 8: Wait for explicit approval - approved 2026-12-09 by Nancy Khosla
+- [x] Step 9: Record approval; update `aidlc-state.md`
 
 ---
 
