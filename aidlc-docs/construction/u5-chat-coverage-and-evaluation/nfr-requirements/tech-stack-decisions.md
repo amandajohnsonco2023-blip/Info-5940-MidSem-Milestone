@@ -36,7 +36,7 @@
 | U2 | `app/llm/deps.py` | New `get_chat_model_client()` building a `GeminiClient` with `CHAT_MODEL_TIMEOUT_SECONDS` and `attempts=1`; the normal client is unchanged |
 | U4 (Ram Vaidya) | `app/agent/limits.py` | `ANALYZE_CAPS` 8 and 12 |
 | U4 | `app/agent/profiles.py`, `runner.py`, `prompts.py` | Per-profile `final_turn_instruction`; chat time budget; chat and analysis prompts (from Functional Design) |
-| U1 (Amanda Johnson) | `app/jobs/services.py`, `app/templates/course.html` | `JobService.fail(..., result_ref=None)`; Chat and Coverage links (from Functional Design) |
+| U1 (Amanda Johnson) | `app/jobs/services.py`, `app/templates/base.html` (corrected from `course.html`) | `JobService.fail(..., result_ref=None)`; Chat and Coverage links (from Functional Design) |
 | Project | `.gitignore` | Add `reports/` (U5-EVAL-2) |
 
 ## 3. Test Tooling

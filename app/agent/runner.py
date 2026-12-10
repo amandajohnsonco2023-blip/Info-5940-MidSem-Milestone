@@ -15,7 +15,6 @@ from app.agent.errors import AgentStopped
 from app.agent.limits import KEEP_RECENT_TOOL_RESULTS
 from app.agent.messages import HistoryItem, ToolRecord, ToolRound, build_messages
 from app.agent.profiles import AgentProfile
-from app.agent.prompts import FINAL_TURN_INSTRUCTION
 from app.agent.registry import MSG_BUDGET_USED, ToolOutcome, ToolRegistry
 from app.llm.prompting import CONTENT_RULE
 from app.llm.types import Message
@@ -68,7 +67,8 @@ class AgentRunner:
                 raise AgentStopped("cap")
             on_progress(progress.WRITING)
             messages = build_messages(first, history, self.keep_recent)
-            turn = ctx.model.generate(messages, None, f"{system}\n\n{FINAL_TURN_INSTRUCTION}")
+            turn = ctx.model.generate(messages, None,
+                                     f"{system}\n\n{profile.final_turn_instruction}")
             run.model_turns += 1
             if turn.text and turn.text.strip():
                 return self._done(profile, ctx, turn.text, StopReason.final_after_cap, started)

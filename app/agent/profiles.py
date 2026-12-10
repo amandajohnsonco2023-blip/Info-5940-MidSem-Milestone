@@ -3,7 +3,13 @@
 from dataclasses import dataclass
 
 from app.agent.limits import ANALYZE_CAPS, CHAT_CAPS, guide_caps
-from app.agent.prompts import ANALYZE_SYSTEM_PROMPT, CHAT_SYSTEM_PROMPT, GUIDE_SYSTEM_PROMPT
+from app.agent.prompts import (
+    ANALYZE_SYSTEM_PROMPT,
+    CHAT_FINAL_TURN_INSTRUCTION,
+    CHAT_SYSTEM_PROMPT,
+    FINAL_TURN_INSTRUCTION,
+    GUIDE_SYSTEM_PROMPT,
+)
 
 
 @dataclass(frozen=True)
@@ -15,6 +21,8 @@ class AgentProfile:
     max_tool_calls: int
     final_turn_on_cap: bool
     time_budget_seconds: float | None = None  # checked between steps (AR5)
+    # BR-U5-5.3 (U5 Q7: A): each profile words its own final turn; guides keep U4's text.
+    final_turn_instruction: str = FINAL_TURN_INSTRUCTION
 
 
 GUIDE_TOOLS = frozenset({
@@ -32,8 +40,16 @@ def guide_profile(lecture_count: int | None, time_budget_seconds: float | None) 
                         time_budget_seconds=time_budget_seconds)
 
 
-CHAT_PROFILE = AgentProfile("chat", CHAT_SYSTEM_PROMPT, CHAT_TOOLS, CHAT_CAPS.max_steps,
-                            CHAT_CAPS.max_tool_calls, final_turn_on_cap=True)
+def chat_profile(time_budget_seconds: float | None) -> AgentProfile:
+    """The chat profile with its time budget (U5-PERF-4) and chat final-turn wording."""
+    return AgentProfile("chat", CHAT_SYSTEM_PROMPT, CHAT_TOOLS, CHAT_CAPS.max_steps,
+                        CHAT_CAPS.max_tool_calls, final_turn_on_cap=True,
+                        time_budget_seconds=time_budget_seconds,
+                        final_turn_instruction=CHAT_FINAL_TURN_INSTRUCTION)
+
+
+# Without a time budget; kept for U4's profile tests. Chat itself uses `chat_profile`.
+CHAT_PROFILE = chat_profile(None)
 ANALYZE_COURSE_PROFILE = AgentProfile("analyze_course", ANALYZE_SYSTEM_PROMPT, ANALYZE_TOOLS,
                                       ANALYZE_CAPS.max_steps, ANALYZE_CAPS.max_tool_calls,
                                       final_turn_on_cap=False)

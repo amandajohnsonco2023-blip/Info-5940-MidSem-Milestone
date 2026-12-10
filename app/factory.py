@@ -15,10 +15,12 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.accounts.routes import router as accounts_router
 from app.accounts.rules import SESSION_LIFETIME
+from app.chat import wiring as chat  # U5 (composition root)
 from app.clock import Clock, SystemClock
 from app.config import Settings, get_settings
 from app.courses.request_routes import router as requests_router
 from app.courses.routes import router as courses_router
+from app.coverage import wiring as coverage  # U5 (composition root)
 from app.db import init_db, make_engine, make_session_factory
 from app.guides import wiring as guides  # U4 (composition root)
 from app.jobs.routes import router as jobs_router
@@ -69,8 +71,10 @@ def create_app(
     executor: Executor | None = None,
     model_client=None,
     fetcher_factory=None,
+    chat_model_client=None,
 ) -> FastAPI:
-    """`model_client` and `fetcher_factory` are test seams for U2 (consistency check r1)."""
+    """`model_client` and `fetcher_factory` are test seams for U2 (consistency check r1);
+    `chat_model_client` is U5's seam for the one-attempt chat client."""
     settings = settings or get_settings()
     clock = clock or SystemClock()
     app = FastAPI(
@@ -98,6 +102,8 @@ def create_app(
     content.install(app, model_client, fetcher_factory)
     trust.install(app)  # U3
     guides.install(app)  # U4
+    chat.install(app, chat_model_client)  # U5
+    coverage.install(app)  # U5
 
     # The cookie holds only user_id and login_at; 7 days from login is enforced by login_at.
     app.add_middleware(

@@ -25,9 +25,10 @@ def guide_caps(lecture_count: int | None) -> Caps:
                 max_tool_calls=min(10 + 3 * lectures, GUIDE_MAX_TOOL_CALLS))
 
 
-# U4-PERF-5: provisional; U5's NFR Requirements may change them.
+# U4-PERF-5, settled by U5's NFR Requirements: chat keeps 6 and 8 (U5-PERF-3); each
+# per-lecture analysis run uses 8 and 12 (U5-PERF-5, was 30 and 60).
 CHAT_CAPS = Caps(max_steps=6, max_tool_calls=8)
-ANALYZE_CAPS = Caps(max_steps=30, max_tool_calls=60)
+ANALYZE_CAPS = Caps(max_steps=8, max_tool_calls=12)
 
 # NFR Design AP1 (Q4: B, clarification 1: A): only the last N tool calls keep search text.
 KEEP_RECENT_TOOL_RESULTS = 10

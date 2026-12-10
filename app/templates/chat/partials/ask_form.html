@@ -1,0 +1,13 @@
+{# BR-U5-1.2. 422 and 503 answers swap only the error area out of band; the textarea keeps its text. #}
+<form id="chat-ask-form" data-testid="chat-ask-form"
+      hx-post="/courses/{{ course_ctx.course.id }}/chat/ask"
+      hx-target="#chat-conversation" hx-swap="beforeend"
+      hx-indicator="#chat-spinner" hx-disabled-elt="find button, find textarea"
+      hx-on::before-swap="if (event.detail.xhr.status === 503) { event.detail.shouldSwap = true; event.detail.isError = false; }">
+  {% include "chat/partials/thread_field.html" %}
+  <label for="chat-question">Your question</label>
+  {% include "chat/partials/question_field.html" %}
+  <div id="chat-error" data-testid="chat-error-area"></div>
+  <button type="submit" data-testid="chat-ask-button">Ask</button>
+  <p id="chat-spinner" class="htmx-indicator" aria-busy="true" data-testid="chat-spinner">Searching your class's notes...</p>
+</form>

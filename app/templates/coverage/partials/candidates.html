@@ -1,0 +1,20 @@
+{# US-9.3 (Could): unendorsed notes by weight; endorsing replaces this whole partial. #}
+<section id="coverage-candidates" data-testid="coverage-candidates" aria-label="Notes worth reviewing">
+  <h2>Notes worth reviewing</h2>
+  {% if candidates %}
+    <ul class="source-list">
+      {% for c in candidates %}
+        <li data-testid="coverage-candidate">
+          <a href="/courses/{{ course_ctx.course.id }}/sources/{{ c.source.id }}" data-testid="coverage-candidate-link">{{ c.source.title }}</a>
+          &mdash; <span>{{ c.source.author_label }}</span>
+          {% if c.trust %}{% with t = c.trust %}{% include "trust/partials/trust_badges.html" %}{% endwith %}{% endif %}
+          <button type="button" class="secondary" data-testid="coverage-endorse-button"
+                  hx-post="/courses/{{ course_ctx.course.id }}/coverage/candidates/{{ c.source.id }}/endorse"
+                  hx-target="#coverage-candidates" hx-swap="outerHTML">Endorse</button>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted" data-testid="coverage-no-candidates">No unendorsed notes to review.</p>
+  {% endif %}
+</section>

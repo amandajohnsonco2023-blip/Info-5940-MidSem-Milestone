@@ -70,8 +70,9 @@ def start(tmp_path, clock: FixedClock, *, raise_errors: bool = True, **settings)
     config = make_settings(tmp_path, **settings)
     model = FakeModelClient(config.gemini_embedding_dim)
     internet = FakeInternet()
+    # U5: chat answers use the same fake, so a test scripts one queue (U5 NFR Design 2).
     app = create_app(config, clock, InlineExecutor(), model_client=model,
-                     fetcher_factory=internet.factory())
+                     fetcher_factory=internet.factory(), chat_model_client=model)
     with TestClient(app, raise_server_exceptions=raise_errors) as client:
         yield Web(app, client, clock, model, internet)
 

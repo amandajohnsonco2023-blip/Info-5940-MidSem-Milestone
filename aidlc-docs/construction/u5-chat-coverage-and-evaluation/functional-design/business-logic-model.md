@@ -16,9 +16,9 @@ Services follow the approved layering (AD-8): routes handle HTTP only; `ChatServ
 | `app/chat/titles.py` | `thread_title(question) -> str`; `check_question(text) -> str` (raises `ValidationFailed` with the message) | BR-U5-6.1, BR-U5-1.5 |
 | `app/coverage/rows.py` | `build_rows(lectures, note_counts, endorsed_counts, conflict_counts, thin_threshold) -> list[CoverageRow]`; `pick_candidates(sources, limit=10)` | BR-U5-8.3 to 8.5, BR-U5-9.1, 9.2 |
 | `app/coverage/analysis_plan.py` | `encode_retry(ids)`, `decode_retry(text)`; `should_skip(source_count)`; `summarize(lectures, events)` | BR-U5-10.4, BR-U5-12.3, 12.4 |
-| `scripts/evaluation/matching.py` | `match_gaps`, `match_conflict`, `match_contradiction`, `citation_validity`, `match_probe` | BR-U5-15.2 to 15.6 |
-| `scripts/evaluation/manifest.py` | `load_manifest(path) -> PlantedManifest` (validates) | BR-U5-14.2, 14.6 |
-| `scripts/evaluation/generation.py` | `note_prompt(course, spec) -> (system, user)`; `missing_facts(text, spec) -> list[str]` | BR-U5-14.3, 14.4 |
+| `app/evaluation/matching.py` | `match_gaps`, `match_conflict`, `match_contradiction`, `citation_validity`, `match_probe` | BR-U5-15.2 to 15.6 |
+| `app/evaluation/manifest.py` | `load_manifest(path) -> PlantedManifest` (validates) | BR-U5-14.2, 14.6 |
+| `app/evaluation/generation.py` | `note_prompt(course, spec) -> (system, user)`; `missing_facts(text, spec) -> list[str]` | BR-U5-14.3, 14.4 |
 
 ---
 
@@ -146,7 +146,7 @@ uv run python scripts/evaluate.py [--manifest tests/fixtures/planted_set/manifes
 | U4 (Ram Vaidya) | `app/agent/profiles.py`, `app/agent/runner.py` | `AgentProfile.final_turn_instruction` (default: today's guide wording); runner uses it; chat profile gets the chat wording | BR-U5-5.3 |
 | U4 | `app/agent/prompts.py` | Replace the `CHAT_SYSTEM_PROMPT` and `ANALYZE_SYSTEM_PROMPT` placeholders | BR-U5-2, BR-U5-10.7 |
 | U1 (Amanda Johnson) | `app/jobs/services.py` | `JobService.fail(job_id, user_message, result_ref=None)` | BR-U5-12.3 |
-| U1 | `app/templates/course.html` | "Chat" link for members; "Coverage" link for course instructors | BR-U5-1.1, BR-U5-8.1 |
+| U1 | `app/templates/base.html` (course navigation; corrected from `course.html` at Code Generation planning) | "Chat" link for members; "Coverage" link for course instructors | BR-U5-1.1, BR-U5-8.1 |
 
 **Carry-back after U5 Code Generation (CQ3: A):** new decision in `requirements.md` section 5 for the model-generated planted set; update NFR-5 ("real notes") and Vision.md (success-metrics paragraph and the "Not enough real notes" risk) (BR-U5-14.7).
 

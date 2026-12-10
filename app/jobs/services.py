@@ -152,14 +152,18 @@ class JobService:
         self.session.add(job)
         self._commit()
 
-    def fail(self, job_id: int, user_message: str) -> None:
-        """BR-8.3: a user-facing message of 1-300 characters is required."""
+    def fail(self, job_id: int, user_message: str, result_ref: str | None = None) -> None:
+        """BR-8.3: a user-facing message of 1-300 characters is required. `result_ref` lets a
+        failed job leave a reference behind (U5 BR-U5-12.3: lectures still to analyze)."""
         user_message = user_message.strip()
         if not 1 <= len(user_message) <= ERROR_MESSAGE_MAX:
             raise ValueError("A failed job needs a user message of 1-300 characters")
+        if result_ref is not None and len(result_ref) > RESULT_REF_MAX:
+            raise ValueError("result_ref must be at most 200 characters")
         job = self.get(job_id)
         self._transition(job, JobStatus.failed)
         job.error_message = user_message
+        job.result_ref = result_ref
         job.finished_at = self.clock.now()
         self.session.add(job)
         self._commit()

@@ -12,3 +12,6 @@ htmlcov/
 # Local configuration and data (never committed)
 .env
 data/
+
+# Evaluation reports (U5-EVAL-2). Commit the report the team cites by adding it explicitly.
+reports/

@@ -664,3 +664,92 @@ def tool_histories(draw):
         history.append(Message(role="model", tool_calls=tuple(calls)))
         history.append(ToolRound(tuple(records)))
     return history
+
+
+# --- U5 (tech-stack-decisions.md section 3; P-U5-1 to P-U5-12) ------------------------------
+
+from datetime import UTC as _UTC  # noqa: E402
+from datetime import datetime as _datetime  # noqa: E402
+
+from app.agent.citations import (  # noqa: E402
+    BlockKind,
+    CitedBlock,
+    CitedOutput,
+    CitedSection,
+    SectionCitation,
+)
+from app.agent.prompts import NOT_COVERED_PREFIX  # noqa: E402
+from app.coverage.rows import CandidateInput, LectureInfo  # noqa: E402
+
+_answer_words = st.text(string.ascii_letters + " ", min_size=1, max_size=40).filter(
+    lambda t: t.strip() and not t.strip().startswith("Not covered"))
+
+
+@st.composite
+def chat_cited_outputs(draw) -> CitedOutput:
+    """One-section answers: blocks with or without citations, sometimes "not covered" lines.
+    Citation numbers are per source, 1..k, as U4's validator gives them."""
+    sources = draw(st.lists(st.integers(1, 60), min_size=0, max_size=5, unique=True))
+    blocks = []
+    for _ in range(draw(st.integers(0, 6))):
+        kind = draw(st.sampled_from([BlockKind.paragraph, BlockKind.list_item]))
+        if draw(st.integers(0, 4)) == 0:
+            text = f"{NOT_COVERED_PREFIX} {draw(_answer_words).strip()}"
+            blocks.append(CitedBlock(kind, text, no_source=True))
+            continue
+        cites = tuple(sorted(draw(st.sets(st.integers(1, len(sources)), max_size=3)))) \
+            if sources else ()
+        blocks.append(CitedBlock(kind, draw(_answer_words).strip(), cites=cites,
+                                 no_source=not cites))
+    citations = tuple(SectionCitation(n, s, (100 + n,)) for n, s in enumerate(sources, 1))
+    return CitedOutput((CitedSection((), None, tuple(blocks), citations),), 0, 0, frozenset())
+
+
+def chat_exchanges():
+    body = st.text(string.ascii_letters + " [],0123456789", max_size=60)
+    return st.lists(st.tuples(st.text(min_size=1, max_size=40), body), max_size=8)
+
+
+def questions():
+    return st.text(max_size=1100)
+
+
+@st.composite
+def coverage_inputs(draw):
+    count = draw(st.integers(0, 25))
+    lectures = [LectureInfo(i + 1, i + 1, f"Lecture {i + 1}") for i in range(count)]
+    ids = [lec.lecture_id for lec in lectures]
+    def counts(top):
+        return {i: draw(st.integers(0, top)) for i in ids if draw(st.booleans())}
+    notes = counts(6)
+    endorsed = counts(6)
+    instructor = counts(2)
+    conflicts = {i: (draw(st.integers(0, 4)), draw(st.integers(0, 4)))
+                 for i in ids if draw(st.booleans())}
+    return lectures, notes, endorsed, instructor, conflicts, draw(st.integers(1, 4))
+
+
+@st.composite
+def candidate_inputs(draw):
+    base = _datetime(2026, 9, 1, tzinfo=_UTC)
+    items = []
+    for source_id in draw(st.lists(st.integers(1, 500), max_size=30, unique=True)):
+        items.append(CandidateInput(
+            source_id, draw(st.booleans()), draw(st.booleans()), draw(st.booleans()),
+            draw(st.sampled_from([0.1, 0.25, 0.5, 0.75, 1.0])),
+            base + timedelta(hours=draw(st.integers(0, 2000)))))
+    return items
+
+
+def lecture_id_lists():
+    return st.lists(st.integers(1, 9999), max_size=25)
+
+
+@st.composite
+def note_texts_with_facts(draw):
+    facts = draw(st.lists(st.text(string.ascii_letters + string.digits + ".=", min_size=1,
+                                  max_size=12), min_size=1, max_size=4, unique=True))
+    filler = draw(st.text(string.ascii_letters + " \n", max_size=80))
+    present = draw(st.lists(st.booleans(), min_size=len(facts), max_size=len(facts)))
+    text = filler + " " + " ".join(f for f, p in zip(facts, present, strict=True) if p)
+    return text, facts, present

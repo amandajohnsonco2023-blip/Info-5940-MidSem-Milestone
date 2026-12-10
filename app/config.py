@@ -38,6 +38,11 @@ class Settings(BaseSettings):
     thin_threshold: int = Field(default=2, ge=1)
     guide_time_budget_seconds: int = Field(default=150, ge=30, le=600)
 
+    # U5 (tech-stack-decisions.md section 2). Chat runs inside the request, so it stops
+    # searching after a short budget and its model calls fail fast (U5-PERF-4, U5-REL-1).
+    chat_time_budget_seconds: int = Field(default=15, ge=5, le=60)
+    chat_model_timeout_seconds: int = Field(default=30, ge=5, le=120)
+
     @field_validator("gemini_embedding_dim", mode="before")
     @classmethod
     def _dim_from_text(cls, value: object) -> object:

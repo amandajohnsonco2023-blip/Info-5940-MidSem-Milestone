@@ -19,6 +19,7 @@ MODEL_MODULES = [
     "app.trust.models",  # U3
     "app.conflicts.models",  # U3
     "app.guides.models",  # U4
+    "app.chat.models",  # U5
 ]
 
 SessionFactory = Callable[[], Session]

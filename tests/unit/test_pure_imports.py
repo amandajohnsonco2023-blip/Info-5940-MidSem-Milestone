@@ -116,3 +116,31 @@ def test_u4_never_imports_the_gemini_sdk(package):
     for path in (ROOT / package).rglob("*.py"):
         for name in imported_modules(path):
             assert not name.startswith("google"), f"{path} imports {name}"
+
+
+# U5 pure modules (plan Step 7; U5-MAINT-1): same rule as U2-U4.
+U5_PURE_MODULES = [
+    "app/chat/outcome.py",
+    "app/chat/history.py",
+    "app/chat/titles.py",
+    "app/chat/model_pair.py",
+    "app/coverage/rows.py",
+    "app/coverage/analysis_plan.py",
+    "app/evaluation/manifest.py",
+    "app/evaluation/generation.py",
+    "app/evaluation/matching.py",
+]
+
+
+@pytest.mark.parametrize("module", U5_PURE_MODULES)
+def test_u5_pure_module_has_no_framework_or_network_imports(module):
+    for name in imported_modules(ROOT / module):
+        assert not name.startswith(U2_FORBIDDEN), f"{module} imports {name}"
+
+
+@pytest.mark.parametrize("package", ["app/chat", "app/coverage", "app/evaluation"])
+def test_u5_never_imports_the_gemini_sdk(package):
+    """Only app/llm/ talks to Gemini (U2-MAINT-1)."""
+    for path in (ROOT / package).rglob("*.py"):
+        for name in imported_modules(path):
+            assert not name.startswith("google"), f"{path} imports {name}"

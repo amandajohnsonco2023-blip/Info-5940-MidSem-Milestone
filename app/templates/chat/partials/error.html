@@ -1,0 +1,7 @@
+{# Validation (422) or Retry (503); the route sends HX-Reswap: none so only this area changes. #}
+<div id="chat-error" data-testid="chat-error-area" hx-swap-oob="true">
+  <p class="form-error" role="alert" data-testid="chat-error-message">{{ message }}</p>
+  {% if retry %}
+    <button type="submit" form="chat-ask-form" class="secondary" data-testid="chat-retry-button">Retry</button>
+  {% endif %}
+</div>

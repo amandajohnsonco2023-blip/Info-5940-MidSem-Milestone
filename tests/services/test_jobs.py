@@ -447,3 +447,40 @@ def test_pool_runs_jobs_off_the_calling_thread(engine, session, job_setup, clock
         future.result(timeout=5)
     pool.shutdown()
     assert all(name.startswith("job") for name in names)
+
+
+# --- U5 edit: a failed job can keep a result_ref (BR-U5-12.3) ----------------------------------
+
+def test_fail_keeps_a_result_ref(session, job_setup):
+    user, course, service = job_setup
+    plain = service.create(course.id, user.id, JobKind.site_import)
+    service.fail(plain.id, "Failed.")
+    assert session.get(Job, plain.id).result_ref is None
+    analysis = service.create(course.id, user.id, JobKind.course_analysis)
+    service.fail(analysis.id, "Stopped.", result_ref="retry:3,4")
+    assert session.get(Job, analysis.id).result_ref == "retry:3,4"
+    with pytest.raises(ValueError):
+        service.fail(service.create(course.id, user.id, JobKind.source_processing).id,
+                     "Stopped.", result_ref="x" * 201)
+
+
+def test_runner_forwards_result_ref_from_a_user_facing_error(engine, session, job_setup, clock):
+    from app.errors import UserFacingError
+
+    class Stopped(UserFacingError):
+        def __init__(self) -> None:
+            super().__init__("Analysis stopped.")
+            self.result_ref = "retry:7,8"
+
+    user, course, service = job_setup
+    job = service.create(course.id, user.id, JobKind.course_analysis)
+    runner = JobRunner(InlineExecutor(), make_session_factory(engine), clock)
+
+    def work(work_session, job_id):
+        raise Stopped()
+
+    runner.start(job, work).result()
+    session.expire_all()
+    stored = session.get(Job, job.id)
+    assert (stored.status, stored.error_message, stored.result_ref) == (
+        JobStatus.failed, "Analysis stopped.", "retry:7,8")

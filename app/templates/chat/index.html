@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Chat{% endblock %}
+{% block content %}
+<h1>Chat</h1>
+<div class="chat-layout">
+  <aside class="chat-threads" aria-label="Conversations">
+    {% with current_thread_id = thread.thread_id %}{% include "chat/partials/thread_list.html" %}{% endwith %}
+  </aside>
+  <section class="chat-main" aria-label="Conversation">
+    {% include "chat/partials/conversation.html" %}
+    {% include "chat/partials/ask_form.html" %}
+  </section>
+</div>
+{% endblock %}

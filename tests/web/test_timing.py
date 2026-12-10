@@ -113,3 +113,71 @@ def test_guide_pages_under_one_second(web, many_guides, page):
     url = many_guides[page]
     assert web.get(url).status_code == 200
     assert fastest(lambda: web.get(url)) < limit(1.0)
+
+
+# --- U5 pages (U5-PERF-7 at U5-PERF-1 scale) --------------------------------------------------
+
+@pytest.fixture
+def u5_scale(web):
+    """25 lectures, about 200 notes, 50 conflicts; one student with 50 threads, the open one
+    holding 50 messages."""
+    from app.chat.models import ChatMessage, ChatThread, MessageRole
+    from app.chat.outcome import AnswerOutcome
+    from app.conflicts.enums import ConflictStatus
+    from app.conflicts.models import Conflict
+    from tests.u3_helpers import add_source
+    from tests.u4_helpers import lectures_by_number, set_schedule
+
+    with web.db() as db:
+        seed = seed_course(db, web.clock, dim=web.model.dimension)
+        cid = seed.world.course.id
+        set_schedule(db, web.clock, cid, numbers=tuple(range(1, 26)))
+        lectures = list(lectures_by_number(db, cid).values())
+        for n in range(195):
+            add_source(db, cid, f"Note {n} about topic {n % 25}.", title=f"Note {n}",
+                       uploader_id=seed.world.other.id, dim=web.model.dimension,
+                       lecture_ids=[lectures[n % 25].id])
+        now = web.clock.now()
+        for n in range(50):
+            db.add(Conflict(course_id=cid, lecture_id=lectures[n % 25].id, topic=f"T{n}",
+                            topic_key=f"t{n}", status=ConflictStatus.open, created_at=now,
+                            updated_at=now))
+        threads = []
+        for t in range(50):
+            thread = ChatThread(course_id=cid, user_id=seed.world.student.id,
+                                title=f"Thread {t}", created_at=now, last_activity_at=now)
+            db.add(thread)
+            db.flush()
+            threads.append(thread.id)
+        for position in range(1, 51):
+            question = position % 2 == 1
+            db.add(ChatMessage(
+                thread_id=threads[-1], position=position,
+                role=MessageRole.question if question else MessageRole.answer,
+                outcome=None if question else AnswerOutcome.cited,
+                body=f"Message {position} with **markdown**. [1]",
+                cited_source_ids=[] if question else [seed.a], created_at=now))
+        db.commit()
+        ids = {"course": cid, "thread": threads[-1], "student": seed.world.student.id,
+               "instructor": seed.world.instructor.id, "candidate": seed.b}
+    return ids
+
+
+def test_chat_pages_under_one_second(web, u5_scale):
+    with web.db() as db:
+        web.login(db.get(User, u5_scale["student"]))
+    for url in (f"/courses/{u5_scale['course']}/chat",
+                f"/courses/{u5_scale['course']}/chat/threads/{u5_scale['thread']}"):
+        assert web.get(url).status_code == 200
+        assert fastest(lambda url=url: web.get(url)) < limit(1.0)
+
+
+def test_coverage_page_and_endorse_under_one_second(web, u5_scale):
+    with web.db() as db:
+        web.login(db.get(User, u5_scale["instructor"]))
+    url = f"/courses/{u5_scale['course']}/coverage"
+    assert web.get(url).status_code == 200
+    assert fastest(lambda: web.get(url)) < limit(1.0)
+    endorse = f"{url}/candidates/{u5_scale['candidate']}/endorse"
+    assert web.post(endorse, headers=HTMX).status_code == 200
+    assert fastest(lambda: web.post(endorse, headers=HTMX)) < limit(1.0)

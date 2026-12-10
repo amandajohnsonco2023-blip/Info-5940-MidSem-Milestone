@@ -51,7 +51,7 @@ Each requirement has an ID, a measurable check and its trace. Settings and libra
 
 | ID | Requirement | How it is checked | Trace |
 |---|---|---|---|
-| U5-MAINT-1 | Rules live in pure modules (`app/chat/outcome.py`, `history.py`, `titles.py`, `app/coverage/rows.py`, `analysis_plan.py`, `scripts/evaluation/matching.py`, `manifest.py`, `generation.py`) with no database or model access. | Code review; property tests run without fixtures | NFR-5, NFR-7 |
+| U5-MAINT-1 | Rules live in pure modules (`app/chat/outcome.py`, `history.py`, `titles.py`, `app/coverage/rows.py`, `analysis_plan.py`, `app/evaluation/matching.py`, `manifest.py`, `generation.py` (corrected from `scripts/evaluation/` at Code Generation planning)) with no database or model access. | Code review; property tests run without fixtures | NFR-5, NFR-7 |
 | U5-MAINT-2 | Changes outside U5 are limited to the list in `business-logic-model.md` section 7 plus the U2 client option in `tech-stack-decisions.md` section 2, each listed in U5's code summary for its owner's review. | Pull request review | U5 ownership rules |
 | U5-MAINT-3 | ruff passes; coverage of U5's business logic is at least 80% (NFR-5; the project currently runs above 96%). | CI | NFR-5 |
 

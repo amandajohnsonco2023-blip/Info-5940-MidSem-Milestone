@@ -8,7 +8,7 @@ Server-rendered Jinja2 templates with HTMX, using U1's base layout and Pico.css 
 
 ## 1. Chat Page (`chat/index.html`)
 
-Reached from a "Chat" link on the course page, shown to every course member (BR-U5-1.1).
+Reached from a "Chat" link in the course navigation (`base.html`), shown to every course member (BR-U5-1.1).
 
 | Component | Template | Content and behavior |
 |---|---|---|
@@ -27,7 +27,7 @@ Reached from a "Chat" link on the course page, shown to every course member (BR-
 
 ## 2. Coverage Page (`coverage/index.html`)
 
-Reached from a "Coverage" link on the course page, shown only to course instructors (BR-U5-8.1).
+Reached from a "Coverage" link in the course navigation (`base.html`), shown only to course instructors (BR-U5-8.1).
 
 | Component | Template | Content and behavior |
 |---|---|---|

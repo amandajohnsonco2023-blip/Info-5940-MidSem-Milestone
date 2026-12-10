@@ -84,7 +84,7 @@ Numbers that belong to NFR Requirements (chat caps, the 20-second target, analys
 
 | ID | Rule |
 |---|---|
-| BR-U5-8.1 | **Access (Q13: A):** `GET /courses/{id}/coverage`, course instructors only (professor or TA, U1 `require_course_instructor`); students get 403. The course page shows a "Coverage" link only to course instructors. |
+| BR-U5-8.1 | **Access (Q13: A):** `GET /courses/{id}/coverage`, course instructors only (professor or TA, U1 `require_course_instructor`); students get 403. The course navigation shows a "Coverage" link only to course instructors. |
 | BR-U5-8.2 | One row per lecture in outline order: number, date, title. |
 | BR-U5-8.3 | **Tagged notes:** student notes tagged to the lecture, the same count U4's `find_coverage_gaps` uses (U2 `list_lecture_counts`, BR-U4-7.2). **Endorsed:** how many of those notes are endorsed. **Instructor material:** "Yes" when at least one instructor-material source is tagged to the lecture. |
 | BR-U5-8.4 | **Conflicts:** open and resolved counts of conflicts stored with that lecture (U3 `Conflict.lecture_id`). Each non-zero count links to U3's Disagreements page filtered to that lecture and status (`/courses/{id}/conflicts?lecture={lecture_id}&status=open|resolved`), where the Resolve form is (US-8.2). |

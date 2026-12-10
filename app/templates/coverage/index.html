@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Coverage{% endblock %}
+{% block content %}
+<h1>Coverage</h1>
+<div id="coverage-body" data-testid="coverage-body"
+     hx-get="/courses/{{ course_ctx.course.id }}/coverage" hx-trigger="coverage-refresh from:body"
+     hx-select="#coverage-body" hx-swap="outerHTML">
+  {% if view.has_schedule %}
+    {% include "coverage/partials/table.html" %}
+  {% else %}
+    {% include "coverage/partials/no_schedule.html" %}
+  {% endif %}
+  {% with panel = view.analysis, notice = None %}{% include "coverage/partials/analysis.html" %}{% endwith %}
+  {% with candidates = view.candidates %}{% include "coverage/partials/candidates.html" %}{% endwith %}
+</div>
+{% endblock %}

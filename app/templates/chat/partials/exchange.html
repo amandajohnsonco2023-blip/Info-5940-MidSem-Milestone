@@ -1,0 +1,14 @@
+{# One question and its answer (BR-U5-3, BR-U5-4). Model text only through the markdown filter. #}
+{% set a = exchange.answer %}
+<article class="chat-exchange" data-testid="chat-exchange">
+  <p class="chat-question" data-testid="chat-question"><strong>You:</strong> {{ exchange.question }}</p>
+  {% if a.is_not_covered %}
+    <p class="chat-not-covered muted" data-testid="chat-not-covered">{{ a.body }}</p>
+  {% else %}
+    <div class="chat-answer" data-testid="chat-answer">{{ a.body|markdown|cite_links(a.message_id) }}</div>
+    {% if a.uncovered_part %}
+      <p class="muted chat-uncovered" data-testid="chat-uncovered">Not covered by the course materials: {{ a.uncovered_part }}</p>
+    {% endif %}
+    {% include "chat/partials/sources.html" %}
+  {% endif %}
+</article>

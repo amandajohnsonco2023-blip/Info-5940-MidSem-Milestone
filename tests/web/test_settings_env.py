@@ -80,3 +80,35 @@ def test_u4_settings_limits(from_dotenv, line):
     env = "\n".join(row for row in copied_example().splitlines() if not row.startswith(key + "="))
     with pytest.raises(ValidationError):
         from_dotenv(env + "\n" + line + "\n")
+
+
+def test_u5_settings_from_a_copied_env_example(from_dotenv):
+    """U5 tech-stack-decisions 2: chat time budget 15 s (U5-PERF-4), chat timeout 30 s
+    (U5-REL-1)."""
+    settings = from_dotenv(copied_example())
+    assert settings.chat_time_budget_seconds == 15
+    assert settings.chat_model_timeout_seconds == 30
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "CHAT_TIME_BUDGET_SECONDS=4",
+        "CHAT_TIME_BUDGET_SECONDS=61",
+        "CHAT_MODEL_TIMEOUT_SECONDS=4",
+        "CHAT_MODEL_TIMEOUT_SECONDS=121",
+    ],
+)
+def test_u5_settings_limits(from_dotenv, line):
+    key = line.split("=")[0]
+    env = "\n".join(row for row in copied_example().splitlines() if not row.startswith(key + "="))
+    with pytest.raises(ValidationError):
+        from_dotenv(env + "\n" + line + "\n")
+
+
+def test_reports_folder_is_ignored():
+    """U5-EVAL-2: evaluation reports are git-ignored unless added explicitly."""
+    from pathlib import Path
+
+    ignored = Path(__file__).resolve().parents[2].joinpath(".gitignore").read_text().splitlines()
+    assert "reports/" in ignored

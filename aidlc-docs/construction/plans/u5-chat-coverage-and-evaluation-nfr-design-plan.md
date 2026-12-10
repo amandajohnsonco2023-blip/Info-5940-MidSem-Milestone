@@ -19,8 +19,8 @@
   - [x] `nfr-design-patterns.md`: resilience (chat failures inside a request, analysis failure and retry, transactions around model calls), performance (time budget, grouped queries, no N+1 citation loading, indexes), security (ownership checks in queries, prompt safety, logging), concurrency (two tabs, two analysis requests), each pattern traced to U5-x and BR-U5-x
   - [x] `logical-components.md`: packages and modules, dependency wiring (chat model client, services, `ToolContext`), routes, how the scripts reach the app's services, which pure module each property test targets
 - [x] Step 7: Present completion message
-- [ ] Step 8: Wait for explicit approval
-- [ ] Step 9: Record approval; update `aidlc-state.md`
+- [x] Step 8: Wait for explicit approval - approved 2026-12-10 by Anushka Vijay
+- [x] Step 9: Record approval; update `aidlc-state.md`
 
 ---
 

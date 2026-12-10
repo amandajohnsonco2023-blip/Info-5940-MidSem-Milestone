@@ -36,7 +36,9 @@ def test_guide_caps(lectures, caps):
 
 
 def test_u5_profile_caps():
-    assert CHAT_CAPS == Caps(6, 8) and ANALYZE_CAPS == Caps(30, 60)
+    """U5-PERF-3 keeps chat at 6 and 8; U5-PERF-5 sets per-lecture analysis to 8 and 12
+    (U4's provisional value was 30 and 60)."""
+    assert CHAT_CAPS == Caps(6, 8) and ANALYZE_CAPS == Caps(8, 12)
 
 
 # --- Progress messages (BR-U4-11) -------------------------------------------------------------

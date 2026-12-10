@@ -35,21 +35,27 @@
 
 `app/templates/chat/` (`index.html`, `partials/thread_list.html`, `conversation.html`, `exchange.html`, `sources.html`, `ask_form.html`, `error.html`) and `app/templates/coverage/` (`index.html`, `partials/table.html`, `no_schedule.html`, `analysis.html`, `candidates.html`), as listed in `frontend-components.md`.
 
-### 1.4 Scripts (C16)
+### 1.4 Evaluation (C16)
+
+*Corrected at Code Generation planning (2026-12-10): the evaluation modules live in `app/evaluation/`, not `scripts/evaluation/`, because test coverage is measured on `app/` only (`pyproject.toml`) and tests import from `app`. The scripts are thin wrappers, like U2's `scripts/check_model.py`.*
 
 | Path | Contents |
 |---|---|
-| `scripts/evaluation/manifest.py` | Pure: `load_manifest`, validation (P-U5-11) |
-| `scripts/evaluation/generation.py` | Pure: `note_prompt`, `missing_facts` (P-U5-12) |
-| `scripts/evaluation/matching.py` | Pure: `match_gaps`, `match_conflict`, `match_contradiction`, `citation_validity`, `match_probe` (P-U5-10) |
-| `scripts/evaluation/runner.py` | Builds the scratch database and services; runs the steps; writes the report |
+| `app/evaluation/manifest.py` | Pure: `load_manifest`, validation (P-U5-11) |
+| `app/evaluation/generation.py` | Pure: `note_prompt`, `missing_facts` (P-U5-12) |
+| `app/evaluation/matching.py` | Pure: `match_gaps`, `match_conflict`, `match_contradiction`, `citation_validity`, `match_probe` (P-U5-10) |
+| `app/evaluation/runner.py` | Builds the scratch database and services; runs the steps; writes the report |
 | `scripts/generate_planted_set.py` | CLI for generation and `--check` (Flow 6a) |
 | `scripts/evaluate.py` | CLI for the evaluation (Flow 6) |
 | `tests/fixtures/planted_set/` | `manifest.toml`, `notes/` (generated, reviewed, committed) |
 
-### 1.5 Tests (mirrored)
+### 1.5 Tests
 
-`tests/chat/`, `tests/coverage/`, `tests/evaluation/` (pure parts only), `tests/integration/test_cp5_key_journey.py`; new generators in `tests/strategies.py`.
+*Corrected at Code Generation planning: tests follow the project's existing folders.* `tests/unit/` (pure modules and properties: `test_chat_rules.py`, `test_coverage_rows.py`, `test_analysis_plan.py`, `test_evaluation_rules.py`), `tests/services/` (`test_chat.py`, `test_chat_stateful.py`, `test_coverage.py`, `test_evaluation_runner.py`), `tests/web/` (`test_chat_web.py`, `test_coverage_web.py`, timing), `tests/integration/test_cp5.py`; new generators in `tests/strategies.py`.
+
+### 1.6 Wiring
+
+`app/chat/wiring.py` and `app/coverage/wiring.py` each have `install(app)`, called from `app/factory.py` after U4's install (same pattern as U3 and U4).
 
 ## 2. Dependency Wiring (Q9: A)
 
@@ -97,8 +103,9 @@ scripts/evaluate.py
 | Owner | File | Change | From |
 |---|---|---|---|
 | U1 Amanda Johnson | `app/jobs/services.py` | `fail(job_id, user_message, result_ref=None)` | BR-U5-12.3 |
-| U1 | `app/templates/course.html` | Chat link (members), Coverage link (course instructors) | BR-U5-1.1, 8.1 |
-| U1 | `app/factory.py` | Build `app.state.chat_model_client`; register chat and coverage routers | Section 2 |
+| U1 | `app/templates/base.html` (course navigation; corrected from `course.html`) | Chat link (members), Coverage link (course instructors) | BR-U5-1.1, 8.1 |
+| U1 | `app/factory.py` | Build `app.state.chat_model_client`; call the chat and coverage `install(app)` | Section 2 |
+| U1 | `app/db.py` | Register `app.chat.models` | Section 1.1 |
 | U2 Namra Shah | `app/llm/gemini.py` | Optional `attempts` on `GeminiClient` | U5-REL-1 |
 | U2 | `app/llm/deps.py` | `build_chat_model_client`, `get_chat_model_client` | U5-REL-1 |
 | U4 Ram Vaidya | `app/agent/profiles.py`, `runner.py` | Per-profile `final_turn_instruction`; chat time budget from settings | BR-U5-5.3, U5-PERF-4 |
@@ -116,6 +123,6 @@ scripts/evaluate.py
 | P-U5-4, P-U5-5 | `app/chat/titles.py` |
 | P-U5-6, P-U5-7 | `app/coverage/rows.py` |
 | P-U5-8, P-U5-9 | `app/coverage/analysis_plan.py` |
-| P-U5-10 | `scripts/evaluation/matching.py` |
-| P-U5-11 | `scripts/evaluation/manifest.py` |
-| P-U5-12 | `scripts/evaluation/generation.py` |
+| P-U5-10 | `app/evaluation/matching.py` |
+| P-U5-11 | `app/evaluation/manifest.py` |
+| P-U5-12 | `app/evaluation/generation.py` |

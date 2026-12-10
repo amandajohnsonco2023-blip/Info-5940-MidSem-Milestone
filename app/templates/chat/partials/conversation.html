@@ -1,0 +1,8 @@
+<div id="chat-conversation" class="chat-conversation" aria-live="polite" data-testid="chat-conversation">
+  {% if not thread.exchanges %}
+    <p class="muted" id="chat-empty" data-testid="chat-empty">Ask a question about this course. Answers come only from your class's notes, instructor material and the course website.</p>
+  {% endif %}
+  {% for exchange in thread.exchanges %}
+    {% include "chat/partials/exchange.html" %}
+  {% endfor %}
+</div>

@@ -1,0 +1,17 @@
+{# The reader's own threads, newest activity first (BR-U5-6.2). `oob` swaps it after an answer. #}
+<div id="chat-thread-list" data-testid="chat-thread-list"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <p><a href="/courses/{{ course_ctx.course.id }}/chat/new" role="button" class="secondary" data-testid="chat-new-link">New conversation</a></p>
+  {% if threads %}
+    <ul class="chat-thread-items">
+      {% for t in threads %}
+        <li>
+          <a href="/courses/{{ course_ctx.course.id }}/chat/threads/{{ t.id }}" data-testid="chat-thread-link"
+             {% if t.id == current_thread_id %}aria-current="page"{% endif %}>{{ t.title }}</a>
+          <br><small class="muted">{{ t.last_activity_at|local_datetime }}</small>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted" data-testid="chat-no-threads">No conversations yet.</p>
+  {% endif %}
+</div>
