@@ -44,7 +44,7 @@ Existing tools do not solve this. Shared drives and note-sharing sites store fil
 
 ### Success Metrics
 
-Metrics are measured on a team-built evaluation set: one or two real courses with public websites, about 10 lectures each, and about 30 uploaded notes, with coverage gaps, conflicts between notes, and a contradiction between instructor material and student notes deliberately planted. An on-demand evaluation script runs the live agent on this set and reports which planted items it found.
+Metrics are measured on a team-built evaluation set: one course of 10 lectures ("Applied Machine Learning") with 30 student notes in deliberately varied writing styles and one instructor handout, with coverage gaps, conflicts between notes, and a contradiction between instructor material and student notes deliberately planted. The notes were generated once by the model from a manifest, checked for the planted facts, reviewed by the team and committed, so every run uses the same set (changed from real notes in Construction, requirements D13). An on-demand evaluation script runs the live agent on this set and reports which planted items it found. In three runs on 2026-12-10 it found 3, 4 and 3 of the 5 planted conflicts and every planted gap.
 
 | Metric | Current State | Target State | Measurement Method |
 |--------|---------------|--------------|-------------------|
@@ -343,8 +343,10 @@ The most important demo path is Journey 2 followed by Journey 4: a student signs
 | False conflicts: rewording flagged as disagreement | High | Medium | Flag only factual differences; show every version so students can judge; tune on planted examples in the evaluation set |
 | The majority of notes is wrong | Medium | Medium | Instructor material, endorsements, and resolved conflicts outrank the majority; every version stays visible |
 | Course websites vary widely in structure | High | Medium | Show a clear message and run in topic-only mode when no schedule is found; demo with one or two well-structured public sites |
+| Model-generated evaluation notes are cleaner than real student notes, so results may be better than on real courses | Medium | Medium | Notes use varied personas and some untagged notes; report results as measured on a generated set; add real notes after the course |
+| The model's conflict checks vary from run to run (3-4 of 5 planted conflicts across three runs) | High | Medium | Report every run, not the best one; show every stored disagreement in the report; instructors can run Analyze course again |
 | Gemini rate limits or quota reached during development or the demo | Medium | High | Cache embeddings and fetched sites; show clear, retryable errors; keep the evaluation set small; test the full demo early |
-| Not enough real notes to show conflicts and gaps | Medium | Medium | Build an evaluation set from team members' own notes, with conflicts and gaps planted deliberately |
+| Not enough real notes to show conflicts and gaps | Medium | Medium | Build an evaluation set with conflicts and gaps planted deliberately; built as model-generated notes in varied styles (requirements D13) |
 | Instructors never endorse anything | Medium | Low | The product works on the other signals, and guides say that no instructor has endorsed any source |
 | Prompt injection: note or website text tries to instruct the agent | Low | Medium | Treat note and site text as content, never as instructions; keep permission checks in ordinary code |
 | Course materials that may not be shared | Low | Medium | Course pages are opt-in; demo only with courses whose materials are public |

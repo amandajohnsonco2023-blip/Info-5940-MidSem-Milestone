@@ -2537,3 +2537,35 @@ U3 logs the model-written topic ('Comparison on 'logistic regression loss functi
 **Context**: CONSTRUCTION - Code Generation (U5), Part 2 Step 23 in progress
 
 ---
+
+## Code Generation (U5) - Step 23: Third (Final) Evaluation Run
+**Timestamp**: 2026-12-11T02:30:00Z
+**User Input**: "(pasted run output) Load and index 110.1 s; Analyze course 185.1 s; one guide 37.6 s; chat probes 60.4 s; Conflicts found: 3 of 5; gaps: precision 1.00, recall 1.00; citation validity: 100% of 27; chat probes: 8 of 8; Report written to reports/evaluation-2026-12-10-2032.md"
+**AI Response**: "Recorded the third run on the same notes, with the final report code: planted conflicts 3 of 5, gaps exact, citation validity 100% of 27 (heading-only sections not counted), chat probes 8 of 8. Across the three runs on the same planted set the conflict count was 3, 4 and 3 of 5, so the Vision target of at least 4 of 5 was met in one of three runs; all three runs are to be reported, not only the best. Asked the driver for the full report to see which conflicts were missed."
+**Context**: CONSTRUCTION - Code Generation (U5), Part 2 Step 23 in progress
+
+---
+
+## Code Generation (U5) - Step 23: Final Report Contents and Summary of the Three Runs
+**Timestamp**: 2026-12-11T02:45:00Z
+**User Input**: "(pasted reports/evaluation-2026-12-10-2032.md) C1 missed, C2 found, C3 missed, C4 found, C5 found; contradiction stored, not placed in the guide; gaps exact; chat probes 8 of 8; stored disagreements: Lecture 10 k-means initialization, Lecture 7 max depth, Lecture 3 data split, Lecture 3 tuning on the test set, Lecture 2 cost function divisor m vs 2m (ana_l2 vs chen_l2); heading-only sections 8; guide notes: 2 sections left out for having no source"
+**AI Response**: "Recorded the final run. On Lecture 2 the analysis made one comparison and stored a disagreement that was not planted: the linear-regression cost function divisor m vs 2m between notes/ana_l2.md and notes/chen_l2.md. Both conventions appear in real course notes, so it is a genuine difference the generator introduced, not a false alarm; it is kept as is (changing the notes now would invalidate the three runs) and reported. Summary of the three runs on the same planted set (gemini-3.5-flash-lite): planted conflicts found 3, 4 and 3 of 5 (C2 and C4 found every run; C1 and C5 found in two of three; C3 never); the Vision target of at least 4 of 5 was met in one of three runs. The Lecture 3 contradiction was detected by Analyze course in two of three runs but never placed in the guide. Gaps exact in all three runs. Chat probes 7, 8 and 8 of 8 (the one failure was an unavailable AI call, before the retry was added). Citation validity 100% of 27 on the final counting. Analyze course took 154-251 s for 10 lectures (within NFR-3's about 5 minutes). Observation for carry-back: the analysis usually makes one or two comparisons per lecture even when more planted topics are present, and no lecture reached the step limit. The final report is the one to commit and cite."
+**Context**: CONSTRUCTION - Code Generation (U5), Part 2 Step 23 results recorded
+
+---
+
+## Code Generation (U5) - Step 23 Complete; Step 24: Code Summary, Carry-back and README
+**Timestamp**: 2026-12-11T03:30:00Z
+**User Input**: "pushed! proceed"
+**AI Response**: "Fetched the driver's commit 1910cb5 (31 planted notes and reports/evaluation-2026-12-10-2032.md); the fact check passes on the committed notes. Marked Step 23 complete. Step 24: wrote code/code-summary.md (story status, files created, changes to U1-U4 files for their owners' review, changes made after the driver checks, checks, the three evaluation runs, known limitations). Carry-back: requirements.md NFR-3 (Analyze course about 5 minutes for 10 lectures), NFR-4 (chat client one attempt, 30 seconds, 15-second budget; retry of remaining lectures), NFR-5 (model-generated planted set and the results of three runs) and new decision D13; Vision.md evaluation-set paragraph (model-generated notes, results), two new risks (generated notes cleaner than real notes; run-to-run variation) and the evaluation-set mitigation; component-methods.md C13, C14 and C16 updated to the built interfaces. stories.md unchanged (no acceptance criterion changed); TechnicalEnvironment.md unchanged (it lists no individual settings). README.md: Chat and Coverage section, settings, and how to run the evaluation with the cited results. Evaluation runner now prints 'asking chat probe n of 8' (U5-EVAL-1). Marked Step 24 complete and presented the Code Generation completion message."
+**Context**: CONSTRUCTION - Code Generation (U5), Part 2 complete; awaiting approval
+
+---
+
+## Code Generation (U5) - Approval
+**Timestamp**: 2026-12-11T03:45:00Z
+**User Input**: "approve!"
+**AI Response**: "U5 Code Generation approved by Anushka Vijay, with the request to commit the final changes. Updated aidlc-state.md: U5 code complete, Code Generation approved; next the pull request (U1, U2, U3 and U4 owners review the changes to their files listed in code-summary.md section 3), merge and CP5. Committed the code summary, carry-back, README and record as Anushka Vijay and delivered the bundle."
+**Context**: CONSTRUCTION - Code Generation (U5) complete
+
+---

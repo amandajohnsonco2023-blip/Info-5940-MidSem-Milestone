@@ -182,13 +182,13 @@
 - [x] **CP5 live check** with the driver's own key (U5-TEST-5, U5-PERF-2, U5-PERF-6): at least 5 chat questions on the demo course (including one not covered and one partly covered) with times, outcomes and citation counts; one Analyze course run with its time and conflicts found. Record in `audit.md`; findings go back through the workflow before the pull request.
 
 ### Step 23: Planted set and evaluation run (driver and team)
-- [ ] `uv run python scripts/generate_planted_set.py` with the driver's key; the team reads and edits the notes; `--check` passes; commit `tests/fixtures/planted_set/notes/` (BR-U5-14.3 to 14.5).
-- [ ] `uv run python scripts/evaluate.py`; record the summary in `audit.md`; commit the report the team cites (U5-EVAL-2).
+- [x] `uv run python scripts/generate_planted_set.py` with the driver's key; the team reads and edits the notes; `--check` passes; commit `tests/fixtures/planted_set/notes/` (BR-U5-14.3 to 14.5).
+- [x] `uv run python scripts/evaluate.py`; record the summary in `audit.md`; commit the report the team cites (U5-EVAL-2).
 
 ### Step 24: Code summary, documentation and carry-back
-- [ ] `aidlc-docs/construction/u5-chat-coverage-and-evaluation/code/code-summary.md`: created and modified files with the U1, U2 and U4 edits listed for review; story status; test counts and coverage; CP5 and evaluation results.
-- [ ] Carry-back (CQ3: A, NFR section 8): new decision in `requirements.md` section 5; NFR-3 (Analyze course about 5 minutes), NFR-4 (chat client one attempt, 30 s), NFR-5 (model-generated planted set); `stories.md` updates if any acceptance criterion changed; `Vision.md` evaluation-set paragraph and risk; `component-methods.md` for C13, C14, C16 interface changes; `TechnicalEnvironment.md` if settings are listed there.
-- [ ] `README.md`: Chat and Coverage in the feature list; how to run the evaluation (`generate_planted_set.py --check`, `evaluate.py`) and that it needs the user's own key.
+- [x] `aidlc-docs/construction/u5-chat-coverage-and-evaluation/code/code-summary.md`: created and modified files with the U1, U2 and U4 edits listed for review; story status; test counts and coverage; CP5 and evaluation results.
+- [x] Carry-back (CQ3: A, NFR section 8): new decision in `requirements.md` section 5; NFR-3 (Analyze course about 5 minutes), NFR-4 (chat client one attempt, 30 s), NFR-5 (model-generated planted set); `stories.md` updates if any acceptance criterion changed; `Vision.md` evaluation-set paragraph and risk; `component-methods.md` for C13, C14, C16 interface changes; `TechnicalEnvironment.md` if settings are listed there.
+- [x] `README.md`: Chat and Coverage in the feature list; how to run the evaluation (`generate_planted_set.py --check`, `evaluate.py`) and that it needs the user's own key.
 
 ---
 

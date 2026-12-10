@@ -202,7 +202,8 @@ The Security Baseline extension is **not** enforced (Q21: B). These essentials a
 
 ### NFR-3 Performance and Scale (Q18, Q19)
 - Designed and tested for **demo scale**: 1-2 courses, about 10-30 users, about 25 lectures and up to about 200 notes per course (Q19: A).
-- Study guide generation and "Analyze course" should finish within about 2 minutes, with streamed or polled step-by-step progress (Q18: B).
+- Study guide generation should finish within about 2 minutes, with streamed or polled step-by-step progress (Q18: B).
+- *Built in U5 (D13):* "Analyze course" runs one lecture after another and should finish within about **5 minutes** for a 10-lecture course, with polled progress (measured 154-251 seconds on the 10-lecture evaluation course).
 - Chat answers should normally return within about 20 seconds.
 - Ordinary page loads (lists, uploads without the lecture suggestion) should respond in under 1 second locally.
 
@@ -211,6 +212,7 @@ The Security Baseline extension is **not** enforced (Q21: B). These essentials a
 - The agent loop has a maximum number of steps and tool calls.
 - Malformed tool-call arguments from the model are validated with Pydantic and returned to the model as tool errors.
 - Guides and chat answers with no citations are treated as failures, not shown as grounded output.
+- *Built in U5 (D13):* chat's agent turns use **one attempt and a 30-second timeout** (with a 15-second time budget after which the chat run must answer), because chat answers inside the page request; a failed call shows "The assistant couldn't answer right now. Try again." and nothing is saved. Analyze course keeps U2's normal retries; when the AI service fails partway, lectures already analyzed keep their results and the instructor can retry only the remaining lectures.
 - The Resiliency Baseline extension is **not** enforced (Q22: B).
 - *Built in U2 (D12):* model requests time out after 30 seconds (20 for embeddings) and are tried up to 3 times; there is no client-side rate limiter (U2 NFR Q3: B), so on the free tier a large site import can leave some website pages "Indexing pending" until retried (8 of 26 in the live CS 2110 run).
 
@@ -226,8 +228,9 @@ The Security Baseline extension is **not** enforced (Q21: B). These essentials a
   - serialization of agent tool arguments and results
 - The regular pytest suite does **not** call the live Gemini API. The model client sits behind a small interface so tests can use fakes.
 - **Evaluation script (Q20: B):**
-  - an on-demand script, outside the regular pytest suite, runs the live agent on a planted test set: real notes with known gaps, conflicts, and a professor-material contradiction
+  - an on-demand script, outside the regular pytest suite, runs the live agent on a planted test set with known gaps, conflicts, and a professor-material contradiction
   - it reports whether each planted item was found
+  - *Built in U5 (D13):* the planted set is **model-generated, not real notes**: one course ("Applied Machine Learning", 10 lectures) with 30 student notes in varied writing styles and one instructor handout, generated once from a manifest with `scripts/generate_planted_set.py`, fact-checked, reviewed and committed under `tests/fixtures/planted_set/`. `scripts/evaluate.py` runs on a scratch database and writes `reports/evaluation-<date>.md`; the cited report is committed. Results over three runs on 2026-12-10 (`gemini-3.5-flash-lite`): planted conflicts found 3, 4 and 3 of 5; coverage gaps exact every run; chat probes 7, 8 and 8 of 8; citation validity 100% on the final counting; the professor contradiction was detected by Analyze course in two of three runs but not placed in the guide.
 
 ### NFR-6 Usability
 - Server-rendered pages with HTMX, usable on a laptop browser
@@ -256,6 +259,7 @@ The Security Baseline extension is **not** enforced (Q21: B). These essentials a
 | D9 | Hypothesis is added for property-based testing | Q23: A | TechnicalEnvironment.md section 4 |
 | D10 | Every text-generation call uses `gemini-3.5-flash-lite` instead of `gemini-2.5-flash`; model IDs become `.env` settings (decided 2026-12-04 in Construction) | Team test of API keys: `gemini-2.5-flash` returns 404 "no longer available to new users" for the new Google AI Studio project; `gemini-3.8-flash` timed out after 30 seconds; `gemini-3.5-flash-lite` works and Google recommends it for new projects | README.md (Planned LLM Integration), TechnicalEnvironment.md section 3, Vision.md (assumption, dependency, open question 3), `components.md` (C9, `config.py`) |
 | D12 | U2 Construction decisions carried back to FR-3.1 to FR-3.3, FR-3.7, FR-4.1 to FR-4.3, FR-4.5 to FR-4.7, NFR-4 and A2 (2026-12-08); new libraries `pypdf`, `beautifulsoup4`, `httpx` | U2 Functional Design Q1-Q29, NFR Requirements Q1-Q20, NFR Design Q1-Q11, live run; `construction/plans/u2-content-ingestion-carry-back-plan.md` | `stories.md` (US-3.1 to US-3.3, US-4.1 to US-4.4, US-4.7), TechnicalEnvironment.md sections 3, 4, 6 |
+| D13 | U5 Construction decisions carried back to NFR-3 (Analyze course about 5 minutes), NFR-4 (chat client one attempt, 30 seconds, 15-second budget) and NFR-5 (model-generated planted set instead of real notes; results of three runs) (2026-12-10) | U5 Functional Design Q20 (revised to B) and CQ1-CQ3, NFR Requirements Q3 and Q5, evaluation runs recorded in `audit.md` | Vision.md (evaluation set paragraph, risks), `component-methods.md` (C13, C14, C16), README.md |
 | D11 | Two development tools are added: a `seed-demo` command that creates a demo course with seeded outline and demo logins, and a GitHub Actions CI workflow (ruff, pytest with coverage, fixed-seed Hypothesis profile, no secrets) (decided 2026-12-04 in Construction) | U1 NFR Requirements Q8: A and Q14: A; PBT-08 requires property tests in CI | TechnicalEnvironment.md sections 3 and 4 |
 
 ---

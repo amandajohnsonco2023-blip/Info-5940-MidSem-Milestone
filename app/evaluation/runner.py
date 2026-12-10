@@ -302,7 +302,8 @@ def _run(session: Session, clock: Clock, manifest: PlantedManifest, folder: Path
     def probes() -> None:
         chat = ChatService(session, clock, model, chat_model, thin_threshold=threshold)
         prober = world.students["prober"]
-        for probe in manifest.chat_probes:
+        for number, probe in enumerate(manifest.chat_probes, 1):
+            out(f"  asking chat probe {number} of {len(manifest.chat_probes)}")
             for attempt in (1, 2):
                 try:
                     _, exchange = chat.ask(prober, None, probe.question)

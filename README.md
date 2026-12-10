@@ -107,6 +107,25 @@ New keys start on Google's free tier, which is enough for a demo. The free tier 
 - **Settings:** `GUIDE_TIME_BUDGET_SECONDS` (default 150) limits how long the agent works before writing; `GEMINI_TIMEOUT_SECONDS` is now 60 by default because a guide is a long answer.
 - **Deleting:** course instructors can delete a version or a whole guide.
 
+### Chat and coverage (unit U5)
+
+- **Chat:** every course member has a **Chat** tab. Ask a question in your own words; the answer comes only from the class's notes, instructor material and course website, with numbered citations that jump to the source list and open the note. If the materials don't cover the question, Chat says "The course notes and website don't cover this question."; if they cover only part, it answers that part and says what isn't covered. Follow-up questions keep the last three exchanges as context. Conversations are private: other students and instructors can't open them.
+- **Coverage (course instructors):** the **Coverage** tab shows each lecture's tagged notes, endorsed notes, instructor material and open or resolved disagreements, labeled Missing, Thin or Covered. **Analyze course** checks each lecture for factual disagreements between sources without making a guide (about 3-4 minutes for 10 lectures on the free tier); if the AI service fails partway, **Retry the remaining lectures** continues where it stopped. "Notes worth reviewing" lists up to 10 unendorsed notes by weight with an **Endorse** button.
+- **Settings:** `CHAT_TIME_BUDGET_SECONDS` (default 15) limits how long the chat agent searches before answering; `CHAT_MODEL_TIMEOUT_SECONDS` (default 30) is the timeout for chat's model calls, which are tried once.
+
+### Evaluation (NFR-5)
+
+The evaluation runs the live agent on a planted course and reports which planted gaps, conflicts and the instructor-material contradiction it found. It needs your own `GEMINI_API_KEY` in `.env`, uses a temporary database (never `data/margins.db`) and is not part of the tests or CI.
+
+```bash
+uv run python scripts/generate_planted_set.py --check
+uv run python scripts/evaluate.py
+```
+
+- The planted course ("Applied Machine Learning", 10 lectures, 30 student notes and one instructor handout) is described in `tests/fixtures/planted_set/manifest.toml`. Its notes were generated once by the model with `generate_planted_set.py`, checked for every planted fact, reviewed and committed, so every run uses the same notes. `--check` only re-runs the fact check.
+- `evaluate.py` takes about 6-8 minutes on the free tier and writes `reports/evaluation-<date>.md` (git-ignored; the team committed the report it cites, `reports/evaluation-2026-12-10-2032.md`).
+- Results on 2026-12-10 over three runs: planted conflicts found 3, 4 and 3 of 5; every planted missing and thin lecture reported; chat probes 7, 8 and 8 of 8. Results vary between runs because the model decides what to compare.
+
 ### When a unit changes the database
 
 Margins creates its tables at startup and has no migration tool. New tables (such as U2's `sources`, `source_lecture_tags` and `passages`) are added to an existing database automatically. When a unit changes an existing table, stop the app, delete the database and start again (then run `uv run seed-demo` again if you want the demo data):
