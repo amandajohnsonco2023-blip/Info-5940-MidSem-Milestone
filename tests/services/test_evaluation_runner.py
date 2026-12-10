@@ -223,8 +223,30 @@ def test_report_lists_stored_disagreements_and_uncited_sections(tmp_path):
                               stored=['Lecture 2: LR: "0.01" (notes/ana_l2.md)'],
                               analysis_log=["Lecture 5: reached the step limit; kept the "
                                             "disagreements found so far"],
-                              uncited_sections=["Lecture 6: Support vector machines"])
+                              uncited_sections=["Lecture 6: Support vector machines"],
+                              heading_only_sections=3,
+                              guide_notes=["2 sections were left out."])
     body = write_report(result, manifest, tmp_path).read_text(encoding="utf-8")
     assert '- Lecture 2: LR: "0.01" (notes/ana_l2.md)' in body
     assert "- Lecture 5: reached the step limit" in body
     assert "- Lecture 6: Support vector machines" in body
+    assert "Heading-only sections (no text of their own, not counted): 3." in body
+    assert "- 2 sections were left out." in body
+
+
+def test_heading_only_sections_are_not_counted():
+    """BR-U5-15.5 clarification: a `## Lecture N` heading with no text of its own."""
+    from types import SimpleNamespace as NS
+
+    from app.evaluation.runner import section_citations
+    heading = NS(kind="heading")
+    paragraph = NS(kind="paragraph")
+    cite = NS(href="/courses/1/sources/2")
+    removed = NS(href=None)
+    sections = [NS(heading_path=["Lecture 1: Intro"], blocks=[heading], citations=[]),
+                NS(heading_path=["Lecture 1: Intro", "Basics"], blocks=[heading, paragraph],
+                   citations=[cite]),
+                NS(heading_path=["Lecture 2: Trees"], blocks=[heading, paragraph],
+                   citations=[removed])]
+    flags, uncited, heading_only = section_citations(sections)
+    assert flags == [True, False] and uncited == ["Lecture 2: Trees"] and heading_only == 1

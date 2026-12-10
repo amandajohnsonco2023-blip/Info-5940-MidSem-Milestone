@@ -86,6 +86,8 @@ class EvaluationResult:
     stored: list[str] = field(default_factory=list)  # one line per stored disagreement
     analysis_log: list[str] = field(default_factory=list)
     uncited_sections: list[str] = field(default_factory=list)
+    heading_only_sections: int = 0
+    guide_notes: list[str] = field(default_factory=list)
     timings: dict[str, float] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
 
@@ -347,13 +349,29 @@ def _run(session: Session, clock: Clock, manifest: PlantedManifest, folder: Path
         gaps = {g.number: g.status.value for g in report.gaps}
         result.gaps = match_gaps(gaps, manifest.planted.missing_lectures,
                                  manifest.planted.thin_lectures)
-        for section in view.sections:  # type: ignore[attr-defined]
-            cited = any(c.href for c in section.citations)
-            cited_flags.append(cited)
-            if not cited:
-                result.uncited_sections.append(" > ".join(section.heading_path) or "(untitled)")
+        result.guide_notes = list(view.notes)  # type: ignore[attr-defined]
+        flags, result.uncited_sections, result.heading_only_sections = section_citations(
+            view.sections)  # type: ignore[attr-defined]
+        cited_flags += flags
     result.citation_share = citation_validity(cited_flags)
     result.citation_count = len(cited_flags)
+
+
+def section_citations(sections) -> tuple[list[bool], list[str], int]:
+    """BR-U5-15.5 for guide sections: one flag per section with text of its own; a
+    heading-only section carries no claim and is not counted (clarified 2026-12-10)."""
+    flags: list[bool] = []
+    uncited: list[str] = []
+    heading_only = 0
+    for section in sections:
+        if all(b.kind == "heading" for b in section.blocks):
+            heading_only += 1
+            continue
+        cited = any(c.href for c in section.citations)
+        flags.append(cited)
+        if not cited:
+            uncited.append(" > ".join(section.heading_path) or "(untitled)")
+    return flags, uncited, heading_only
 
 
 # --- report ------------------------------------------------------------------------------------
@@ -397,6 +415,10 @@ def write_report(result: EvaluationResult, manifest: PlantedManifest, reports_di
     lines += [f"- {line}" for line in result.analysis_log] or ["No log (analysis did not run)."]
     lines += ["", "## Guide sections without a valid citation", ""]
     lines += [f"- {line}" for line in result.uncited_sections] or ["None."]
+    lines += ["", f"Heading-only sections (no text of their own, not counted): "
+              f"{result.heading_only_sections}."]
+    lines += ["", "## Guide notes", ""]
+    lines += [f"- {note}" for note in result.guide_notes] or ["None."]
     lines += ["", "## Timings", ""]
     lines += [f"- {name}: {seconds:.1f} s" for name, seconds in result.timings.items()]
     if result.problems:

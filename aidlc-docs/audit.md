@@ -2505,3 +2505,35 @@ U3 logs the model-written topic ('Comparison on 'logistic regression loss functi
 **Context**: CONSTRUCTION - Code Generation (U5), Part 2 Step 23 (evaluation follow-up change)
 
 ---
+
+## Code Generation (U5) - Step 23: Second Evaluation Run
+**Timestamp**: 2026-12-11T01:10:00Z
+**User Input**: "(pasted run output) Load and index 138.1 s; Analyze course 250.8 s; one guide 41.5 s; chat probes 64.1 s; Conflicts found: 4 of 5; gaps: precision 1.00, recall 1.00; citation validity: 77% of 35; chat probes: 8 of 8; Report written to reports/evaluation-2026-12-10-2006.md; Analyze course log ends 'Analysis finished: 10 lectures analyzed, 0 skipped, 5 new disagreements.'; guide sections without a valid citation: Lectures 1, 2, 3, 4, 5, 7, 8, 10"
+**AI Response**: "Recorded the second run on the same committed-to-be notes with the report details: planted conflicts 4 of 5 (meets the Vision target of at least 4 of 5), gaps exact, chat probes 8 of 8, citation validity 77% of 35. No lecture reached the step limit. Two observations from the new details: (1) no lecture was skipped, including lectures 6 and 9 with no tagged notes, because the three untagged notes count toward every lecture's scope (BR-U5-10.3, the same scope as guides), which also explains the longer Analyze course time; (2) the uncited guide sections are named by lecture heading, including lectures that have notes, which suggests heading-only parent sections are being counted. Asked the driver for the top of the report (planted items and stored disagreements) before drawing conclusions."
+**Context**: CONSTRUCTION - Code Generation (U5), Part 2 Step 23 in progress
+
+---
+
+## Code Generation (U5) - Step 23: Second Run Findings; Citation Counting Question
+**Timestamp**: 2026-12-11T01:30:00Z
+**User Input**: "(pasted top of reports/evaluation-2026-12-10-2006.md) C1, C2, C4, C5 found; C3 missed; contradiction missed (stored, not placed in the guide); chat probes 8 of 8 (data split question partly_covered); stored disagreements begin with the Lecture 10 k-means initialization conflict (gus_l10 vs hana_l10)"
+**AI Response**: "Recorded: C5 found this run (k-means++ vs random, the two planted notes in different versions), C3 still missed (one comparison on Lecture 5, step limit not reached; asked for the full stored list); the contradiction was stored correctly by Analyze course (instructor handout version separated from gus_l3) but the guide did not place it, so it is a miss under BR-U5-15.4 on the guide side (U4), reported as is; the kernel-trick probe passed without a retry. Checked app/agent/citations.py: the validator drops every guide section without a valid citation and keeps a section with no text only as a heading over kept subsections, so the 8 'uncited' sections are the '## Lecture N' headings. Asked whether citation validity should skip heading-only sections."
+**Context**: CONSTRUCTION - Code Generation (U5), Part 2 Step 23 in progress
+
+---
+
+## Code Generation (U5) - Step 23: Citation Counting Answer and Change
+**Timestamp**: 2026-12-11T01:40:00Z
+**User Input**: "Citations: A (skip heading-only sections)"
+**AI Response**: "Recorded the answer (no reason given). Clarified BR-U5-15.5 in business-rules.md: a guide section with no text of its own (only a heading over cited subsections) carries no claim and is not counted; the report gives the number of heading-only sections and the guide's own notes on sections it left out. Changed app/evaluation/runner.py (section_citations, report lines) and added a test. No requirement or story is affected. Next: rerun the evaluation."
+**Context**: CONSTRUCTION - Code Generation (U5), Part 2 Step 23 (citation counting clarification)
+
+---
+
+## Code Generation (U5) - Step 23: Stored Disagreements of the Second Run
+**Timestamp**: 2026-12-11T01:50:00Z
+**User Input**: "(pasted stored disagreements) Lecture 10 k-means initialization (hana_l10 vs gus_l10); Lecture 7 max depth (chen_l7 vs dara_l7); Lecture 3 tuning on the test set (prof_l3_handout vs gus_l3); Lecture 3 data split (eli_l3 vs fatima_l3); Lecture 2 learning rate (ana_l2 vs ben_l2)"
+**AI Response**: "Recorded: all five stored disagreements are planted ones, each with the two planted notes in different versions and no false disagreements. Nothing was stored for Lecture 5: the log shows one comparison there that did not produce a disagreement, and the step limit was not reached, so C3 is a genuine miss by the model on this run, not a matching or cap problem. The Lecture 3 contradiction was stored with the instructor handout on its own side. Result to report: planted conflicts 4 of 5 (Vision target met), contradiction stored but not placed in the guide, gaps exact, chat probes 8 of 8."
+**Context**: CONSTRUCTION - Code Generation (U5), Part 2 Step 23 in progress
+
+---
