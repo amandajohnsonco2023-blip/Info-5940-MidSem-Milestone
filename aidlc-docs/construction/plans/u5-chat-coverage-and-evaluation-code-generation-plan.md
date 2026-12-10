@@ -175,11 +175,11 @@
 - [x] Tests (offline): `tests/services/test_evaluation_runner.py` with `FakeModelClient` and a tiny 3-note manifest: report written to a temporary folder, `data/margins.db` never opened (U5-SEC-8), missing key exits 1, invalid manifest exits 1.
 
 ### Step 21: Run checks (driver)
-- [ ] `uv run ruff check .` and `HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 uv run pytest --cov`: everything passes and coverage is at least 80%. The driver runs this on her machine (or a Codespace) and pastes the summary into the session so it is recorded. This session cannot run the app against the driver's environment.
+- [x] `uv run ruff check .` and `HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 uv run pytest --cov`: everything passes and coverage is at least 80%. The driver runs this on her machine (or a Codespace) and pastes the summary into the session so it is recorded. This session cannot run the app against the driver's environment.
 
 ### Step 22: Manual checks (driver)
-- [ ] Browser check: Chat (ask, citations open notes, not covered, partly covered, new conversation, thread list), Coverage as a course instructor (rows, links to Disagreements, Endorse a candidate), Analyze course (progress, finish, refreshed counts), Coverage as a student (403).
-- [ ] **CP5 live check** with the driver's own key (U5-TEST-5, U5-PERF-2, U5-PERF-6): at least 5 chat questions on the demo course (including one not covered and one partly covered) with times, outcomes and citation counts; one Analyze course run with its time and conflicts found. Record in `audit.md`; findings go back through the workflow before the pull request.
+- [x] Browser check: Chat (ask, citations open notes, not covered, partly covered, new conversation, thread list), Coverage as a course instructor (rows, links to Disagreements, Endorse a candidate), Analyze course (progress, finish, refreshed counts), Coverage as a student (403).
+- [x] **CP5 live check** with the driver's own key (U5-TEST-5, U5-PERF-2, U5-PERF-6): at least 5 chat questions on the demo course (including one not covered and one partly covered) with times, outcomes and citation counts; one Analyze course run with its time and conflicts found. Record in `audit.md`; findings go back through the workflow before the pull request.
 
 ### Step 23: Planted set and evaluation run (driver and team)
 - [ ] `uv run python scripts/generate_planted_set.py` with the driver's key; the team reads and edits the notes; `--check` passes; commit `tests/fixtures/planted_set/notes/` (BR-U5-14.3 to 14.5).

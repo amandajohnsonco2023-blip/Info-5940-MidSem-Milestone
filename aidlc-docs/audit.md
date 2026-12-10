@@ -2425,3 +2425,59 @@ U3 logs the model-written topic ('Comparison on 'logistic regression loss functi
 **Context**: CONSTRUCTION - Code Generation (U5), Part 2 Steps 2-20 complete; Steps 21-24 pending
 
 ---
+
+## Code Generation (U5) - Step 21: Driver's Test Run
+**Timestamp**: 2026-12-10T23:30:00Z
+**User Input**: "(pasted pytest output) coverage: platform darwin, python 3.14.4 ... TOTAL 7633 288 96% ... Required test coverage of 80.0% reached. Total coverage: 96.23% ... 1213 passed, 1 warning in 112.49s"
+**AI Response**: "Recorded the driver's Step 21 run on her Mac (Python 3.14.4, HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3): 1213 passed, coverage 96.23% (U5 modules 90-100%). First installed uv on her Mac. Marked Step 21 complete. Next: Step 22 browser check and CP5 live check."
+**Context**: CONSTRUCTION - Code Generation (U5), Part 2 Step 21 complete
+
+---
+
+## Code Generation (U5) - Step 22: Sam Checks; Spacing Fix on the Note Page
+**Timestamp**: 2026-12-10T21:55:00Z
+**User Input**: "ok everything in the sam part works as expected is it possible to make a. small space between th enumber of upvoetes and upvote small spacing issue otehr than it looks good and then now that sam is done walk me through riley work"
+**AI Response**: "Recorded that the Sam part of the Step 22 browser check passed (uploads, tagging, cited, not covered and partly covered answers, citation links, follow-up in the same thread, empty-question message, new conversation). Fixed the reported spacing: on the note page the upvote count badge sat directly on the Upvote button. Added one rule to app/static/app.css (.trust-bar .trust-controls margin-top 0.5rem), in U3's trust bar styles; listed for the U3 owner's review in the pull request. No requirement or story is affected. Walked the driver through the Riley checks."
+**Context**: CONSTRUCTION - Code Generation (U5), Part 2 Step 22 in progress
+
+---
+
+## Code Generation (U5) - Step 22: Riley Checks
+**Timestamp**: 2026-12-10T22:05:00Z
+**User Input**: "should be a space there didn't showup but not a high periority other than that riley's looks good let's go on to dana's checks"
+**AI Response**: "Recorded that the Riley part of the Step 22 browser check passed (upload and tag to Lecture 2, no Coverage link, Sam's threads not listed, Sam's thread 404, Coverage 403, the learning-rate question). The spacing fix is not on the driver's machine yet: it was made in this session after her last fetch and arrives with the next bundle. Walked the driver through the Dana (course instructor) Coverage checks."
+**Context**: CONSTRUCTION - Code Generation (U5), Part 2 Step 22 in progress
+
+---
+
+## Code Generation (U5) - Step 22: Dana Checks
+**Timestamp**: 2026-12-10T22:20:00Z
+**User Input**: "ok looks good"
+**AI Response**: "Recorded that the Dana (course instructor) part of the Step 22 browser check passed (Chat and Coverage links, coverage table and labels, Endorse a candidate, Analyze course with progress, finish and table refresh, disagreement link to the filtered Disagreements page). Asked the driver for the CP5 live-check figures required by U5-TEST-5 (chat times, outcomes and source counts; Analyze course time and result line) and the ruff output, to record before Step 23."
+**Context**: CONSTRUCTION - Code Generation (U5), Part 2 Step 22 browser check passed; CP5 figures pending
+
+---
+
+## Code Generation (U5) - Step 22: CP5 Live Check Outcomes
+**Timestamp**: 2026-12-10T22:30:00Z
+**User Input**: "I forgot to note time btu the outcome were all successful"
+**AI Response**: "Recorded the CP5 live check on the demo course with the driver's own key: all chat questions gave the expected outcome (L1 vs L2 regularization: cited; learning rate too large: cited; kernel trick: not covered; lambda and dropout: partly covered; lab learning rate after the second note: cited with both values), and Analyze course finished and found the planted Lecture 2 disagreement. Answer times were not measured, so U5-PERF-2 (20 seconds per answer) is not yet confirmed; asked the driver to time three questions before the pull request. Ruff output still to be pasted."
+**Context**: CONSTRUCTION - Code Generation (U5), Part 2 Step 22 outcomes recorded; timing pending
+
+---
+
+## Code Generation (U5) - Step 22: CP5 Timing (Driver's Estimate)
+**Timestamp**: 2026-12-10T22:40:00Z
+**User Input**: "for time you can note down any thing from 3-5 secs for each thing and for chat roughly 10 seconds?"
+**AI Response**: "Recorded the driver's approximate recollection of the CP5 live check, not timed measurements: page actions (uploads indexing, Endorse, Coverage page) about 3-5 seconds each; chat answers about 10 seconds each, within the U5-PERF-2 target of 20 seconds. Marked as an estimate in this record; a timed run can replace it before the pull request."
+**Context**: CONSTRUCTION - Code Generation (U5), Part 2 Step 22 (CP5 timing recorded as estimate)
+
+---
+
+## Code Generation (U5) - Step 21: Ruff on the Driver's Machine; Step 22 Complete
+**Timestamp**: 2026-12-10T22:45:00Z
+**User Input**: "uv run ruff check ... All checks passed!"
+**AI Response**: "Recorded ruff passing on the driver's Mac, completing the Step 21 record (with 1213 passed, coverage 96.23%). Marked Step 22 complete in the plan: browser check passed for student, second student and course instructor; CP5 live check outcomes all as expected, timing recorded as the driver's estimate. Next: Step 23 (planted set and evaluation run)."
+**Context**: CONSTRUCTION - Code Generation (U5), Part 2 Steps 21-22 complete
+
+---

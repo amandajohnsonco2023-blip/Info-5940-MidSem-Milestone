@@ -72,6 +72,7 @@
 .badge-upvotes { color: #555555; }
 .trust-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .trust-controls form { margin: 0; }
+.trust-bar .trust-controls { margin-top: 0.5rem; }  /* U5 browser check: space under the badges */
 .conflict-card blockquote { margin: 0.25rem 0; }
 
 /* U4 study guides */
