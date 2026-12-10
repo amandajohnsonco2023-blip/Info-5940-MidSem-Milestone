@@ -18,10 +18,10 @@ Margins is one FastAPI application (a modular monolith). A **unit of work** here
 | 2 | **U2 Content Ingestion** | C5 Sources, C6 Ingestion Pipeline, C4 Course Site Import, **C9 Model Client** | 11 (7 / 4 / 0) | Namra Shah | Yes (uploads, safe fetching, Gemini client) |
 | 3 | **U3 Trust and Retrieval** | C7 Trust and Weighting, C8 Retrieval, C11 Conflicts | 7 (3 / 4 / 0) | Nancy Khosla | No |
 | 4 | **U4 Agent Core and Study Guides** | C10 Agent Core, C12 Study Guides, **`gaps.py` from C13** | 5 (3 / 2 / 0) | TBD | Yes (agent) |
-| 5 | **U5 Chat, Coverage and Evaluation** | C14 Cited Chat, C13 Coverage and Course Analysis (except `gaps.py`), C16 Evaluation Harness | 6 (3 / 2 / 1) | TBD | Yes (chat uses the agent) |
+| 5 | **U5 Chat, Coverage and Evaluation** | C14 Cited Chat, C13 Coverage and Course Analysis (except `gaps.py`), C16 Evaluation Harness | 6 (3 / 2 / 1) | Anushka Vijay | Yes (chat uses the agent) |
 | | **Total** | 16 components | **39 (23 / 13 / 3)** | | |
 
-**Owners and drivers (Q7: B, revised).** U1's owner is Amanda Johnson. U2's owner is Namra Shah (assigned 2026-12-08). Owners for U3-U5 are assigned by the team **before each unit's Functional Design begins**; record them in the table above. The unit owner is the **driver** of the AI-DLC workflow for that unit: they run its stages and give its approvals. Only one unit is in progress at a time.
+**Owners and drivers (Q7: B, revised).** U1's owner is Amanda Johnson. U2's owner is Namra Shah (assigned 2026-12-08). U5's owner is Anushka Vijay (assigned 2026-12-09). Owners for U3-U5 are assigned by the team **before each unit's Functional Design begins**; record them in the table above. The unit owner is the **driver** of the AI-DLC workflow for that unit: they run its stages and give its approvals. Only one unit is in progress at a time.
 
 Every component belongs to exactly one unit, with one documented split: C13's pure module `gaps.py` belongs to U4 and the rest of C13 belongs to U5. Every story has exactly one primary unit (see the story map). Within each unit, **Must stories are built first**, then Should, then Could (Q3: A). No story cuts are planned; if the team falls behind, any cut is decided through the workflow and logged in `audit.md`.
 

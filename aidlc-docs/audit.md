@@ -2281,3 +2281,107 @@ U3 logs the model-written topic ('Comparison on 'logistic regression loss functi
 **Context**: CONSTRUCTION - Code Generation (U4), changes after the CP4 live check; plan Steps 18-19 complete
 
 ---
+
+## U5 Setup - Owner Assigned, Branch Created, Stale State Line Removed
+**Timestamp**: 2026-12-09T23:10:00Z
+**User Input**: "The owner of U5 is Anushka. Please record this in unit-of-work.md and audit.md, then continue to Functional Design for that unit. ... I want to pick up from ram's branch on u4 and make a u5 branch from that where we can get started on what needs to be done". Later in the same turn: "The state file still has the old line 'CONSTRUCTION is deferred until after the midpoint'. ... you can clear this up in our PR too then"
+**AI Response**: "Recorded Anushka Vijay as U5 owner and driver in unit-of-work.md (owner table and owners paragraph, assigned 2026-12-09). Created the local branch unit/u5-chat-coverage-and-evaluation from origin/unit/u4-agent-core-and-study-guides at c4324e0 (U4 Code Generation approved; the U4 pull request is not opened yet, so U5 starts from unmerged U4 work, as U3 did from U2 and U4 from U3, and is rebased onto main after CP4). Removed the outdated 'Milestone note' line from aidlc-state.md (Construction is under way) and updated both Current Stage lines to U5 Functional Design. Noted for the team: the owner table still lists U4's owner as TBD although Ram Vaidya is recorded as U4's driver; left for the U4 owner to correct. Nothing committed."
+**Context**: CONSTRUCTION - U5 setup before Functional Design
+
+---
+
+## Functional Design (U5) - Start, Plan and Questions
+**Timestamp**: 2026-12-09T23:20:00Z
+**User Input**: (none)
+**AI Response**: "Analyzed the U5 unit definition, story map (US-9.1 to US-9.3, US-10.1 to US-10.3), FR-9, FR-10, NFR-3 to NFR-5, components C13, C14 and C16, and the U1-U4 interfaces and open items left for U5 (U3: raw similarity for the 'not covered' decision, Disagreements page and endorse route; U4: CHAT_PROFILE and ANALYZE_COURSE_PROFILE with placeholder prompts, CitationValidator, compute_coverage, THIN_THRESHOLD, a guide-worded final-turn instruction). Created construction/plans/u5-chat-coverage-and-evaluation-functional-design-plan.md with 23 questions: cited chat (Q1-Q11: 'not covered' decision, partly covered answers, citation display, conversation history, disagreements, failures, caps and the final-turn wording, who can chat, thread titles, thread deletion, question limits), coverage view (Q12-Q15: row definitions, location and conflict links, endorsement candidates and actions), course analysis (Q16-Q19: per-lecture runs, source scope, partial failure and retry, no schedule), evaluation harness (Q20-Q22: planted set, matching and report, how it runs) and the CP5 integration test (Q23), plus a list of points already decided upstream. Awaiting answers (GATE)."
+**Context**: CONSTRUCTION - Functional Design (U5), Steps 1-4
+
+---
+
+## Functional Design (U5) - Answers Received
+**Timestamp**: 2026-12-10T00:30:00Z
+**User Input**: The driver asked for the questions one at a time in chat and gave a reason for each where she chose to. Answers as given: Q1 "A - This makes it more automated, better than requiring human intervention for every scenario"; Q2 "A - I think this is a best effort approach, so that we do provide the best possible answer we can."; Q3 "A - I think this is better as it uses a consistent citation style throughout, which is better for users"; Q4 "A - We opt for this to keep requests smaller while still getting the context behind the most recent aspect of the conversation, so recent past messages can still be referred back to."; Q5 "A - We don't want to rewrite trust scores and fill out the disagreements page"; Q6 "A" (driver: "we can skip a reason on this answer"); Q7 "A - without this, a question that needed one more search would show 'not covered' even when the notes do cover it, which misleads students."; Q8 "A"; Q9 "A"; Q10 "A"; Q11 "A - best with the tier of Gemini we're using."; Q12 "A - helps instructors track untagged notes as well."; Q13 "A"; Q14 "A - we only want instructors to endorse notes that can be searched"; Q15 "A"; Q16 "A"; Q17 "A - This aligns with US-9.2"; Q18 "A - only retrying on failures saves our LLM resources."; Q19 "A"; Q20 "A"; Q21 "A - this is more reproducible as no one has to read guide text and judge that."; Q22 "A"; Q23 "A". During the questions the driver also asked whether her reasons could be recorded for recommended options (yes) and asked that the AI's longer chat explanations of its recommendations not be stored in the repository or the AI-DLC files.
+**AI Response**: "Recorded each answer and reason in the [Answer]: tags of u5-chat-coverage-and-evaluation-functional-design-plan.md. Step 5 analysis: no vague, combined or contradictory answers; no clarification file needed. Did not store the chat explanations, as the driver asked."
+**Context**: CONSTRUCTION - Functional Design (U5), Step 5
+
+---
+
+## Functional Design (U5) - Artifacts Generated; Approval Prompt
+**Timestamp**: 2026-12-10T00:55:00Z
+**User Input**: (none)
+**AI Response**: "Generated construction/u5-chat-coverage-and-evaluation/functional-design/: domain-entities.md (ChatThread and ChatMessage tables, citation labels built at view time, enums, coverage, analysis and evaluation value objects, the analysis retry list in Job.result_ref); business-rules.md (BR-U5-1 to BR-U5-16: asking, the chat prompt, grounding and citations, last-3-exchange history, failures and the per-profile final-turn instruction, threads, privacy with 404 for other users' threads, coverage rows and links to U3's Disagreements page, endorsement candidates, per-lecture analysis with skip, progress, failure and retry, permissions, the planted set, evaluation matching and report, the CP5 test; user-facing messages; Testable Properties P-U5-1 to P-U5-11 for PBT-01); business-logic-model.md (pure modules, flows for ask, threads, coverage, analysis and retry, and the evaluation run; changes outside U5 for the owners' review: U4 profiles, runner and prompts, U1 JobService.fail result_ref and course page links; story traceability); frontend-components.md (Chat page and Coverage page components, routes, validation). Marked plan Steps 5-7 complete. Presented the Functional Design completion message with Request Changes / Continue to Next Stage (NFR Requirements). Nothing committed."
+**Context**: CONSTRUCTION - Functional Design (U5), Steps 6-7 (awaiting approval)
+
+---
+
+## Functional Design (U5) - Request Changes: Q20 Planted Set; Clarification Questions
+**Timestamp**: 2026-12-10T01:20:00Z
+**User Input**: First, exploring without a change: "do all 30 of those notes have to be from the same course?" (AI: yes as designed, because conflicts, gaps, guides and chat all work within one course; fewer notes are fine if every planted item is covered; two courses would be a change request). Then: "ok can we go change Q20 to model genearted notes that we intentioanly will make have different tones and content to highlight conflicts"
+**AI Response**: "Treated as Request Changes on the Functional Design. Changed the Q20 answer in the plan from A to B with the driver's wording, keeping the first answer on record. Created u5-chat-coverage-and-evaluation-functional-design-clarification-questions.md with three follow-ups the new answer leaves open (when notes are generated; how tones and planted conflicts get into them; how to update NFR-5 'real notes' and Vision.md). Flagged under the team's standing rule that the change affects requirements.md NFR-5 and Vision.md (evaluation set, success metrics, risk 'Not enough real notes')."
+**Context**: CONSTRUCTION - Functional Design (U5), change request after Step 7
+
+---
+
+## Functional Design (U5) - Clarifications Answered; Artifacts Updated; Approval Prompt
+**Timestamp**: 2026-12-10T01:35:00Z
+**User Input**: Clarification answers, chosen in chat: CQ1 "A: Once, script, commit"; CQ2 "A: Personas + facts in manifest"; CQ3 "A: At U5 carry-back".
+**AI Response**: "Recorded the answers in the clarification file. Updated the Functional Design: business-rules.md BR-U5-14 rewritten (model-generated notes and instructor file; manifest gives each source a writer persona, topics and required facts with must_contain text; generate once with scripts/generate_planted_set.py using the user's own key, skip existing files unless --regenerate; fact check after generation; team review, --check and commit; the evaluation only reads committed files; requirements impact recorded for carry-back as BR-U5-14.7). Also aligned the number of planted conflicts to five, to match Vision.md's success metric 'at least 4 of 5 planted conflicts flagged' (the first draft said at least three). Added property P-U5-12 (planted-fact check) and message GEN_MISSING_FACT; updated P-U5-11. domain-entities.md: PlantedSourceSpec and RequiredFact; PlantedConflict values. business-logic-model.md: generation.py pure module, Flow 6a (generate the planted set), evaluation load step checks the files, carry-back items for NFR-5 and Vision.md. Presented the Functional Design completion message again with Request Changes / Continue to Next Stage (NFR Requirements). Nothing committed."
+**Context**: CONSTRUCTION - Functional Design (U5), Steps 5-7 after the change request (awaiting approval)
+
+---
+
+## Functional Design (U5) - Approval
+**Timestamp**: 2026-12-10T01:45:00Z
+**User Input**: "continue to the next stage!"
+**AI Response**: "Functional Design for U5 approved by Anushka Vijay. Marked plan Steps 8-9 complete and U5 Functional Design approved in aidlc-state.md. Started U5 NFR Requirements."
+**Context**: CONSTRUCTION - Functional Design (U5) complete
+
+---
+
+## NFR Requirements (U5) - Start, Plan and Questions
+**Timestamp**: 2026-12-10T01:55:00Z
+**User Input**: (none)
+**AI Response**: "Analyzed the approved U5 functional design (values marked (NFR)), NFR-2 to NFR-7, FR-9.2, FR-10, U1/U2/U4 NFR decisions (U2 timeout 60 s and 3 attempts, U4-PERF-5 provisional caps) and the D10/CP4 measurements. Created construction/plans/u5-chat-coverage-and-evaluation-nfr-requirements-plan.md with 12 questions: chat time target, chat caps, chat time budget and per-call timeout inside a request, per-lecture analysis caps, the Analyze course time target (NFR-3 says about 2 minutes, which a sequential per-lecture design cannot meet at 10 lectures), page times and data sizes, pacing for rate limits, per-user chat limits, the CP5 live check, Hypothesis examples, what happens to evaluation reports, and how the scripts behave on the free tier. No new library (tomllib is standard). Awaiting answers (GATE)."
+**Context**: CONSTRUCTION - NFR Requirements (U5), Steps 1-4
+
+---
+
+## NFR Requirements (U5) - Answers Received; Artifacts Generated; Approval Prompt
+**Timestamp**: 2026-12-10T02:30:00Z
+**User Input**: Answers chosen one at a time in chat: Q1 "A: 20 s, CP5 timed run"; Q2 "A: 6 steps, 8 tools"; Q3 "A: 15 s budget, 1 try"; Q4 "A: 8 steps, 12 tools"; Q5 "A: ~5 min, update NFR-3"; Q6 "A: <1 s, no thread cap"; Q7 "A: No pause"; Q8 "A: No limit"; Q9 "A: CP5 manual live check"; Q10 "A: Project profiles"; Q11 "A: Ignore, commit the final one"; Q12 "A: One at a time". While the artifacts were being written the driver asked: "for my Q11 can you look at the rubric is it ok that we only commit the latest?"
+**AI Response**: "Recorded the 12 answers in the plan; no vague answers, no follow-ups. Generated nfr-requirements.md (U5-PERF-1 to 8: demo scale, chat 20 s target checked at CP5, chat caps 6/8, 15 s chat time budget, analysis caps 8/12 per lecture, Analyze course about 5 minutes for 10 lectures with NFR-3 updated at carry-back, pages under 1 s, grouped coverage queries; U5-REL-1 to 7: chat client with one attempt and 30 s timeout, failure paths, analysis failures and retry, no pacing, no per-user limit, transactions, tool errors; U5-SEC-1 to 8; U5-MAINT-1 to 3; U5-TEST-1 to 6 including the CP5 live check; U5-EVAL-1 and 2; U5-USE-1 and 2; requirements impact for carry-back; PBT compliance) and tech-stack-decisions.md (no new library; new settings CHAT_TIME_BUDGET_SECONDS 15 and CHAT_MODEL_TIMEOUT_SECONDS 30; ANALYZE_CAPS changed to 8/12; changes in U1, U2 and U4 files for the owners' review, including an optional attempts parameter on U2's GeminiClient and a chat client in app/llm/deps.py; test tooling; scripts; reports/ git-ignored). Answered the Q11 question against the rubric (committing only the report the team cites is acceptable; it should be the real latest run, not a selected best one). Presented the NFR Requirements completion message with Request Changes / Continue to Next Stage (NFR Design). Nothing committed."
+**Context**: CONSTRUCTION - NFR Requirements (U5), Steps 5-7 (awaiting approval)
+
+---
+
+## NFR Requirements (U5) - Approval
+**Timestamp**: 2026-12-10T02:40:00Z
+**User Input**: "continue to the next stage"
+**AI Response**: "NFR Requirements for U5 approved by Anushka Vijay. Marked plan Steps 8-9 complete and U5 NFR Requirements approved in aidlc-state.md. Started U5 NFR Design."
+**Context**: CONSTRUCTION - NFR Requirements (U5) complete
+
+---
+
+## NFR Design (U5) - Start, Plan and Questions
+**Timestamp**: 2026-12-10T02:50:00Z
+**User Input**: (none)
+**AI Response**: "Analyzed the approved U5 NFR requirements and the patterns U1-U4 already use. Created construction/plans/u5-chat-coverage-and-evaluation-nfr-design-plan.md with 11 questions: resilience (chat transactions around model calls, analysis job session so finished lectures survive, two tabs saving in one thread, duplicate save on Retry), performance (loading citations and trust badges for a thread, indexes, analysis progress polling), security (thread ownership in the query), logical components (chat model client wiring, package layout, how the evaluation script reaches the app). Awaiting answers (GATE)."
+**Context**: CONSTRUCTION - NFR Design (U5), Steps 1-4
+
+---
+
+## NFR Design (U5) - Answers Received; Artifacts Generated; Approval Prompt
+**Timestamp**: 2026-12-10T03:30:00Z
+**User Input**: Answers chosen one at a time in chat: Q1 "A: Short tx, save at end"; Q2 "A: Own session, commit as found"; Q3 "A: Retry with run_with_rerun"; Q4 "A: Accept duplicates"; Q5 "A: One query + one badge call"; Q6 "A: Only U5's tables"; Q7 "A: Small U5 route on U1 data"; Q8 "A: Owner in the query"; Q9 "A: FastAPI dependency"; Q10 "A: chat/ + coverage/ + scripts/"; Q11 "A: Call services directly".
+**AI Response**: "Recorded the 11 answers in the plan; no vague answers, no follow-ups. Generated nfr-design-patterns.md (CR1 short transactions around model calls; CR2 fail fast inside the request with an error-mapping table; AR1-AR3 analysis job session, retry of remaining lectures, exclusivity; CC1-CC3 message positions under two tabs with run_with_rerun, accepted duplicate on Retry, two new conversations; PF1-PF5 bulk citation loading, grouped coverage queries, indexes on U5 tables only, analysis panel polling with HX-Trigger refresh, small requests; SC1-SC5 ownership in the query, prompt separation, grounding by code, logging, rendering and anonymity; traceability) and logical-components.md (modules of app/chat, app/coverage and scripts/evaluation; templates; tests; dependency wiring for the chat model client, including a ChatModelPair wrapper so chat generation uses the one-attempt client while embeddings keep U2's settings, as U5-REL-1 requires; how the evaluation script calls services on a scratch database; consolidated changes outside U5 for the U1, U2 and U4 owners; property-to-module map). Presented the NFR Design completion message with Request Changes / Continue to Next Stage (Code Generation). Nothing committed."
+**Context**: CONSTRUCTION - NFR Design (U5), Steps 5-7 (awaiting approval)
+
+---
+
+## U5 - Commit Requested
+**Timestamp**: 2026-12-10T03:40:00Z
+**User Input**: "commit this as Anushka Vijay and push as me too"
+**AI Response**: "Committed all U5 work so far on unit/u5-chat-coverage-and-evaluation as Anushka Vijay: owner assignment, Functional Design (approved), NFR Requirements (approved) and NFR Design (artifacts generated, awaiting approval). NFR Design is not recorded as approved; the commit request is not an approval."
+**Context**: CONSTRUCTION - U5 checkpoint commit; NFR Design (U5) still awaiting approval
+
+---
