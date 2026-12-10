@@ -59,11 +59,13 @@ from app.guides.service import GuideService, version_id_from_result
 from app.jobs.enums import JobStatus
 from app.jobs.models import Job
 from app.jobs.runner import InlineExecutor, JobRunner
+from app.jobs.services import JobService
 from app.llm.types import ModelClient
 from app.sources.models import Source
 from app.sources.service import SourceService, UploadedFile
 
 EVAL_NO_KEY = "Set GEMINI_API_KEY in .env to run the evaluation."
+PROBE_RETRY_SECONDS = 30  # wait before asking an "unavailable" probe once more
 EVAL_PASSWORD = "evaluation-only-password"  # scratch accounts in a throwaway database
 DEFAULT_MANIFEST = Path("tests/fixtures/planted_set/manifest.toml")
 DEFAULT_REPORTS = Path("reports")
@@ -80,6 +82,10 @@ class EvaluationResult:
     citation_share: float = 0.0
     citation_count: int = 0
     probes: list[tuple[str, str, str, bool]] = field(default_factory=list)  # q, expect, got, ok
+    retried_probes: set[str] = field(default_factory=set)
+    stored: list[str] = field(default_factory=list)  # one line per stored disagreement
+    analysis_log: list[str] = field(default_factory=list)
+    uncited_sections: list[str] = field(default_factory=list)
     timings: dict[str, float] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
 
@@ -212,7 +218,8 @@ def _guide_choice(manifest: PlantedManifest, session: Session, course_id: int
 def run_evaluation(manifest_path: Path, *, model: ModelClient, chat_model: ModelClient,
                    model_id: str, reports_dir: Path = DEFAULT_REPORTS,
                    clock: Clock | None = None, out: Printer = print,
-                   scratch_dir: Path | None = None) -> tuple[EvaluationResult, Path]:
+                   scratch_dir: Path | None = None,
+                   sleep: Callable[[float], None] = time.sleep) -> tuple[EvaluationResult, Path]:
     """Raises ManifestError before touching any database when the planted set is invalid."""
     manifest, folder = check_planted_set(manifest_path)
     clock = clock or SystemClock()
@@ -224,7 +231,8 @@ def run_evaluation(manifest_path: Path, *, model: ModelClient, chat_model: Model
         runner = JobRunner(InlineExecutor(), factory, clock)
         try:
             with factory() as session:
-                _run(session, clock, manifest, folder, model, chat_model, runner, result, out)
+                _run(session, clock, manifest, folder, model, chat_model, runner, result, out,
+                     sleep)
         finally:
             runner.shutdown()
             engine.dispose()
@@ -247,7 +255,8 @@ def _timed(result: EvaluationResult, name: str, out: Printer, step: Callable[[],
 
 def _run(session: Session, clock: Clock, manifest: PlantedManifest, folder: Path,
          model: ModelClient, chat_model: ModelClient, runner: JobRunner,
-         result: EvaluationResult, out: Printer) -> None:
+         result: EvaluationResult, out: Printer,
+         sleep: Callable[[float], None] = time.sleep) -> None:
     holder: dict[str, _World] = {}
     _timed(result, "Load and index the planted set", out, lambda: holder.update(
         world=_build(session, clock, manifest, folder, model, runner, out)))
@@ -264,6 +273,9 @@ def _run(session: Session, clock: Clock, manifest: PlantedManifest, folder: Path
         job = session.get(Job, job_id)
         if job is not None and job.status is JobStatus.failed:
             result.problems.append(f"Analyze course: {job.error_message}")
+        if job is not None:
+            view = JobService(session, clock).build_view(job)
+            result.analysis_log = [e.message for e in view.events]
 
     _timed(result, "Analyze course", out, analyze)
 
@@ -289,19 +301,31 @@ def _run(session: Session, clock: Clock, manifest: PlantedManifest, folder: Path
         chat = ChatService(session, clock, model, chat_model, thin_threshold=threshold)
         prober = world.students["prober"]
         for probe in manifest.chat_probes:
-            try:
-                _, exchange = chat.ask(prober, None, probe.question)
-                outcome = exchange.answer.outcome.value
-                if outcome != "not_covered":
-                    cited_flags.append(any(c.href for c in exchange.answer.citations))
-            except ChatUnavailable:
-                outcome = "unavailable"
+            for attempt in (1, 2):
+                try:
+                    _, exchange = chat.ask(prober, None, probe.question)
+                    outcome = exchange.answer.outcome.value
+                    if outcome != "not_covered":
+                        cited_flags.append(any(c.href for c in exchange.answer.citations))
+                    break
+                except ChatUnavailable:
+                    outcome = "unavailable"
+                    if attempt == 1:  # usually the free-tier rate limit: wait, ask once more
+                        result.retried_probes.add(probe.question)
+                        out(f"  probe unavailable; asking again in {PROBE_RETRY_SECONDS} s")
+                        sleep(PROBE_RETRY_SECONDS)
             result.probes.append((probe.question, probe.expect, outcome,
                                   match_probe(probe.expect, outcome)))
 
     _timed(result, "Chat probes", out, probes)
 
     stored = _stored_conflicts(session, clock, world, numbers)
+    for conflict_view, conflict in stored:
+        versions = "; ".join(
+            f"\"{v.statement}\" ({', '.join(sorted(files)) or 'no planted file'})"
+            for v, files in zip(conflict_view.versions, conflict.versions, strict=True))
+        where = f"Lecture {conflict.lecture}" if conflict.lecture else "no lecture"
+        result.stored.append(f"{where}: {conflict_view.topic}: {versions}")
     for planted in manifest.planted.conflicts:
         found = match_conflict([s for _, s in stored], planted)
         result.items.append(ItemResult(planted.id, "conflict", found,
@@ -324,7 +348,10 @@ def _run(session: Session, clock: Clock, manifest: PlantedManifest, folder: Path
         result.gaps = match_gaps(gaps, manifest.planted.missing_lectures,
                                  manifest.planted.thin_lectures)
         for section in view.sections:  # type: ignore[attr-defined]
-            cited_flags.append(any(c.href for c in section.citations))
+            cited = any(c.href for c in section.citations)
+            cited_flags.append(cited)
+            if not cited:
+                result.uncited_sections.append(" > ".join(section.heading_path) or "(untitled)")
     result.citation_share = citation_validity(cited_flags)
     result.citation_count = len(cited_flags)
 
@@ -362,7 +389,14 @@ def write_report(result: EvaluationResult, manifest: PlantedManifest, reports_di
         lines.append("No guide was generated, so gaps were not checked.")
     lines += ["", "## Chat probes", "", "| Question | Expected | Outcome | Pass |",
               "|---|---|---|---|"]
-    lines += [f"| {q} | {e} | {g} | {'yes' if ok else 'no'} |" for q, e, g, ok in result.probes]
+    lines += [f"| {q} | {e} | {g}{' (asked twice)' if q in result.retried_probes else ''} | "
+              f"{'yes' if ok else 'no'} |" for q, e, g, ok in result.probes]
+    lines += ["", "## Stored disagreements", ""]
+    lines += [f"- {line}" for line in result.stored] or ["None were stored."]
+    lines += ["", "## Analyze course log", ""]
+    lines += [f"- {line}" for line in result.analysis_log] or ["No log (analysis did not run)."]
+    lines += ["", "## Guide sections without a valid citation", ""]
+    lines += [f"- {line}" for line in result.uncited_sections] or ["None."]
     lines += ["", "## Timings", ""]
     lines += [f"- {name}: {seconds:.1f} s" for name, seconds in result.timings.items()]
     if result.problems:

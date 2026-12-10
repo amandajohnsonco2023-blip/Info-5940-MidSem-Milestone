@@ -2481,3 +2481,27 @@ U3 logs the model-written topic ('Comparison on 'logistic regression loss functi
 **Context**: CONSTRUCTION - Code Generation (U5), Part 2 Steps 21-22 complete
 
 ---
+
+## Code Generation (U5) - Step 23: Planted Set Generated; First Evaluation Run
+**Timestamp**: 2026-12-10T23:45:00Z
+**User Input**: "checked 31 files: every planted fact is present ... Load and index the planted set done in 101.1 s ... Analyze course done in 153.9 s ... Generate one guide done in 32.6 s ... Chat probes done in 60.6 s ... Conflicts found: 3 of 5; gaps: precision 1.00, recall 1.00; citation validity: 76% of 34; chat probes: 7 of 8 ... Report written to reports/evaluation-2026-12-10-1943.md"
+**AI Response**: "Recorded the planted-set generation with the driver's key: 31 files written and every planted fact present (notes/ivan_l5.md regenerated once; check passed again). Recorded the first evaluation run (gemini-3.5-flash-lite): load and index 101.1 s, Analyze course 153.9 s, one guide 32.6 s, 8 chat probes 60.6 s. Results: planted conflicts found 3 of 5 (Vision target is at least 4 of 5, so not met on this run); coverage gaps precision 1.00 and recall 1.00; citation validity 76% of 34 guide sections and chat answers; chat probes 7 of 8. Asked the driver for the report contents to see which conflicts and probe were missed and whether the contradiction was found, before deciding any follow-up."
+**Context**: CONSTRUCTION - Code Generation (U5), Part 2 Step 23 in progress
+
+---
+
+## Code Generation (U5) - Step 23: First Run Findings and Evaluation Follow-up Questions
+**Timestamp**: 2026-12-11T00:05:00Z
+**User Input**: "(pasted reports/evaluation-2026-12-10-1943.md) C1 found, C2 found, C3 missed, C4 found, C5 missed, contradiction missed; gaps exact; chat probes: kernel trick expected not_covered, outcome unavailable; 7 of 8"
+**AI Response**: "Read the first report. Found: conflicts on lectures 2, 3 and 7, exact gaps, all six covered probes cited and the attendance probe not covered. Missed: C3 (lecture 5) and C5 (lecture 10), cause not visible in the report (model did not compare, step cap reached, or stored in a form the matcher does not count); the contradiction (no matching conflict stored; possibly because it is advice rather than a number or definition, or the step cap on lecture 3, which has six sources); the kernel-trick probe failed as unavailable (the one-attempt chat call failed, likely the free-tier rate limit), not as a wrong answer. Asked three questions: report diagnostics, handling of unavailable probes, and whether citation validity should exclude guide sections for lectures with no notes."
+**Context**: CONSTRUCTION - Code Generation (U5), Part 2 Step 23 in progress
+
+---
+
+## Code Generation (U5) - Step 23: Evaluation Follow-up Answers and Change
+**Timestamp**: 2026-12-11T00:15:00Z
+**User Input**: "Diagnostics: A (add details); Unavailable probes: A (wait, ask once more); Citations: A (keep the rule; explain)"
+**AI Response**: "Recorded the answers (no reasons given). Changed app/evaluation/runner.py: the report now lists every stored disagreement with the planted files in each version, the Analyze course log and the guide sections without a valid citation; a probe that comes back unavailable is asked once more after 30 seconds and marked 'asked twice' (the app's chat client still makes one attempt, U5-REL-1). BR-U5-15.5 unchanged. Changed app/coverage/analysis.py and analysis_plan.py: a lecture that reaches the step cap now adds the progress line 'Lecture {n}: reached the step limit; kept the disagreements found so far', so the log shows it. Updated business-rules.md BR-U5-11.1, BR-U5-15.6 and BR-U5-15.7. Tests added or updated in tests/services/test_evaluation_runner.py and test_coverage.py. No requirement or story is affected. Next: the driver fetches the change and reruns the evaluation."
+**Context**: CONSTRUCTION - Code Generation (U5), Part 2 Step 23 (evaluation follow-up change)
+
+---

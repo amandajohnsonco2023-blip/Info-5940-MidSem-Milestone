@@ -125,8 +125,10 @@ def test_run_writes_a_report_and_never_opens_the_app_database(planted, tmp_path,
     model.queue_turn(text("Use 0.01."))
     out, printer = lines()
     reports = tmp_path / "reports"
+    waits: list[float] = []
     result, report = run_evaluation(planted, model=model, chat_model=model, model_id="fake",
-                                    reports_dir=reports, out=printer, scratch_dir=tmp_path)
+                                    reports_dir=reports, out=printer, scratch_dir=tmp_path,
+                                    sleep=waits.append)
     assert report.parent == reports and report.name.startswith("evaluation-")
     assert len(urls) == 1 and "margins.db" not in urls[0] and str(tmp_path) in urls[0]
     body = report.read_text(encoding="utf-8")
@@ -137,6 +139,11 @@ def test_run_writes_a_report_and_never_opens_the_app_database(planted, tmp_path,
     assert any(line.startswith("Conflicts found: 0 of 1") for line in out)
     assert list(tmp_path.glob("tmp*")) == []  # the scratch folder is removed
     assert "## Problems during the run" in body and "Analyze course" in body
+    # An unavailable probe is asked once more after a wait, and the report says so.
+    assert waits == [30] and "unavailable (asked twice)" in body
+    assert "## Stored disagreements" in body and "None were stored." in body
+    assert "## Analyze course log" in body and "Analysis stopped at Lecture 1" in body
+    assert "## Guide sections without a valid citation" in body
 
 
 def test_evaluate_main_needs_a_key(planted):
@@ -163,7 +170,7 @@ def test_evaluate_main_runs_and_exits_0(planted, tmp_path):
     fake = FakeModelClient(8)
     code = evaluate_main(["--manifest", str(planted), "--reports", str(tmp_path / "r")],
                          settings=GeminiSettings(_env_file=None), clients=(fake, fake),
-                         out=printer)
+                         out=printer, sleep=lambda seconds: None)
     assert code == 0 and list((tmp_path / "r").glob("evaluation-*.md"))
 
 
@@ -204,3 +211,20 @@ def test_the_committed_manifest_is_valid():
     assert sum(1 for s in manifest.sources if s.kind.value == "student_note") == 30
     assert sorted(p.expect for p in manifest.chat_probes).count("not_covered") == 2
     assert manifest.planted.contradiction is not None
+
+
+def test_report_lists_stored_disagreements_and_uncited_sections(tmp_path):
+    import datetime as dt
+
+    from app.evaluation.manifest import load_manifest
+    from app.evaluation.runner import EvaluationResult, write_report
+    manifest = load_manifest(Path("tests/fixtures/planted_set/manifest.toml"))
+    result = EvaluationResult("fake", dt.datetime(2026, 12, 10, 19, 43, tzinfo=dt.UTC),
+                              stored=['Lecture 2: LR: "0.01" (notes/ana_l2.md)'],
+                              analysis_log=["Lecture 5: reached the step limit; kept the "
+                                            "disagreements found so far"],
+                              uncited_sections=["Lecture 6: Support vector machines"])
+    body = write_report(result, manifest, tmp_path).read_text(encoding="utf-8")
+    assert '- Lecture 2: LR: "0.01" (notes/ana_l2.md)' in body
+    assert "- Lecture 5: reached the step limit" in body
+    assert "- Lecture 6: Support vector machines" in body

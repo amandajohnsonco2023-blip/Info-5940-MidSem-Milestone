@@ -118,7 +118,7 @@ Numbers that belong to NFR Requirements (chat caps, the 20-second target, analys
 
 | ID | Rule |
 |---|---|
-| BR-U5-11.1 | Progress uses U1's job events and polling partial (FR-7.5): "Analyzing Lecture {k} of {N}: {title}", "Skipped Lecture {n}: fewer than two sources", tool progress lines from U4, and at the end "Analysis finished: {a} lectures analyzed, {s} skipped, {c} new disagreements." |
+| BR-U5-11.1 | Progress uses U1's job events and polling partial (FR-7.5): "Analyzing Lecture {k} of {N}: {title}", "Skipped Lecture {n}: fewer than two sources", "Lecture {n}: reached the step limit; kept the disagreements found so far" (added after the first evaluation run, 2026-12-10), tool progress lines from U4, and at the end "Analysis finished: {a} lectures analyzed, {s} skipped, {c} new disagreements." |
 | BR-U5-11.2 | The "Analyze course" button is shown only when the course has a schedule (Q19: A). |
 | BR-U5-11.3 | When the job finishes, the coverage table's conflict counts are refreshed (the page reloads the rows). |
 | BR-U5-11.4 | The panel under the table shows the last analysis: when it ran, the summary line, and for a failed job the lectures not analyzed and a Retry button (BR-U5-12). |
@@ -162,8 +162,8 @@ Numbers that belong to NFR Requirements (chat caps, the 20-second target, analys
 | BR-U5-15.3 | **Conflict found:** a stored conflict on the planted lecture has passages from both planted sources among its versions, and they are in different versions. |
 | BR-U5-15.4 | **Professor contradiction found:** a stored conflict on that lecture has the instructor file's version labeled "Authoritative (instructor material)", and the guide places that conflict. |
 | BR-U5-15.5 | **Citation validity:** the share of guide sections and chat answers (excluding `not_covered`) with at least one valid citation that resolves to a stored source (Vision success metric). |
-| BR-U5-15.6 | **Chat probes:** a `covered` probe passes when its outcome is `cited` or `partly_covered`; a `not_covered` probe passes when its outcome is `not_covered`. |
-| BR-U5-15.7 | **Report:** a Markdown file `reports/evaluation-<YYYY-MM-DD-HHMM>.md` (outside `aidlc-docs/`) with the model ID, date, a found/missed line per planted item, the gap, citation and chat figures, and the time of each step; the same summary is printed. The script always exits 0 (informational); it exits non-zero only when it could not run (no key, invalid manifest). |
+| BR-U5-15.6 | **Chat probes:** a `covered` probe passes when its outcome is `cited` or `partly_covered`; a `not_covered` probe passes when its outcome is `not_covered`. A probe whose answer is unavailable (the AI call failed) is asked once more after 30 seconds, and the report marks it "asked twice" (change after the first evaluation run, 2026-12-10, Q: A). |
+| BR-U5-15.7 | **Report:** a Markdown file `reports/evaluation-<YYYY-MM-DD-HHMM>.md` (outside `aidlc-docs/`) with the model ID, date, a found/missed line per planted item, the gap, citation and chat figures, the time of each step, and (added after the first evaluation run, 2026-12-10, Q: A) every stored disagreement with the planted files in each version, the Analyze course log, and the guide sections without a valid citation; the same summary is printed. The script always exits 0 (informational); it exits non-zero only when it could not run (no key, invalid manifest). |
 | BR-U5-15.8 | The evaluation is not part of the regular pytest suite or CI (NFR-5). |
 
 ## BR-U5-16 CP5 Integration Test (Q23: A)

@@ -169,6 +169,8 @@ def test_a_lecture_that_hits_the_cap_keeps_its_conflicts(session, seed, model, c
     script_quiet(model)
     job_id = coverage.start_analysis(seed.world.prof)
     assert job(session, job_id).status is JobStatus.succeeded  # BR-U5-10.6: not a failure
+    assert "Lecture 1: reached the step limit; kept the disagreements found so far" in \
+        events(session, job_id)
     assert len(model.calls) >= 9
 
 

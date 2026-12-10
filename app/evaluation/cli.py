@@ -92,7 +92,7 @@ def generate_main(argv: Sequence[str] | None = None, *, settings: GeminiSettings
 
 def evaluate_main(argv: Sequence[str] | None = None, *, settings: GeminiSettings | None = None,
                   clients: tuple[ModelClient, ModelClient] | None = None,
-                  out: Printer = print) -> int:
+                  out: Printer = print, sleep: Callable[[float], None] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run the Margins evaluation (NFR-5).")
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     parser.add_argument("--reports", type=Path, default=DEFAULT_REPORTS)
@@ -105,7 +105,8 @@ def evaluate_main(argv: Sequence[str] | None = None, *, settings: GeminiSettings
         clients = build_clients(settings)
     try:
         run_evaluation(args.manifest, model=clients[0], chat_model=clients[1],
-                       model_id=settings.gemini_model, reports_dir=args.reports, out=out)
+                       model_id=settings.gemini_model, reports_dir=args.reports, out=out,
+                       **({"sleep": sleep} if sleep else {}))
     except ManifestError as error:
         out(str(error))
         return 1

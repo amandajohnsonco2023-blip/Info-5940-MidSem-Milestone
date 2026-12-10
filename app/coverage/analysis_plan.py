@@ -53,6 +53,10 @@ def analyzing_message(position: int, total: int, number: int, title: str) -> str
         f"Analyzing Lecture {position} of {total}: Lecture {number}"
 
 
+def at_limit_message(number: int) -> str:
+    return f"Lecture {number}: reached the step limit; kept the disagreements found so far"
+
+
 def skipped_message(number: int) -> str:
     return f"Skipped Lecture {number}: fewer than two sources"
 

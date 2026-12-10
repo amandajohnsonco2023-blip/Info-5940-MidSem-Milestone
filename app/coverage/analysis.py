@@ -25,6 +25,7 @@ from app.coverage.analysis_plan import (
     LectureAnalysis,
     LectureAnalysisStatus,
     analyzing_message,
+    at_limit_message,
     done_message,
     encode_retry,
     should_skip,
@@ -128,6 +129,8 @@ def run_analysis(session: Session, clock: Clock, job_id: int, course_id: int,
                       f"{title}. lecture_id={lecture_id}", report)
         except AgentStopped:
             status = LectureAnalysisStatus.analyzed_at_limit  # BR-U5-10.6: keep what was found
+            session.rollback()
+            report(at_limit_message(number))
         except (ModelUnavailableError, ModelOutputError) as error:
             session.rollback()
             remaining = [lec.id for lec in lectures[position - 1:]]
