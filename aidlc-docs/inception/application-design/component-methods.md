@@ -217,39 +217,58 @@ def unpack_vector(data: bytes) -> list[float]
 
 ## C7: Trust and Weighting (`app/trust/`)
 
-```python
-class TrustService:
-    def toggle_upvote(self, ctx: CourseContext, source_id: int) -> bool          # not on own note; returns new state
-    def toggle_slides_flag(self, ctx: CourseContext, source_id: int) -> bool
-    def set_endorsement(self, ctx: CourseContext, source_id: int, endorsed: bool) -> None  # course instructor
-    def record_agreement(self, conflict_id: int, outcomes: list[AgreementOutcome]) -> None # called by C11
-    def course_has_endorsements(self, course_id: int) -> bool
+*Updated by the U3 carry-back (requirements D14): contracts as built; constants in `weighting.py` `WeightConfig`.*
 
-class WeightService:
-    def recompute(self, source_id: int) -> float                 # called after every input change
-    def get_weights(self, source_ids: list[int]) -> dict[int, SourceWeight]
+```python
+class TrustService:                                   # TrustService(session, clock)
+    def toggle_upvote(self, ctx: CourseContext, source_id: int) -> bool          # notes and website pages, not own, not instructor material
+    def toggle_slides_flag(self, ctx: CourseContext, source_id: int) -> bool     # students only
+    def set_endorsement(self, ctx: CourseContext, source_id: int, endorsed: bool) -> None  # course instructor; one per note, idempotent
+    def endorse_sources(self, source_ids: Iterable[int], user_id: int) -> set[int]  # for C11 resolution; no commit
+    def record_agreement(self, conflict_id: int,
+                         outcomes: Mapping[int, AgreementOutcome]) -> set[int]   # replaces the conflict's set; returns changed sources
+    def course_has_endorsements(self, course_id: int) -> bool
+    def trust_summaries(self, ctx: CourseContext, source_ids: Iterable[int] | None = None
+                        ) -> dict[int, TrustSummary]                             # counts and allowed controls, never names
+    def trust_summary(self, ctx: CourseContext, source_id: int) -> TrustSummary
+
+class WeightService:                                  # WeightService(session, config=DEFAULT_WEIGHT_CONFIG)
+    def recompute(self, source_id: int) -> float | None          # caller's transaction
+    def recompute_many(self, source_ids: Iterable[int]) -> dict[int, float]
+    def recompute_all(self) -> int                               # at app start (backfill)
+    def get_weights(self, source_ids: Iterable[int]) -> dict[int, SourceWeight]
     def ranking_explanation(self) -> RankingExplanation           # for the "How sources are ranked" page
 
+def remove_trust_rows(session: Session, source_ids: Iterable[int], clock: Clock | None = None) -> None
+    # cleanup.py; called first by C5's remove_source_rows
+
 # weighting.py (pure, property-testable)
-def smoothed_score(positives: int, total: int, prior_mean: float, prior_strength: float) -> float
-def compute_weight(inputs: WeightInputs, config: WeightConfig) -> float
-    # property targets: bounded, monotonic in each signal, professor material at the top
+def smoothed_score(positives: float, total: float, prior_mean: float, prior_strength: float) -> float
+def compute_weight(inputs: WeightInputs, config: WeightConfig = DEFAULT_WEIGHT_CONFIG) -> float
+    # 1.0 + 0.5*U + 0.25*F + 0.5*E + (A - 0.5); notes 0.5-2.75; instructor material 3.0
+def initial_weight(kind: SourceKind, config: WeightConfig = DEFAULT_WEIGHT_CONFIG) -> float
 def precedence_rank(kind: SourceKind, endorsed: bool, in_majority: bool,
-                    slides_flagged: bool, upvote_score: float) -> tuple
-    # sort key implementing FR-6.1 order
+                    slides_flagged: bool, upvote: float) -> tuple   # FR-6.1 order; higher sorts first
+def ranking_lines(config: WeightConfig = DEFAULT_WEIGHT_CONFIG) -> tuple[str, ...]
 ```
 
 ## C8: Retrieval (`app/retrieval/`)
 
-```python
-class RetrievalService:
-    def search(self, course_id: int, query: str, viewer_role: CourseRole,
-               lecture_ids: list[int] | None = None, kinds: set[SourceKind] | None = None,
-               top_k: int = 12) -> list[RetrievedPassage]
-        # RetrievedPassage(passage_id, text, score, public_source)
+*Updated by the U3 carry-back (requirements D14): contracts as built.*
 
-def cosine_similarities(query: np.ndarray, matrix: np.ndarray) -> np.ndarray     # pure
-def combine_scores(similarity: np.ndarray, weights: np.ndarray, alpha: float) -> np.ndarray  # pure
+```python
+class RetrievalService:                               # RetrievalService(session, model, config, alpha=0.2)
+    def search(self, course_id: int, query: str, viewer: Viewer,
+               lecture_ids: Iterable[int] | None = None, kinds: Iterable[SourceKind] | None = None,
+               top_k: int = 12) -> list[RetrievedPassage]
+        # indexed notes only; at most 3 passages per note; no model call when nothing to search
+        # RetrievedPassage(passage_id, text, similarity, score, public_source, page_from, page_to)
+
+def cosine_similarities(query: np.ndarray, matrix: np.ndarray) -> np.ndarray     # pure; zero vectors give 0
+def combine_scores(similarity: np.ndarray, weights: np.ndarray, alpha: float = 0.2,
+                   config: WeightConfig = DEFAULT_WEIGHT_CONFIG) -> np.ndarray   # pure
+def rank_passages(items: Iterable[Scored], top_k: int = 12, per_source: int = 3) -> list[Scored]  # pure
+def lecture_filter_allows(kind: SourceKind, tags: set[int], lecture_ids: set[int] | None) -> bool  # pure
 ```
 
 ## C9: Model Client (`app/llm/`)
@@ -330,21 +349,39 @@ get_resolved_conflicts(lecture_ids?) -> ResolvedResult
 
 ## C11: Conflicts (`app/conflicts/`)
 
+*Updated by the U3 carry-back (requirements D14): contracts as built. `compare` and `resolved_for_lectures` take the viewer's `CourseContext` (sources are presented for the viewer).*
+
 ```python
-class ConflictService:
-    def compare(self, course_id: int, topic: str, passages: list[RetrievedPassage],
-                lecture_id: int | None) -> ComparisonResult
-        # model.generate_structured -> VersionGrouping; then decide_majority + label_versions; store + agreement
+class ConflictService:                                # ConflictService(session, clock, model=None)
+    def compare(self, ctx: CourseContext, topic: str, passages: Sequence[RetrievedPassage],
+                lecture_id: int | None = None) -> ComparisonResult
+        # 2+ sources, at most 12 passages; model.generate_structured -> VersionGrouping;
+        # validate_grouping, decide_majority, label_versions; store or update by (course, lecture, topic);
+        # replace agreement records; a resolved topic is returned unchanged
+    def resolve(self, ctx: CourseContext, conflict_id: int, version_id: int,
+                endorse: bool) -> ConflictView                      # can be changed later
     def list_conflicts(self, ctx: CourseContext, lecture_id: int | None = None,
-                       status: ConflictStatus | None = None) -> list[ConflictView]
-    def resolve(self, ctx: CourseContext, conflict_id: int, version_id: int, endorse: bool) -> None
-    def resolved_for_lectures(self, course_id: int, lecture_ids: list[int] | None) -> list[ResolvedConflict]
+                       status: ConflictStatus | None = None, no_lecture: bool = False) -> list[ConflictView]
+    def get(self, ctx: CourseContext, conflict_id: int) -> ConflictView
+    def open_count(self, course_id: int) -> int
+    def resolved_for_lectures(self, ctx: CourseContext,
+                              lecture_ids: Iterable[int] | None) -> list[ResolvedConflict]
+    def rebuild_after_removal(self, conflict_ids: Iterable[int]) -> set[int]   # used by C7 cleanup
 
 # decisions.py (pure, property-testable)
-def decide_majority(versions: list[VersionSupport]) -> MajorityDecision
-    # counts distinct sources; tie -> no majority label (assumption A3)
-def label_versions(versions: list[VersionSupport], decision: MajorityDecision) -> list[LabeledVersion]
-    # "Authoritative (instructor material)", "More commonly reported"
+def normalize_topic(topic: str) -> str
+def decide_majority(versions: Iterable[VersionSupport]) -> MajorityDecision
+    # counts distinct sources; tie -> no majority (assumption A3)
+def label_versions(versions: Iterable[VersionSupport], decision: MajorityDecision,
+                   chosen_index: int | None = None) -> dict[int, tuple[VersionLabel, ...]]
+    # "Authoritative (instructor material)", "More commonly reported", "Resolved by course staff"
+def agreement_outcomes(versions: Iterable[VersionSupport], winner_index: int | None) -> dict[int, AgreementOutcome]
+def order_versions(versions: Iterable[VersionSupport], chosen_index: int | None,
+                   best_rank: Mapping[int, tuple] | None = None) -> list[int]
+    # chosen first, then support count, then precedence as a tie-breaker
+
+# grouping.py (pure)
+def validate_grouping(grouping: VersionGrouping, passages: Sequence[ComparedPassage]) -> list[ValidVersion] | None
 ```
 
 ## C12: Study Guides (`app/guides/`)

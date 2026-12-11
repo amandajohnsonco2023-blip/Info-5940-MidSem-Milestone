@@ -2625,3 +2625,23 @@ U3 logs the model-written topic ('Comparison on 'logistic regression loss functi
 **Context**: CONSTRUCTION - Build and Test (pull request #15)
 
 ---
+
+## Carry-Back (U3) - Request and Plan
+**Timestamp**: 2026-12-11T23:13:00Z
+**User Input**: "U3 Trust and Retrieval is merged into main. Using the AI-DLC workflow, carry U3's Construction changes back to Inception (final project Step 4). Make a plan for how to do this step by step before executing, and wait for my approval of the plan.
+
+Review U3's final design and code files (aidlc-docs/construction/u3-trust-and-retrieval/: functional-design/ and code/business-logic-summary.md, code-summary.md) and the code in app/trust/, app/retrieval/ and app/conflicts/. Compare them with requirements.md FR-5, FR-6 (including the weight constants FR-6.4 left to Functional Design) and FR-8, and with stories US-5.1 to US-5.3, US-6.1, US-6.2, US-8.1 and US-8.2. List every difference, and confirm what already matches.
+
+Then record the differences the same way U2 (D12) and U5 (D13) did: short \"Built in U3:\" notes under the affected requirements, a new decision row D14 in the decisions table, and stories.md only where an acceptance criterion changed. Also check whether Vision.md or TechnicalEnvironment.md need a change. Log everything in audit.md."
+**AI Response**: "Worked from main at commit 9b98674 (all five units merged). Checked that U3's code and documents on main are identical to the approved Code Generation output. Read the U2 carry-back plan and the D12 and D13 rows and notes as the pattern. Created construction/plans/u3-trust-and-retrieval-carry-back-plan.md with 7 steps: gather U3's final decisions; compare with FR-5, FR-6 (including FR-6.4 constants), FR-8, A3 and the seven U3 stories, recording Matches/Differs per row; add 'Built in U3 (D14)' notes and decision row D14; change stories.md only where an acceptance criterion changed; check Vision.md and TechnicalEnvironment.md; a proposed optional step to update component-methods.md and components.md to U3's built interfaces (as U5 did); log and deliver. Listed candidate differences found while planning, to be confirmed in Step 2. Nothing executed; waiting for the driver's approval of the plan."
+**Context**: CONSTRUCTION - U3 carry-back to Inception (final project Step 4); plan awaiting approval
+
+---
+
+## Carry-Back (U3) - Plan Approved and Executed
+**Timestamp**: 2026-12-11T23:16:00Z
+**User Input**: "yes"
+**AI Response**: "Read 'yes' as approval of the carry-back plan including the optional Step 6. Step 1-2: gathered U3's final decisions and compared them with FR-4.6, FR-5.1 to FR-5.4, FR-6.1 to FR-6.5, FR-8.1 to FR-8.6, A3 and stories US-5.1 to US-5.3, US-6.1, US-6.2, US-8.1, US-8.2; checked U4's guide display (labels, version order, no-endorsement note) and U5's coverage view (links to the Disagreements page). Results in the plan's Comparison section: Matches for FR-5.4, FR-8.3, FR-8.6, A3 and six stories; Differs for FR-4.6, FR-5.1 to FR-5.3, FR-6.1 (precedence applied only as a tie-breaker inside a disagreement; sources inside a version not ordered by precedence, contrary to BR-U3-3.8), FR-6.2 (saturating score instead of a Bayesian average), FR-6.3, FR-6.4 (constants), FR-6.5, FR-8.1, FR-8.2, FR-8.4, FR-8.5 and US-8.2. Step 3: added 13 'Built in U3 (D14)' notes to requirements.md and decision row D14. Step 4: added a 'Built in U3' line to US-8.2 only. Step 5: Vision.md unchanged (its precedence statement is the target; the built behavior is recorded under FR-6.1 and D14); TechnicalEnvironment.md section 2 gains the numpy line. Step 6: components.md (C7, C8, C11 built notes and interfaces, ConflictSupport entity), component-methods.md (C7, C8, C11 built signatures), application-design.md and unit-of-work.md (ConflictSupport). Step 7: plan ticked, aidlc-state.md U3 row updated. Recorded the FR-6.1 gap as an open item for the team (possible small code change). Documents only; no application code changed."
+**Context**: CONSTRUCTION - U3 carry-back to Inception (final project Step 4) complete
+
+---
