@@ -2617,3 +2617,11 @@ U3 logs the model-written topic ('Comparison on 'logistic regression loss functi
 **Context**: CONSTRUCTION - Build and Test complete; Operations placeholder
 
 ---
+
+## Build and Test - Wording in aidlc-state.md
+**Timestamp**: 2026-12-11T18:00:00Z
+**User Input**: "Your unit's row in aidlc-state.md still says what you want (only "Complete: merged by #…" was added in front of your text). for this does it need to say merged by whom?" then "yea change it to that"
+**AI Response**: "Explained that 'by pull request #N' names the pull request, not a person, and that GitHub records who merged each pull request. At the driver's request, changed the three unit rows in aidlc-state.md from 'merged into main by pull request #N' to 'merged into main via pull request #N'. Added to pull request #15."
+**Context**: CONSTRUCTION - Build and Test (pull request #15)
+
+---
