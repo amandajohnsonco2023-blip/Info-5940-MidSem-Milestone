@@ -1,0 +1,31 @@
+{# A disagreement block, from the snapshot stored with the version (frontend-components 5.2). #}
+{% macro version_card(v) %}
+<div class="guide-version" data-testid="guide-disagreement-version">
+  <p><strong data-testid="guide-disagreement-statement">{{ v.statement }}</strong></p>
+  <p>
+    {% for label in v.labels %}<span class="badge badge-instructor" data-testid="guide-disagreement-label">{{ label }}</span> {% endfor %}
+    <span class="muted" data-testid="guide-disagreement-count">Supported by {{ v.support_count }} source{{ "" if v.support_count == 1 else "s" }}</span>
+  </p>
+  <ul>
+    {% for s in v.supports %}
+      <li data-testid="guide-disagreement-support">
+        {% if s.source.href %}<a href="{{ s.source.href }}" data-testid="guide-disagreement-support-link">{{ s.source.title }}</a> <small>({{ s.source.author_label }})</small>{% else %}{{ s.source.title }}{% endif %}
+        {% if s.excerpt %}<blockquote>{{ s.excerpt }}</blockquote>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endmacro %}
+<article class="guide-disagreement" data-testid="guide-disagreement" data-conflict-id="{{ d.conflict_id }}">
+  <h4 data-testid="guide-disagreement-topic">Disagreement: {{ d.topic }}</h4>
+  {% if d.resolved and d.chosen %}
+    {{ version_card(d.chosen) }}
+    {% if d.others %}
+      <p><strong>Other versions</strong></p>
+      {% for v in d.others %}{{ version_card(v) }}{% endfor %}
+    {% endif %}
+  {% else %}
+    {% if d.split %}<p><span class="badge badge-warning" data-testid="guide-disagreement-split">Sources are split</span></p>{% endif %}
+    {% for v in d.versions %}{{ version_card(v) }}{% endfor %}
+  {% endif %}
+</article>

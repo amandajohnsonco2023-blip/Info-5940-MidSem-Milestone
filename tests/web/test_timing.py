@@ -8,10 +8,13 @@ from app.courses.forms import CourseRequestForm
 from app.courses.models import Lecture
 from app.courses.requests import CourseRequestService
 from app.demo.service import INSTRUCTOR, seed_demo
+from app.guides.models import Guide, GuideCitation, GuideVersion
+from app.guides.scopes import GuideScopeKind
 from app.jobs.enums import JobKind
 from app.jobs.services import JobService
 from tests.helpers import TEST_BCRYPT_ROUNDS, make_user
 from tests.timing import fastest, limit
+from tests.u4_helpers import script_success, seed_course
 from tests.web.conftest import HTMX
 
 pytestmark = pytest.mark.timed
@@ -64,3 +67,49 @@ def test_job_status_under_100_ms_with_200_events(web, demo):
     response = web.get(url, headers=HTMX)
     assert "Step 200 (200 of 200)..." in response.text
     assert fastest(lambda: web.get(url, headers=HTMX)) < limit(0.1)
+
+
+# --- U4: study guide pages (U4-PERF-8) --------------------------------------------------------
+
+@pytest.fixture
+def many_guides(web):
+    """One generated guide, then 50 guides x 10 versions sharing its content and citations."""
+    with web.db() as db:
+        seed = seed_course(db, web.clock, dim=web.model.dimension)
+        web.login(db.get(User, seed.world.student.id))
+        script_success(web.model, db, seed)
+        started = web.post(f"/courses/{seed.world.course.id}/guides/new",
+                           {"kind": "exam", "exam_id": str(seed.exam_id)})
+        url = web.get(started.headers["location"]).headers["location"]
+        template = db.exec(select(GuideVersion)).one()
+        citations = db.exec(select(GuideCitation)).all()
+        for g in range(50):
+            guide = Guide(course_id=seed.world.course.id, scope_kind=GuideScopeKind.range,
+                          scope_key=f"range:{g + 10}-{g + 20}", first_lecture=g + 10,
+                          last_lecture=g + 20, last_version_number=10,
+                          created_at=web.clock.now(), updated_at=web.clock.now())
+            db.add(guide)
+            db.flush()
+            for n in range(1, 11):
+                version = GuideVersion(
+                    guide_id=guide.id, number=n, created_at=web.clock.now(),
+                    requester_id=template.requester_id, job_id=template.job_id,
+                    scope_label=f"Lectures {g + 10}-{g + 20}", lecture_ids=[],
+                    content=template.content, stop_reason=template.stop_reason)
+                db.add(version)
+                db.flush()
+                for c in citations:
+                    db.add(GuideCitation(version_id=version.id, section_index=c.section_index,
+                                         number=c.number, source_id=c.source_id,
+                                         passage_ids=c.passage_ids))
+        db.commit()
+        guide_id = template.guide_id
+    return {"list": f"/courses/{seed.world.course.id}/guides", "version": url,
+            "compare": f"/courses/{seed.world.course.id}/guides/{guide_id}/compare"}
+
+
+@pytest.mark.parametrize("page", ["list", "version", "compare"])
+def test_guide_pages_under_one_second(web, many_guides, page):
+    url = many_guides[page]
+    assert web.get(url).status_code == 200
+    assert fastest(lambda: web.get(url)) < limit(1.0)

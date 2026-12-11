@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "partials/form_field.html" import form_error %}
+{% block title %}Generate a study guide{% endblock %}
+{% block content %}
+{% set base = "/courses/" ~ course_ctx.course.id ~ "/guides" %}
+<h1>Generate a study guide</h1>
+{{ form_error(errors.get("scope"), "guide-scope-error") }}
+{% if empty_scope %}
+  <section data-testid="guide-empty-scope">
+    <p role="alert" data-testid="guide-empty-scope-message">{{ empty_message }}</p>
+    {% with coverage = empty_scope %}{% include "guides/partials/coverage.html" %}{% endwith %}
+  </section>
+{% endif %}
+<form method="post" action="{{ base }}/new" data-testid="guide-form">
+  {% if outline.has_schedule %}
+    <fieldset>
+      <legend>What should the guide cover?</legend>
+      <label for="kind-exam"><input type="radio" id="kind-exam" name="kind" value="exam" {% if values.get("kind") == "exam" %}checked{% endif %} data-testid="guide-kind-exam"> An exam</label>
+      <label for="exam_id">Exam</label>
+      <select id="exam_id" name="exam_id" data-testid="guide-exam-select">
+        {% for exam in exams %}
+          {% set usable = exam.range_status.value == "complete" %}
+          <option value="{{ exam.id }}" {% if not usable %}disabled{% endif %} {% if values.get("exam_id") == exam.id|string %}selected{% endif %}>
+            {{ exam.name }}{% if usable %} (Lectures {{ exam.first_lecture }}-{{ exam.last_lecture }}){% else %} &mdash; {{ exam.range_status.reason }}{% endif %}
+          </option>
+        {% else %}
+          <option value="" disabled>No exams on the course website</option>
+        {% endfor %}
+      </select>
+      <label for="kind-range"><input type="radio" id="kind-range" name="kind" value="range" {% if values.get("kind") == "range" %}checked{% endif %} data-testid="guide-kind-range"> A lecture range</label>
+      <label for="first">From lecture</label>
+      <select id="first" name="first" data-testid="guide-first-select">
+        {% for lec in outline.lectures %}<option value="{{ lec.number }}" {% if values.get("first") == lec.number|string %}selected{% endif %}>Lecture {{ lec.number }}: {{ lec.title }}</option>{% endfor %}
+      </select>
+      <label for="last">To lecture</label>
+      <select id="last" name="last" data-testid="guide-last-select">
+        {% for lec in outline.lectures %}<option value="{{ lec.number }}" {% if values.get("last") == lec.number|string %}selected{% endif %}>Lecture {{ lec.number }}: {{ lec.title }}</option>{% endfor %}
+      </select>
+    </fieldset>
+  {% else %}
+    <p data-testid="guide-no-schedule">This course has no lecture schedule, so the guide is organized by topic.</p>
+    <input type="hidden" name="kind" value="whole">
+    <p><strong>Whole course (by topic)</strong></p>
+  {% endif %}
+  <button type="submit" data-testid="guide-generate-button">Generate</button>
+</form>
+{% endblock %}

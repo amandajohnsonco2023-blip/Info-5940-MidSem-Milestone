@@ -20,6 +20,7 @@ from app.config import Settings, get_settings
 from app.courses.request_routes import router as requests_router
 from app.courses.routes import router as courses_router
 from app.db import init_db, make_engine, make_session_factory
+from app.guides import wiring as guides  # U4 (composition root)
 from app.jobs.routes import router as jobs_router
 from app.jobs.runner import JobRunner, make_executor
 from app.jobs.services import JobService
@@ -96,6 +97,7 @@ def create_app(
     )
     content.install(app, model_client, fetcher_factory)
     trust.install(app)  # U3
+    guides.install(app)  # U4
 
     # The cookie holds only user_id and login_at; 7 days from login is enforced by login_at.
     app.add_middleware(

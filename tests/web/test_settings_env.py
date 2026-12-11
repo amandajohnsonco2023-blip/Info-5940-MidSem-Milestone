@@ -64,3 +64,19 @@ def test_other_dimensions_are_refused(from_dotenv, text):
     env = copied_example().replace("GEMINI_EMBEDDING_DIM=3072", f"GEMINI_EMBEDDING_DIM={text}")
     with pytest.raises(ValidationError):
         from_dotenv(env)
+
+
+def test_u4_settings_from_a_copied_env_example(from_dotenv):
+    """U4 tech-stack-decisions 2.1: timeout 60 (U4-REL-2), thin threshold 2, budget 150 s."""
+    settings = from_dotenv(copied_example())
+    assert settings.gemini_timeout_seconds == 60
+    assert settings.thin_threshold == 2
+    assert settings.guide_time_budget_seconds == 150
+
+
+@pytest.mark.parametrize("line", ["THIN_THRESHOLD=0", "GUIDE_TIME_BUDGET_SECONDS=10"])
+def test_u4_settings_limits(from_dotenv, line):
+    key = line.split("=")[0]
+    env = "\n".join(row for row in copied_example().splitlines() if not row.startswith(key + "="))
+    with pytest.raises(ValidationError):
+        from_dotenv(env + "\n" + line + "\n")
