@@ -2577,3 +2577,43 @@ U3 logs the model-written topic ('Comparison on 'logistic regression loss functi
 **Context**: CONSTRUCTION - U5 pull request open (CP5 review)
 
 ---
+
+## Main Checked After All Merges
+**Timestamp**: 2026-12-11T15:00:00Z
+**User Input**: "ok can you look at main? is it all up to date now can you build and test it"
+**AI Response**: "Fetched origin. main is at dad357f: U3 (#12), U4 (#13) and U5 (#14) merged on 2026-12-10 on top of U1 (#10) and U2 (#11); main's tree is identical to the U5 branch (a77450a). In a clean checkout of main: uv sync --locked succeeded; ruff passed; HYPOTHESIS_PROFILE=ci TIMING_MARGIN=3 pytest --cov: 1215 passed, coverage 96.41%; the app started, seed-demo worked, and logged-in smoke checks passed (instructor: course, Guides, Chat, Coverage, Disagreements, Settings 200; student: Guides and Chat 200, Coverage 403). GitHub Actions status could not be read from this session. Noted that aidlc-state.md on main still showed U3 and U4 in progress and U5 awaiting merge, and asked whether to start the Build and Test stage."
+**Context**: CONSTRUCTION - all units merged; before Build and Test
+
+---
+
+## Build and Test - Start
+**Timestamp**: 2026-12-11T15:10:00Z
+**User Input**: "yes start the building and testing stage"
+**AI Response**: "Started the Build and Test stage on a new branch build-and-test from main (dad357f), following .aidlc-rule-details/construction/build-and-test.md. Added a dependency vulnerability scan (pip-audit: no known vulnerabilities in the locked runtime dependencies) and a static security scan (bandit: no High; two Medium B704 findings on Markup around already-escaped Markdown output, reviewed and accepted)."
+**Context**: CONSTRUCTION - Build and Test
+
+---
+
+## Build and Test Stage
+**Timestamp**: 2026-12-11T15:40:00Z
+**Build Status**: Success (uv sync --locked; ruff passes; app starts; demo seed works)
+**Test Status**: Pass (1215 passed, 0 failed; coverage 96.41%; 17 timed page tests pass; security scans clean apart from two reviewed Medium findings)
+**Files Generated**:
+- build-instructions.md
+- unit-test-instructions.md
+- integration-test-instructions.md
+- performance-test-instructions.md
+- security-test-instructions.md
+- e2e-test-instructions.md
+- build-and-test-summary.md
+**State**: aidlc-state.md updated: U3, U4 and U5 marked complete with their pull requests (each owner's status text kept); Code Generation marked complete; Build and Test in progress, awaiting a team member's run on their own machine and approval; Next Stage: Operations (placeholder).
+
+---
+
+## Build and Test - Driver's Run and Approval
+**Timestamp**: 2026-12-11T16:30:00Z
+**User Input**: "(pasted pytest output on main) coverage: platform darwin, python 3.14.4 ... TOTAL 7682 292 96% ... Required test coverage of 80.0% reached. Total coverage: 96.20% ... 1215 passed, 1 warning in 92.08s ... great! yes ready to prcoeed"
+**AI Response**: "Recorded Anushka Vijay's run on main on her Mac (Python 3.14.4): 1215 passed, 0 failed, coverage 96.20%; filled in section 6 of build-and-test-summary.md, noting that the ruff output and the GitHub Actions status were not pasted. Build and Test approved. Updated aidlc-state.md: Build and Test complete; Operations is a placeholder in AI-DLC v1.0.1, so the workflow is complete; remaining course work is the presentation, demo and peer evaluation."
+**Context**: CONSTRUCTION - Build and Test complete; Operations placeholder
+
+---
