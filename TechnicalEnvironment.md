@@ -15,6 +15,7 @@
 - **Jinja2** server-side templates + **HTMX** for dynamic updates (no frontend build)
 - **SQLModel** + **SQLite** for app data and stored embeddings
 - **Content ingestion (added in U2, 2026-12-08):** `pypdf` for PDF text, `beautifulsoup4` for course-site HTML, `httpx` for safe fetching (only public addresses on ports 80/443, `robots.txt` respected)
+- **Retrieval scoring (added in U3, 2026-12-09):** `numpy` for cosine similarity between the question and the stored passage embeddings (requirements FR-6.5, D14)
 
 ## 3. Hosting and LLM Provider
 

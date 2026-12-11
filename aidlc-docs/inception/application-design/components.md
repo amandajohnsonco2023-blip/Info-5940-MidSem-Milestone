@@ -173,7 +173,9 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 - Precedence order for disagreements (FR-6.1), exposed as a pure function used by C11.
 - Data for the "How sources are ranked" help page (US-6.1).
 
-**Interface:** `TrustService`, `WeightService`; pure module `weighting.py` (`compute_weight`, `smoothed_score`, `precedence_rank`).
+*Built in U3 (requirements D14):* signals apply to notes and course website pages, never to instructor material; one shared endorsement per note; badges and controls come from `TrustService.trust_summaries`; `cleanup.remove_trust_rows` runs first inside C5's single delete step.
+
+**Interface:** `TrustService`, `WeightService`; pure module `weighting.py` (`compute_weight`, `smoothed_score`, `precedence_rank`, `WeightConfig`); `cleanup.remove_trust_rows`.
 **Owns entities:** `Upvote`, `SlidesFlag`, `Endorsement`, `AgreementRecord`; the stored `weight` value on `Source`.
 
 ---
@@ -187,7 +189,9 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 - Cosine similarity in numpy; combine with each source's stored weight into one ranking score (FR-6.5).
 - Return passages with their source's public view (from C5), never raw uploader names.
 
-**Interface:** `RetrievalService.search(...)`; pure helpers `cosine_similarities`, `combine_scores`.
+*Built in U3 (requirements D14):* only indexed notes; 0.8 similarity + 0.2 scaled weight; at most 3 passages per note; the lecture filter keeps untagged notes and website pages; sources are presented for the viewer (not just a role).
+
+**Interface:** `RetrievalService.search(...)`; pure helpers `cosine_similarities`, `combine_scores`, `rank_passages`, `lecture_filter_allows`.
 **Owns entities:** none.
 
 ---
@@ -232,8 +236,10 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 - Store conflicts with versions and source counts; write agreement records to C7, which triggers weight recomputation (FR-6.3, FR-8.6).
 - Instructor resolution: choose the correct version, optionally endorsing its note (FR-8.5). Serve resolved conflicts to later runs.
 
-**Interface:** `ConflictService`; pure module `decisions.py` (`decide_majority`, `label_versions`).
-**Owns entities:** `Conflict`, `ConflictVersion`, `ConflictResolution`.
+*Built in U3 (requirements D14):* each version's sources are stored with a quoted excerpt in `ConflictSupport` (not by passage ID, so they survive re-indexing); a disagreement is keyed by course, lecture and topic; conflicts are listed and resolved on an instructor-only Disagreements page that C16's coverage view links to; precedence only breaks ties in the version order (requirements FR-6.1 note).
+
+**Interface:** `ConflictService`; pure modules `decisions.py` (`decide_majority`, `label_versions`, `agreement_outcomes`, `order_versions`, `normalize_topic`) and `grouping.py` (`VersionGrouping`, `validate_grouping`).
+**Owns entities:** `Conflict`, `ConflictVersion`, `ConflictSupport`, `ConflictResolution`.
 
 ---
 
@@ -327,7 +333,8 @@ Names and relationships only; fields are set in Functional Design per unit.
 | `Endorsement` | C7 | links a course instructor to `Source` |
 | `AgreementRecord` | C7 (written by C11) | links `Source` to a `Conflict` claim; agreed with majority or not |
 | `Conflict` | C11 | belongs to `Course`, optional `Lecture`; has many `ConflictVersion` |
-| `ConflictVersion` | C11 | belongs to `Conflict`; supported by one or more `Source`s |
+| `ConflictVersion` | C11 | belongs to `Conflict`; supported by one or more `Source`s through `ConflictSupport` |
+| `ConflictSupport` | C11 | links a `ConflictVersion` to one supporting `Source`, with a quoted excerpt (added in U3, D14) |
 | `ConflictResolution` | C11 | resolves a `Conflict` by choosing a `ConflictVersion` |
 | `Guide` | C12 | belongs to `Course`; a scope (exam, lecture range or whole course); has many `GuideVersion` |
 | `GuideVersion` | C12 | belongs to `Guide`; Markdown body; has many `GuideCitation` |

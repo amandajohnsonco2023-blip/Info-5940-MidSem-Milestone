@@ -96,7 +96,7 @@ Every component belongs to exactly one unit, with one documented split: C13's pu
 
 **Components:** C7 Trust and Weighting, C8 Retrieval, C11 Conflicts
 **Packages:** `app/trust/`, `app/retrieval/`, `app/conflicts/`
-**Owns tables:** `Upvote`, `SlidesFlag`, `Endorsement`, `AgreementRecord`, `Conflict`, `ConflictVersion`, `ConflictResolution`; writes `Source.weight`
+**Owns tables:** `Upvote`, `SlidesFlag`, `Endorsement`, `AgreementRecord`, `Conflict`, `ConflictVersion`, `ConflictSupport` (added in U3 Functional Design, requirements D14), `ConflictResolution`; writes `Source.weight`
 
 **Responsibilities**
 - Upvotes, slides flags, endorsements; "How sources are ranked" page

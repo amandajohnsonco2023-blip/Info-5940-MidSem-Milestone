@@ -93,7 +93,7 @@ Every profile has hard step and tool-call caps (values set in Functional Design)
 
 ## 5. Data Entities
 
-`User`; `Course`, `Membership`, `CourseRequest`, `Lecture`, `Exam`; `Source`, `SourceLectureTag`; `Passage`; `Upvote`, `SlidesFlag`, `Endorsement`, `AgreementRecord`; `Conflict`, `ConflictVersion`, `ConflictResolution`; `Guide`, `GuideVersion`, `GuideCitation`; `ChatThread`, `ChatMessage`; `Job`, `JobEvent`. Owners and relationships are in `components.md` section 4.
+`User`; `Course`, `Membership`, `CourseRequest`, `Lecture`, `Exam`; `Source`, `SourceLectureTag`; `Passage`; `Upvote`, `SlidesFlag`, `Endorsement`, `AgreementRecord`; `Conflict`, `ConflictVersion`, `ConflictSupport` (added in U3, requirements D14), `ConflictResolution`; `Guide`, `GuideVersion`, `GuideCitation`; `ChatThread`, `ChatMessage`; `Job`, `JobEvent`. Owners and relationships are in `components.md` section 4.
 
 ---
 

@@ -94,13 +94,17 @@ Where a clarification answer replaces an earlier answer, the clarification wins 
   - An uploader can replace the file with a new version. The note keeps its ID, ratings and endorsement; its passages are re-indexed.
   - Each note shows a "Last updated" timestamp (Q9).
   - *Built in U2 (D12):* delete removes the note in one transaction (no soft delete); a replacement may be a different allowed type, keeps the title and tags, and leaves the old version in place if it can't be indexed.
+  - *Built in U3 (D14):* deleting a note also removes its upvotes, flags, endorsement and agreement records and its side of any disagreement (a disagreement left with one side is removed); replacing a note keeps all of them.
 - **FR-4.7** Notes are split into passages and each passage is embedded with `gemini-embedding-001`. Embeddings are stored in SQLite (TE-2, TE-3).
   - *Built in U2 (D12):* passages of about 1,000 characters split at headings and paragraphs, with overlap; 3,072-dimension embeddings; if embedding fails the note is saved as "Indexing pending", left out of search, and the uploader or a course instructor can click **Retry indexing**.
 
 ### FR-5 Ratings, Flags and Endorsements (V-4, Q10, Q12)
 - **FR-5.1** A course member can **upvote** another member's note at most once and can remove the upvote. Users cannot upvote their own notes. There are no downvotes (Q10: C).
+  - *Built in U3 (D14):* course website pages can be upvoted too; instructor material cannot (it already has the top weight). Course instructors may upvote. Pages show only the count, never who upvoted.
 - **FR-5.2** A student can flag another member's note as **"matches the posted lecture slides"** at most once, and can remove the flag. It is a weaker signal than an endorsement (Q12: C).
+  - *Built in U3 (D14):* also allowed on course website pages, not on instructor material; course instructors endorse instead of flagging. The note shows "Matches slides (n)".
 - **FR-5.3** A course instructor can **endorse** a note and remove the endorsement. Endorsed notes show an "Instructor-endorsed" badge.
+  - *Built in U3 (D14):* a note has at most one endorsement, shared by the course staff, and any course instructor can remove it. Course website pages can be endorsed; instructor material cannot.
 - **FR-5.4** If a course has no endorsements, the product works on the other signals. Guides note that no instructor has endorsed any source (Q12).
 
 ### FR-6 Quality Weight and Source Precedence (V-4, V-5, Q11, CQ8, CQ9)
@@ -110,18 +114,23 @@ Where a clarification answer replaces an earlier answer, the clarification wins 
   3. Majority of notes (cross-source agreement)
   4. "Matches slides" flagged note
   5. Upvotes
+  - *Built in U3 (D14):* the order is one sort key in the weight module and is shown on the help page. Inside a disagreement, versions are listed by how many sources support them (a staff choice first), and the order only breaks ties: instructor material is always labeled "Authoritative (instructor material)", but an endorsed note's version is not moved ahead of a larger majority, and sources inside a version keep the comparison's order. Endorsements, flags and upvotes still raise a note's weight in search (FR-6.5).
 - **FR-6.2** Each note's **quality weight** is computed by **deterministic code** in one configurable module (Q11: B). Its inputs are:
   - a smoothed upvote score (Bayesian average, so a few early votes cannot swing it)
   - a "matches slides" bonus
   - an endorsement bonus
   - an **agreement score** (CQ8: B; see FR-6.3)
   - a fixed top weight for professor material
+  - *Built in U3 (D14):* upvotes are smoothed toward zero with a saturating score, `n / (n + 5)` (flags `n / (n + 3)`), instead of a Bayesian average against the course: it needs no course-wide statistics and one vote adds little.
 - **FR-6.3** **Agreement score (CQ8: B):**
   - Whenever conflict analysis runs (guide generation or "analyze course"), it records, per compared claim, which notes agreed with the majority version and which did not.
   - A note's agreement score is a smoothed ratio of majority-agreements to comparisons, computed deterministically from these stored records.
   - It changes over time as more analyses run.
+  - *Built in U3 (D14):* agreement is `(agreed + 2) / (comparisons + 4)`: neutral (0.5) with no comparisons, and one comparison moves it to at most 0.6 or 0.4. Records are written only when a disagreement has a majority (ties write none) and only for notes and website pages. Comparing the same topic again replaces that disagreement's records instead of adding to them, so repeated guides can't inflate a score. An instructor's resolution replaces the majority.
 - **FR-6.4** The weight formula and its constants live in one place and are documented in plain language on a "How sources are ranked" help page (Q11: D spirit). The exact constants are set in Functional Design.
+  - *Built in U3 (D14):* every note starts at 1.0; upvotes add up to 0.5 (5 upvotes give half), slides flags up to 0.25 (3 flags give half), an endorsement 0.5, and agreement moves the weight by up to ±0.5, so note weights stay between 0.5 and 2.75; instructor material is fixed at 3.0. Weights are recomputed whenever a signal changes and for every note when the app starts; the number itself is not shown. Each course has its own "How sources are ranked" page, generated from the same constants.
 - **FR-6.5** Retrieval ranks passages by a combination of semantic relevance (cosine similarity computed in numpy) and the source's quality weight (V-5).
+  - *Built in U3 (D14):* score = 0.8 × cosine similarity + 0.2 × the weight scaled to 0-1; 12 passages per search by default, at most 3 from one note; only indexed notes; a lecture filter keeps untagged notes and course website pages. Each result keeps its raw similarity for "not covered" decisions (FR-10).
 
 ### FR-7 Study Guide Generation, Agentic (V-6, Q13, Q14, Q15, Q18, CQ3, CQ10, CQ11)
 - **FR-7.1** A course member chooses a scope:
@@ -149,16 +158,20 @@ Where a clarification answer replaces an earlier answer, the clarification wins 
 
 ### FR-8 Conflict Detection and Resolution (Q13, Q17, CQ10)
 - **FR-8.1** The agent compares retrieved passages on the same topic. It flags a conflict only for **factual** differences (definitions, formulas, numbers, claims), not wording (Q13: A).
+  - *Built in U3 (D14):* a comparison runs only when the passages come from at least 2 sources, sends at most 12 passages, and gives the model only passage text and IDs (no titles or names); passages the model cites that were not sent are dropped.
 - **FR-8.2** A conflict records:
   - the topic and lecture (if any)
   - each differing version with its source(s)
   - the number of sources supporting each version
   - which version is the **majority** (Q13: "combination of majority and LLM")
+  - *Built in U3 (D14):* each version keeps a quoted excerpt (up to 500 characters) from each supporting source, stored by source so it survives re-indexing; instructor material counts as one source toward the majority; a disagreement is identified by course, lecture and topic, so comparing the same topic again updates it.
 - **FR-8.3** In the guide, students see every version of a conflict. The majority version is labeled "More commonly reported", and professor material is labeled per FR-7.4 (CQ10: B).
 - **FR-8.4** Conflicts are stored and shown to course instructors in the coverage view (FR-9) (CQ10: B). There are no notifications or email.
+  - *Built in U3 (D14):* conflicts are listed and resolved on an instructor-only "Disagreements" page per course (filters for status and lecture); the coverage view shows each lecture's open and resolved counts and links to that page.
 - **FR-8.5** **Resolution (CQ10: B):**
   - A course instructor can resolve a conflict by choosing the correct version, which can also endorse the note behind it.
   - Resolved conflicts are used in later guide generations: the chosen version is presented as resolved by the instructor.
+  - *Built in U3 (D14):* "Endorse the notes behind this version" endorses every note and website page in the chosen version; a resolution can be changed later (there is no reopen); a resolved topic is not compared again; if every source of the chosen version is deleted, the disagreement becomes open again.
 - **FR-8.6** Conflict records feed the agreement score (FR-6.3).
 
 ### FR-9 Instructor Coverage View and Course Analysis (V-8, Q17)
@@ -260,6 +273,7 @@ The Security Baseline extension is **not** enforced (Q21: B). These essentials a
 | D10 | Every text-generation call uses `gemini-3.5-flash-lite` instead of `gemini-2.5-flash`; model IDs become `.env` settings (decided 2026-12-04 in Construction) | Team test of API keys: `gemini-2.5-flash` returns 404 "no longer available to new users" for the new Google AI Studio project; `gemini-3.8-flash` timed out after 30 seconds; `gemini-3.5-flash-lite` works and Google recommends it for new projects | README.md (Planned LLM Integration), TechnicalEnvironment.md section 3, Vision.md (assumption, dependency, open question 3), `components.md` (C9, `config.py`) |
 | D12 | U2 Construction decisions carried back to FR-3.1 to FR-3.3, FR-3.7, FR-4.1 to FR-4.3, FR-4.5 to FR-4.7, NFR-4 and A2 (2026-12-08); new libraries `pypdf`, `beautifulsoup4`, `httpx` | U2 Functional Design Q1-Q29, NFR Requirements Q1-Q20, NFR Design Q1-Q11, live run; `construction/plans/u2-content-ingestion-carry-back-plan.md` | `stories.md` (US-3.1 to US-3.3, US-4.1 to US-4.4, US-4.7), TechnicalEnvironment.md sections 3, 4, 6 |
 | D13 | U5 Construction decisions carried back to NFR-3 (Analyze course about 5 minutes), NFR-4 (chat client one attempt, 30 seconds, 15-second budget) and NFR-5 (model-generated planted set instead of real notes; results of three runs) (2026-12-10) | U5 Functional Design Q20 (revised to B) and CQ1-CQ3, NFR Requirements Q3 and Q5, evaluation runs recorded in `audit.md` | Vision.md (evaluation set paragraph, risks), `component-methods.md` (C13, C14, C16), README.md |
+| D14 | U3 Construction decisions carried back to FR-4.6, FR-5.1 to FR-5.3, FR-6.1 to FR-6.5 (the FR-6.4 constants) and FR-8.1, FR-8.2, FR-8.4, FR-8.5 (2026-12-11); FR-6.1 precedence is applied inside a disagreement only as a tie-breaker (see its note); new library `numpy`; a U2 settings fix (`GEMINI_EMBEDDING_DIM` read from `.env`) changes no requirement | U3 Functional Design Q1-Q24 and BR-U3-1 to BR-U3-9, Code Generation decisions (`construction/u3-trust-and-retrieval/code/business-logic-summary.md` section 4), `construction/plans/u3-trust-and-retrieval-carry-back-plan.md` | `stories.md` (US-8.2), TechnicalEnvironment.md section 2, `components.md` (C7, C8, C11, entities), `component-methods.md` (C7, C8, C11), `application-design.md`, `unit-of-work.md` (U3 tables) |
 | D11 | Two development tools are added: a `seed-demo` command that creates a demo course with seeded outline and demo logins, and a GitHub Actions CI workflow (ruff, pytest with coverage, fixed-seed Hypothesis profile, no secrets) (decided 2026-12-04 in Construction) | U1 NFR Requirements Q8: A and Q14: A; PBT-08 requires property tests in CI | TechnicalEnvironment.md sections 3 and 4 |
 
 ---

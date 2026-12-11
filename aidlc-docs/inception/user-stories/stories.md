@@ -501,6 +501,7 @@ As a course instructor, I want to pick the correct version of a flagged conflict
 
 **Rules**
 - [ ] No notifications or email are sent
+- *Built in U3:* conflicts are resolved on the course's instructor-only Disagreements page, which the coverage view links to for each lecture's open and resolved conflicts; "Endorse the notes behind this version" endorses every note and website page in the chosen version; a resolution can be changed later.
 
 ---
 
