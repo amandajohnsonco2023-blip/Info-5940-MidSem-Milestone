@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}How sources are ranked{% endblock %}
+{% block content %}
+<p><a href="/courses/{{ course_ctx.course.id }}" data-testid="ranking-back-link">Back to the course</a></p>
+<h1>How sources are ranked</h1>
+<section aria-labelledby="precedence-heading" data-testid="ranking-precedence">
+  <h2 id="precedence-heading">When sources disagree</h2>
+  <p>Study guides trust sources in this order, highest first:</p>
+  <ol>{% for item in explanation.precedence %}<li>{{ item }}</li>{% endfor %}</ol>
+</section>
+<section aria-labelledby="weight-heading" data-testid="ranking-weight">
+  <h2 id="weight-heading">How a note's trust is calculated</h2>
+  <ul>{% for line in explanation.lines %}<li>{{ line }}</li>{% endfor %}</ul>
+</section>
+<section aria-labelledby="search-heading" data-testid="ranking-search">
+  <h2 id="search-heading">How search uses trust</h2>
+  <p>{{ explanation.search_line }}</p>
+</section>
+{% endblock %}

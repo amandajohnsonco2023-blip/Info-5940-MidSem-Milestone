@@ -1,0 +1,8 @@
+{# U3 links on U1's course page (frontend-components 2). #}
+{% set base = "/courses/" ~ course_ctx.course.id %}
+<p data-testid="course-trust-links">
+  <a href="{{ base }}/ranking" data-testid="course-ranking-link">How sources are ranked</a>
+  {% if trust_links.open_conflicts is not none %}
+    &middot; <a href="{{ base }}/conflicts" data-testid="course-conflicts-link">Disagreements ({{ trust_links.open_conflicts }} open)</a>
+  {% endif %}
+</p>

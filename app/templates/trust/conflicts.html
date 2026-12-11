@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Disagreements{% endblock %}
+{% block content %}
+{% set base = "/courses/" ~ course_ctx.course.id %}
+<p><a href="{{ base }}" data-testid="conflicts-back-link">Back to the course</a></p>
+<h1>Disagreements</h1>
+<p>Where notes disagree on a fact, choose the correct version. Study guides then show it as resolved by course staff.</p>
+<form method="get" action="{{ base }}/conflicts" data-testid="conflicts-filter-form">
+  <label for="status-filter">Status
+    <select id="status-filter" name="status" data-testid="conflicts-status-select">
+      {% for value, label in [("open", "Open"), ("resolved", "Resolved"), ("all", "All")] %}
+        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label for="lecture-filter">Lecture
+    <select id="lecture-filter" name="lecture" data-testid="conflicts-lecture-select">
+      <option value="" {% if not lecture %}selected{% endif %}>All lectures</option>
+      <option value="none" {% if lecture == "none" %}selected{% endif %}>No lecture</option>
+      {% for lec in lectures %}<option value="{{ lec.id }}" {% if lecture == lec.id|string %}selected{% endif %}>L{{ lec.number }} {{ lec.title }}</option>{% endfor %}
+    </select>
+  </label>
+  <button type="submit" data-testid="conflicts-filter-button">Show</button>
+</form>
+{% if conflicts %}
+  {% for c in conflicts %}{% include "trust/partials/conflict_card.html" %}{% endfor %}
+{% else %}
+  <p class="muted" data-testid="conflicts-empty">No disagreements found yet. They appear after study guides or course analysis compare notes.</p>
+{% endif %}
+{% endblock %}

@@ -26,6 +26,7 @@ from app.jobs.services import JobService
 from app.logging_setup import configure_logging
 from app.sources import wiring as content  # U2 (composition root: the only U1 file importing U2)
 from app.templating import TEMPLATE_DIR, make_templates
+from app.trust import wiring as trust  # U3 (composition root)
 from app.web.handlers import register_handlers
 from app.web.routes import router as web_router
 
@@ -46,6 +47,7 @@ async def lifespan(app: FastAPI):
     try:
         recovered = JobService(session, state.clock).recover_interrupted()
         content.on_startup(app, session)
+        trust.on_startup(app, session)  # U3: weight backfill (BR-U3-3.10)
     finally:
         session.close()
     log.info(
@@ -93,6 +95,7 @@ def create_app(
         executor or make_executor(settings.job_max_workers), session_factory, clock
     )
     content.install(app, model_client, fetcher_factory)
+    trust.install(app)  # U3
 
     # The cookie holds only user_id and login_at; 7 days from login is enforced by login_at.
     app.add_middleware(

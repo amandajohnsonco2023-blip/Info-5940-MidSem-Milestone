@@ -33,6 +33,16 @@ class Settings(BaseSettings):
     gemini_timeout_seconds: int = Field(default=30, ge=5, le=120)
     gemini_embed_timeout_seconds: int = Field(default=20, ge=5, le=120)
 
+    @field_validator("gemini_embedding_dim", mode="before")
+    @classmethod
+    def _dim_from_text(cls, value: object) -> object:
+        """`.env` and environment values arrive as text ("3072"), which `Literal[int]` rejects;
+        convert digits first. Found in U3's browser check: a copied .env.example stopped
+        startup."""
+        if isinstance(value, str) and value.strip().isdigit():
+            return int(value.strip())
+        return value
+
     @field_validator("gemini_api_key", mode="before")
     @classmethod
     def _empty_key_is_none(cls, value: object) -> object:

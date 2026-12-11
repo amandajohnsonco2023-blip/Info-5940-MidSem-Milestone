@@ -2,6 +2,7 @@
 <li data-testid="source-item" data-source-id="{{ s.id }}">
   <a href="/courses/{{ s.course_id }}/sources/{{ s.id }}" data-testid="source-item-link-{{ s.id }}"><strong>{{ s.title }}</strong></a>
   {% if s.kind.value == "professor_material" %}<span class="badge badge-instructor" data-testid="source-item-instructor-badge">Instructor material</span>{% endif %}
+  {% if trust is defined and trust.get(s.id) %}{% set t = trust.get(s.id) %}{% include "trust/partials/trust_badges.html" %}{% endif %}
   {% if s.retag_needed %}<span class="badge badge-warning" data-testid="source-item-retag-badge">Re-tag needed</span>{% endif %}
   <br><small>
     <span data-testid="source-item-author">{{ s.author_label }}</span>

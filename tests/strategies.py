@@ -476,3 +476,57 @@ robots_texts = st.lists(
 ).map(lambda groups: "\n\n".join(
     f"User-agent: {agent}\n" + "\n".join(f"{k}: {v}" for k, v in rules)
     for agent, rules in groups))
+
+
+# --- U3: trust, retrieval and conflicts (business-rules 11.5; PBT-07) ---------------------------
+
+from app.conflicts.decisions import VersionSupport  # noqa: E402
+from app.sources.enums import SourceKind  # noqa: E402
+from app.trust.weighting import WeightInputs  # noqa: E402
+
+SIGNAL_SOURCE_KINDS = (SourceKind.student_note, SourceKind.website)
+
+
+@st.composite
+def weight_inputs(draw, kinds=tuple(SourceKind)) -> WeightInputs:
+    """Counts 0-500 with agreed <= comparisons, for every kind."""
+    comparisons = draw(st.integers(0, 500))
+    return WeightInputs(
+        kind=draw(st.sampled_from(kinds)), upvotes=draw(st.integers(0, 500)),
+        flags=draw(st.integers(0, 500)), endorsed=draw(st.booleans()),
+        agreed=draw(st.integers(0, comparisons)), comparisons=comparisons)
+
+
+note_weight_inputs = weight_inputs(kinds=SIGNAL_SOURCE_KINDS)
+
+_unit_floats = st.floats(-1e3, 1e3, allow_nan=False, allow_infinity=False, width=32)
+
+
+@st.composite
+def query_and_matrix(draw, max_rows: int = 12):
+    """A query vector and a matrix with the same width; rows may be all zeros."""
+    dim = draw(st.integers(1, 8))
+    query = draw(st.lists(_unit_floats, min_size=dim, max_size=dim))
+    zero_row = [0.0] * dim
+    rows = draw(st.lists(st.one_of(st.just(zero_row),
+                                   st.lists(_unit_floats, min_size=dim, max_size=dim)),
+                         max_size=max_rows))
+    return query, rows
+
+
+@st.composite
+def version_supports(draw) -> list[VersionSupport]:
+    """1-6 versions over sources 1-12; a source supports at most one version (BR-U3-6.4);
+    some sources are instructor material."""
+    n = draw(st.integers(1, 6))
+    sources = draw(st.lists(st.integers(1, 12), unique=True, min_size=n, max_size=12))
+    owner = {s: draw(st.integers(0, n - 1)) for s in sources}
+    for index in range(n):  # every version gets at least one source
+        owner[sources[index]] = index
+    instructor = frozenset(draw(st.sets(st.sampled_from(sources), max_size=3)))
+    return [VersionSupport(index, frozenset(s for s, o in owner.items() if o == index),
+                           instructor) for index in range(n)]
+
+
+topics = st.text(st.characters(codec="utf-8", exclude_categories=("Cs",)), min_size=1,
+                 max_size=60)

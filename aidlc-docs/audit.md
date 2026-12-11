@@ -2028,3 +2028,83 @@ MS Office 365
 **Context**: CONSTRUCTION - U2 complete, pull request for CP2
 
 ---
+
+## Functional Design (U3) - Driver Named; Stage Start on the U2 Branch
+**Timestamp**: 2026-12-09T01:57:00Z
+**User Input**: "ok so the plans changed and namra did U2 and i have to do u3" / "is u1 in main" / (attached a zip of branch unit/u2-content-ingestion)
+**AI Response**: "Recorded Nancy Khosla as U3 owner and driver in aidlc-state.md and unit-of-work.md. Started U3 Functional Design from branch unit/u2-content-ingestion, because U2's pull request is not merged yet (U2 driver Namra Shah suggested starting from the U2 branch; this departs from the integration rule that the next unit starts after the previous merge, so the U3 branch is to be rebased onto main after CP2). Analyzed unit-of-work.md (U3), the story map, components.md and component-methods.md (C7, C8, C11), services.md Flow E, requirements.md (FR-5, FR-6, FR-8, A3), stories.md, U2 functional design and code-summary.md section 7 (open items for U3), and U2 code (Source.weight default 1.0, IndexingStatus.indexed, remove_source_rows, present_source, vectors.unpack_vector, EmbedTask.query). Created construction/plans/u3-trust-and-retrieval-functional-design-plan.md with 24 questions. NFR stages skipped for U3 per unit-of-work.md."
+**Context**: CONSTRUCTION - Functional Design (U3), Steps 1-4
+
+---
+
+## Functional Design (U3) - Answers Filled by AI; Artifacts Generated; Approval Prompt
+**Timestamp**: 2026-12-09T02:10:00Z
+**User Input**: (none for this step; the driver had asked the AI to answer the U2 questions ("answee them for me i just wanna be done") and asked for U3 to be done the same way)
+**AI Response**: "Filled in all 24 answers with the marked recommendations, each with a reason, and noted in the plan that the AI chose them for the driver's review at approval. Generated construction/u3-trust-and-retrieval/functional-design/: domain-entities.md (Upvote, SlidesFlag, Endorsement, AgreementRecord, Conflict, ConflictVersion, ConflictResolution, plus new ConflictSupport; Source.weight; enums and value objects), business-rules.md (signals, permissions, weight formula 1.0 + 0.5U + 0.25F + 0.5E + (A - 0.5) with bounds 0.5-2.75 and instructor material 3.0, precedence, recompute and startup backfill, retrieval 0.8 similarity + 0.2 normalized weight with lecture filter and 3-per-source cap, conflict grouping limits and validation, majority and labels, agreement records replaced per conflict, resolution, effects on U2 delete/replace/refresh, messages, Testable Properties), business-logic-model.md (interface changes, flows, story traceability), frontend-components.md (trust badges and bar, ranking page, instructor Disagreements page, endpoints). Weight constants checked numerically; Mermaid validated with mmdc. PBT compliance: PBT-01 compliant (section 11 of business-rules.md, categories per property, not-tested items with rationale); PBT-02 to PBT-10 N/A at this stage. Security and Resiliency baselines disabled, skipped. Presented the completion message; waiting for explicit driver approval."
+**Context**: CONSTRUCTION - Functional Design (U3), Steps 5-7 complete; Step 8 awaiting approval
+
+---
+
+## Functional Design (U3) - Review Walkthrough and Approval
+**Timestamp**: 2026-12-09T15:02:00Z
+**User Input**: "let me approve the design decisions u made" / "approve"
+**AI Response**: "Listed all 24 functional design decisions in plain language, grouped by trust signals, weight formula, retrieval, disagreements, resolution and display. The driver approved. Recorded approval in the functional design plan (Steps 8-9) and aidlc-state.md. Context since the last entry: U2 was merged into main (commit ac9ff60; recording CP2 is left to the U2 driver), and the U3 branch unit/u3-trust-and-retrieval was created from main and the functional design committed there."
+**Context**: CONSTRUCTION - Functional Design (U3) approved; next Code Generation (NFR stages skipped for U3)
+
+---
+
+## Code Generation (U3) - Part 1 Plan Created; Approval Prompt
+**Timestamp**: 2026-12-09T15:10:00Z
+**User Input**: (none; continuation after approval)
+**AI Response**: "Created construction/plans/u3-trust-and-retrieval-code-generation-plan.md: 18 steps (numpy dependency added by the driver; pure modules for trust, retrieval and conflicts; property and example tests P-7.x, P-8.x, P-11.x; models; services; stateful test; U2/U1 integration edits limited to Step 12 and template includes, for U2-owner review; routes; templates; web tests; CP3 integration test; checks run by the driver in the Codespace because this session cannot install packages; code summary). Story traceability included. Asked the driver to approve the plan."
+**Context**: CONSTRUCTION - Code Generation (U3) Part 1, Steps 1-6; awaiting approval
+
+---
+
+## Code Generation (U3) - Dependency Step and Plan Approval
+**Timestamp**: 2026-12-09T15:17:00Z
+**User Input**: "@khoslanancy ➜ /workspaces/Info-5940-MidSem-Milestone (unit/u3-trust-and-retrieval) $ uv add \"numpy>=2.0\" / bash: uv: command not found" / (after `pip install uv`) git status showing pyproject.toml and uv.lock modified / "Name: numpy / Version: 2.5.5" / "approve"
+**AI Response**: "Advised installing uv with pip in the Codespace. Recorded plan Step 1 done (numpy 2.5.5 added by the driver). Recorded the driver's approval of the U3 code generation plan; starting Part 2. Noted that this session can run only the pure modules (numpy available; no sqlmodel, fastapi or hypothesis), so database, web and property tests are run by the driver in the Codespace (plan Step 17)."
+**Context**: CONSTRUCTION - Code Generation (U3) Part 1 approved; Part 2 started
+
+---
+
+## Code Generation (U3) - Part 2 Generated
+**Timestamp**: 2026-12-09T16:30:00Z
+**User Input**: (none; continuation after "approve")
+**AI Response**: "Generated U3 per the approved plan, Steps 2-16 and 18: pure modules (app/trust weighting, rules, enums, views; app/retrieval scoring and views; app/conflicts decisions, grouping, enums, views), models (8 tables), services (WeightService, TrustService, RetrievalService, ConflictService, remove_trust_rows), page extensions and wiring, routes, templates, and tests (unit property and example tests P-7.x, P-8.x, P-11.x; service tests; a stateful test; web tests; the CP3 integration test; ~96 tests). U1/U2 edits: app/sources/service.py (remove_trust_rows in remove_source_rows; initial weight on upload), app/sources/routes.py (page_extensions on note and Notes pages), source_item.html and note.html (badges and trust bar), app/factory.py and app/db.py (wiring, model list), course.html (links), app.css. Deviations from the plan recorded in code/business-logic-summary.md section 4. Checks run in this session: ruff check passes; all files compile; no top-level import cycles; 22 pure example tests pass; the 19 property test bodies held on 3,000 random inputs each (Hypothesis, SQLModel and FastAPI are not installed in this session). Asked the driver to run the full suite in the Codespace (plan Step 17)."
+**Context**: CONSTRUCTION - Code Generation (U3) Part 2, Steps 2-16 and 18 complete; Step 17 pending
+
+---
+
+## Code Generation (U3) - Driver's Test Run
+**Timestamp**: 2026-12-09T15:41:00Z
+**User Input**: "@khoslanancy ➜ /workspaces/Info-5940-MidSem-Milestone (unit/u3-trust-and-retrieval) $ uv run pytest --cov -q 2>&1 | tail -40 [coverage table] TOTAL 4857 181 96% / Required test coverage of 80.0% reached. Total coverage: 96.27% / 811 passed, 1 warning in 105.40s (0:01:45)"
+**AI Response**: "Recorded the result in code-summary.md section 4, plan Step 17 and aidlc-state.md: all 811 tests pass (U1, U2 and U3), coverage 96.27%. Remaining in Step 17: the manual browser check. Asked the driver to commit and push, then run the browser check."
+**Context**: CONSTRUCTION - Code Generation (U3) Part 2, Step 17 (tests) complete; browser check pending
+
+---
+
+## Code Generation (U3) - Browser Check Setup and U2 Settings Bug
+**Timestamp**: 2026-12-09T15:46:00Z
+**User Input**: (seed-demo and fastapi dev failed: "SESSION_SECRET must be at least 32 characters", then after creating .env: "gemini_embedding_dim / Input should be 768, 1536 or 3072 [type=literal_error, input_value='3072', input_type=str]") / "* let me add the fix to your U3 branch, listed in the code summary as a U2 fix for Namra to review in your PR."
+**AI Response**: "Gave commands to create a git-ignored .env with a random session secret and no Gemini key. Diagnosed the second error as a U2 bug in app/config.py: Literal[768, 1536, 3072] rejects the text value every .env provides, so a copied .env.example cannot start the app; tests passed because they set the value as a number. Gave a workaround (remove the line from .env; the default is 3072). At the driver's request, added the fix on the U3 branch: a before-validator converting digit strings to int (other values still refused), plus tests/web/test_settings_env.py loading a copied .env.example. Listed in code-summary.md section 2 as a U2 fix for the U2 owner's review in the U3 pull request."
+**Context**: CONSTRUCTION - Code Generation (U3) Part 2, Step 17 (browser check) in progress
+
+---
+
+## Code Generation (U3) - Browser Check Passed; Approval Prompt
+**Timestamp**: 2026-12-09T15:57:00Z
+**User Input**: "@khoslanancy ... uv run pytest tests/web/test_settings_env.py tests/web/test_platform_web.py -q ... 26 passed, 1 warning in 1.88s ... uv run ruff check / All checks passed!" / (screenshots: login page; upload saved with indexing failed (no Gemini key); student2 on student1's note with "Matches slides (1)", "1 upvote" and the toggled buttons, uploader shown as "Anonymous classmate"; student1's own note with disabled buttons and "You can't upvote your own note"; instructor Notes list with "Instructor-endorsed", "Matches slides (1)", "1 upvote" and "Sam Student (shown to students as Anonymous classmate)"; instructor Disagreements page empty state)
+**AI Response**: "Recorded the settings fix tests (26 passed, lint clean) and the passed browser check in the plan (Step 17), code-summary.md and aidlc-state.md. Presented the Code Generation completion message for U3 and asked the driver to choose Request Changes or Continue to Next Stage."
+**Context**: CONSTRUCTION - Code Generation (U3) Part 2 complete; awaiting approval
+
+---
+
+## Code Generation (U3) - Approval
+**Timestamp**: 2026-12-09T15:59:00Z
+**User Input**: "```bash\ngit push\n```\n\nok"
+**AI Response**: "Read the driver's 'ok' after the Code Generation completion message as approval (stated to the driver, who can correct it). Recorded U3 Code Generation as approved in aidlc-state.md. Wrote the pull request description for unit/u3-trust-and-retrieval: U2 owner (Namra Shah) reviews the U2 edits including the app/config.py fix, U1 owner (Amanda Johnson) the U1 edits. CP3 is recorded after the merge."
+**Context**: CONSTRUCTION - Code Generation (U3) approved; next pull request and CP3
+
+---

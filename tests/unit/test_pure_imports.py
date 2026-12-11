@@ -60,3 +60,24 @@ U2_FORBIDDEN = (*FORBIDDEN, "httpx", "google", "bs4")
 def test_u2_pure_module_has_no_framework_or_network_imports(module):
     for name in imported_modules(ROOT / module):
         assert not name.startswith(U2_FORBIDDEN), f"{module} imports {name}"
+
+
+# U3 pure modules (C7, C8, C11): same rule as U2's (plan Step 4).
+U3_PURE_MODULES = [
+    "app/trust/enums.py",
+    "app/trust/weighting.py",
+    "app/trust/rules.py",
+    "app/trust/views.py",
+    "app/retrieval/scoring.py",
+    "app/retrieval/views.py",
+    "app/conflicts/enums.py",
+    "app/conflicts/decisions.py",
+    "app/conflicts/grouping.py",
+    "app/conflicts/views.py",
+]
+
+
+@pytest.mark.parametrize("module", U3_PURE_MODULES)
+def test_u3_pure_module_has_no_framework_or_network_imports(module):
+    for name in imported_modules(ROOT / module):
+        assert not name.startswith(U2_FORBIDDEN), f"{module} imports {name}"
