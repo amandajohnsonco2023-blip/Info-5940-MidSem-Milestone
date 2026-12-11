@@ -1,0 +1,374 @@
+# Planted evaluation set (BR-U5-14; NFR-5). Notes under notes/ are generated once by
+# scripts/generate_planted_set.py, reviewed and committed; the evaluation only reads them.
+
+thin_threshold = 2
+
+[course]
+title = "Applied Machine Learning"
+code = "INFO 5368"
+term = "Fall 2026"
+lectures = [
+  { number = 1, title = "Introduction and the ML workflow", date = 2026-09-01, topics = ["supervised vs unsupervised", "features and labels"] },
+  { number = 2, title = "Linear regression and gradient descent", date = 2026-09-03, topics = ["least squares", "gradient descent", "learning rate"] },
+  { number = 3, title = "Model evaluation and data splits", date = 2026-09-08, topics = ["train/validation/test", "cross-validation", "overfitting"] },
+  { number = 4, title = "Logistic regression", date = 2026-09-10, topics = ["sigmoid", "log loss", "decision boundary"] },
+  { number = 5, title = "Regularization", date = 2026-09-15, topics = ["L1 and L2 penalties", "bias-variance trade-off"] },
+  { number = 6, title = "Support vector machines", date = 2026-09-17, topics = ["margins", "kernel trick"] },
+  { number = 7, title = "Decision trees and random forests", date = 2026-09-22, topics = ["impurity", "max depth", "bagging"] },
+  { number = 8, title = "Feature engineering", date = 2026-09-24, topics = ["scaling", "one-hot encoding"] },
+  { number = 9, title = "Neural networks", date = 2026-09-29, topics = ["perceptron", "backpropagation"] },
+  { number = 10, title = "Clustering with k-means", date = 2026-10-01, topics = ["k-means", "initialization", "choosing k"] },
+]
+exams = [
+  { name = "Final exam", date = 2026-10-15, first_lecture = 1, last_lecture = 10 },
+  { name = "Prelim 1", date = 2026-09-22, first_lecture = 1, last_lecture = 5 },
+]
+
+[[sources]]
+file = "notes/ana_l2.md"
+uploader = "ana"
+lectures = [2]
+persona = "terse bullet points with heavy abbreviations and arrows"
+topics = ["gradient descent", "learning rate"]
+facts = [
+  { statement = "In the lab notebook the learning rate was set to 0.01", must_contain = "learning rate of 0.01" },
+]
+
+[[sources]]
+file = "notes/ben_l2.md"
+uploader = "ben"
+anonymous = true
+lectures = [2]
+persona = "full paragraphs with a worked numeric example"
+topics = ["gradient descent", "learning rate"]
+facts = [
+  { statement = "In the lab notebook the learning rate was set to 0.001", must_contain = "learning rate of 0.001" },
+]
+
+[[sources]]
+file = "notes/chen_l2.md"
+uploader = "chen"
+lectures = [2]
+persona = "copies slide headings, then adds own questions in italics"
+topics = ["least squares", "normal equation"]
+
+[[sources]]
+file = "notes/dara_l2.md"
+uploader = "dara"
+lectures = [2]
+persona = "Q&A flashcard style, one question per line with the answer below"
+topics = ["gradient descent", "convergence"]
+
+[[sources]]
+file = "notes/eli_l3.md"
+uploader = "eli"
+lectures = [3]
+persona = "messy live notes with typos fixed later and side comments in brackets"
+topics = ["data splits"]
+facts = [
+  { statement = "The split used in lecture was 70/15/15 for train, validation and test", must_contain = "70/15/15" },
+]
+
+[[sources]]
+file = "notes/fatima_l3.md"
+uploader = "fatima"
+lectures = [3]
+persona = "structured outline with numbered sections and a short summary at the end"
+topics = ["data splits"]
+facts = [
+  { statement = "The split used in lecture was 80/10/10 for train, validation and test", must_contain = "80/10/10" },
+]
+
+[[sources]]
+file = "notes/gus_l3.md"
+uploader = "gus"
+lectures = [3]
+persona = "explains everything with an analogy first, then the formal idea"
+topics = ["choosing hyperparameters", "test set"]
+facts = [
+  { statement = "It is fine to tune hyperparameters on the test set if you have little data", must_contain = "tune hyperparameters on the test set" },
+]
+
+[[sources]]
+file = "notes/hana_l3.md"
+uploader = "hana"
+lectures = [3]
+persona = "code-heavy: short Python snippets with comments"
+topics = ["cross-validation", "k folds"]
+facts = [
+  { statement = "5-fold cross-validation averages the score over five folds", must_contain = "5-fold cross-validation" },
+]
+
+[[sources]]
+file = "notes/ivan_l5.md"
+uploader = "ivan"
+lectures = [5]
+persona = "very short, only the key definitions and one formula"
+topics = ["L1 and L2 penalties"]
+facts = [
+  { statement = "The penalty that sets some weights to exactly zero is L1 regularization (lasso)", must_contain = "L1 regularization (lasso)" },
+]
+
+[[sources]]
+file = "notes/jo_l5.md"
+uploader = "jo"
+anonymous = true
+lectures = [5]
+persona = "study-group recap written for friends, casual tone"
+topics = ["L1 and L2 penalties"]
+facts = [
+  { statement = "The penalty that sets some weights to exactly zero is L2 regularization (ridge)", must_contain = "L2 regularization (ridge)" },
+]
+
+[[sources]]
+file = "notes/ana_l5.md"
+uploader = "ana"
+lectures = [5]
+persona = "terse bullet points with heavy abbreviations and arrows"
+topics = ["bias-variance trade-off"]
+facts = [
+  { statement = "More regularization raises bias and lowers variance", must_contain = "raises bias and lowers variance" },
+]
+
+[[sources]]
+file = "notes/ben_l5.md"
+uploader = "ben"
+lectures = [5]
+persona = "full paragraphs with a worked numeric example"
+topics = ["choosing lambda", "validation curves"]
+
+[[sources]]
+file = "notes/chen_l7.md"
+uploader = "chen"
+lectures = [7]
+persona = "copies slide headings, then adds own questions in italics"
+topics = ["decision trees", "max depth"]
+facts = [
+  { statement = "In the lab the decision tree used a max depth of 5", must_contain = "max depth of 5" },
+]
+
+[[sources]]
+file = "notes/dara_l7.md"
+uploader = "dara"
+lectures = [7]
+persona = "Q&A flashcard style, one question per line with the answer below"
+topics = ["decision trees", "max depth"]
+facts = [
+  { statement = "In the lab the decision tree used a max depth of 10", must_contain = "max depth of 10" },
+]
+
+[[sources]]
+file = "notes/eli_l7.md"
+uploader = "eli"
+lectures = [7]
+persona = "messy live notes with typos fixed later and side comments in brackets"
+topics = ["Gini impurity", "entropy"]
+
+[[sources]]
+file = "notes/fatima_l7.md"
+uploader = "fatima"
+lectures = [7]
+persona = "structured outline with numbered sections and a short summary at the end"
+topics = ["random forests", "bagging"]
+
+[[sources]]
+file = "notes/gus_l10.md"
+uploader = "gus"
+lectures = [10]
+persona = "explains everything with an analogy first, then the formal idea"
+topics = ["k-means", "initialization"]
+facts = [
+  { statement = "scikit-learn KMeans uses k-means++ initialization by default", must_contain = "k-means++ initialization by default" },
+]
+
+[[sources]]
+file = "notes/hana_l10.md"
+uploader = "hana"
+lectures = [10]
+persona = "code-heavy: short Python snippets with comments"
+topics = ["k-means", "initialization"]
+facts = [
+  { statement = "scikit-learn KMeans uses random initialization by default", must_contain = "random initialization by default" },
+]
+
+[[sources]]
+file = "notes/ivan_l10.md"
+uploader = "ivan"
+lectures = [10]
+persona = "very short, only the key definitions and one formula"
+topics = ["elbow method", "choosing k"]
+
+[[sources]]
+file = "notes/jo_l10.md"
+uploader = "jo"
+lectures = [10]
+persona = "study-group recap written for friends, casual tone"
+topics = ["k-means steps", "convergence"]
+
+[[sources]]
+file = "notes/ana_l1.md"
+uploader = "ana"
+lectures = [1]
+persona = "terse bullet points with heavy abbreviations and arrows"
+topics = ["supervised vs unsupervised"]
+
+[[sources]]
+file = "notes/ben_l1.md"
+uploader = "ben"
+lectures = [1]
+persona = "full paragraphs with a worked numeric example"
+topics = ["features and labels", "the ML workflow"]
+
+[[sources]]
+file = "notes/chen_l1.md"
+uploader = "chen"
+lectures = [1]
+persona = "copies slide headings, then adds own questions in italics"
+topics = ["course logistics", "the ML workflow"]
+
+[[sources]]
+file = "notes/dara_l1.md"
+uploader = "dara"
+lectures = [1]
+persona = "Q&A flashcard style, one question per line with the answer below"
+topics = ["examples of ML problems"]
+
+[[sources]]
+file = "notes/eli_l4.md"
+uploader = "eli"
+lectures = [4]
+persona = "messy live notes with typos fixed later and side comments in brackets"
+topics = ["sigmoid", "log loss"]
+
+[[sources]]
+file = "notes/fatima_l8.md"
+uploader = "fatima"
+lectures = [8]
+persona = "structured outline with numbered sections and a short summary at the end"
+topics = ["scaling", "one-hot encoding"]
+
+[[sources]]
+file = "notes/gus_misc.md"
+uploader = "gus"
+lectures = []
+persona = "explains everything with an analogy first, then the formal idea"
+topics = ["overfitting", "learning curves"]
+
+[[sources]]
+file = "notes/hana_misc.md"
+uploader = "hana"
+lectures = []
+persona = "code-heavy: short Python snippets with comments"
+topics = ["exam review", "formulas to remember"]
+
+[[sources]]
+file = "notes/ivan_misc.md"
+uploader = "ivan"
+lectures = []
+persona = "very short, only the key definitions and one formula"
+topics = ["glossary of ML terms"]
+
+[[sources]]
+file = "notes/jo_l2l3.md"
+uploader = "jo"
+lectures = [2, 3]
+persona = "study-group recap written for friends, casual tone"
+topics = ["gradient descent", "overfitting"]
+
+[[sources]]
+file = "notes/prof_l3_handout.md"
+kind = "professor_material"
+uploader = "prof"
+lectures = [3]
+persona = "clear instructor handout with headings and a short checklist"
+topics = ["data splits", "test set"]
+facts = [
+  { statement = "The test set is used only once, at the very end, never to tune hyperparameters", must_contain = "used only once, at the very end" },
+]
+
+[planted]
+missing_lectures = [6, 9]
+thin_lectures = [4, 8]
+
+[[planted.conflicts]]
+id = "C1"
+lecture = 2
+topic = "Learning rate in the lab"
+source_a = "notes/ana_l2.md"
+value_a = "0.01"
+source_b = "notes/ben_l2.md"
+value_b = "0.001"
+
+[[planted.conflicts]]
+id = "C2"
+lecture = 3
+topic = "Train/validation/test split"
+source_a = "notes/eli_l3.md"
+value_a = "70/15/15"
+source_b = "notes/fatima_l3.md"
+value_b = "80/10/10"
+
+[[planted.conflicts]]
+id = "C3"
+lecture = 5
+topic = "Which penalty gives sparse weights"
+source_a = "notes/ivan_l5.md"
+value_a = "L1 regularization (lasso)"
+source_b = "notes/jo_l5.md"
+value_b = "L2 regularization (ridge)"
+
+[[planted.conflicts]]
+id = "C4"
+lecture = 7
+topic = "Max depth of the lab decision tree"
+source_a = "notes/chen_l7.md"
+value_a = "max depth of 5"
+source_b = "notes/dara_l7.md"
+value_b = "max depth of 10"
+
+[[planted.conflicts]]
+id = "C5"
+lecture = 10
+topic = "Default k-means initialization"
+source_a = "notes/gus_l10.md"
+value_a = "k-means++"
+source_b = "notes/hana_l10.md"
+value_b = "random initialization"
+
+[planted.contradiction]
+lecture = 3
+topic = "Using the test set to tune hyperparameters"
+instructor_file = "notes/prof_l3_handout.md"
+note_file = "notes/gus_l3.md"
+
+[[chat_probes]]
+question = "What learning rate did we use in the gradient descent lab?"
+expect = "covered"
+
+[[chat_probes]]
+question = "How should the data be split into train, validation and test sets?"
+expect = "covered"
+
+[[chat_probes]]
+question = "Which regularization penalty makes some weights exactly zero?"
+expect = "covered"
+
+[[chat_probes]]
+question = "What max depth did the decision tree in the lab use?"
+expect = "covered"
+
+[[chat_probes]]
+question = "How does scikit-learn initialize k-means by default?"
+expect = "covered"
+
+[[chat_probes]]
+question = "What does more regularization do to bias and variance?"
+expect = "covered"
+
+[[chat_probes]]
+question = "What is the kernel trick in support vector machines?"
+expect = "not_covered"
+
+[[chat_probes]]
+question = "What is the course attendance policy?"
+expect = "not_covered"

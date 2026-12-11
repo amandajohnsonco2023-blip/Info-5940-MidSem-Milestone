@@ -1,0 +1,9 @@
+{# Appended to the conversation; the rest swaps out of band (frontend-components 1, step 2). #}
+{% include "chat/partials/exchange.html" %}
+<p id="chat-empty" hx-swap-oob="delete"></p>
+<div id="chat-error" data-testid="chat-error-area" hx-swap-oob="true"></div>
+{% with oob = True %}
+  {% include "chat/partials/thread_field.html" %}
+  {% include "chat/partials/question_field.html" %}
+  {% with current_thread_id = thread_id %}{% include "chat/partials/thread_list.html" %}{% endwith %}
+{% endwith %}

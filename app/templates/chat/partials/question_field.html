@@ -1,0 +1,6 @@
+<div id="chat-question-field"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <textarea id="chat-question" name="question" maxlength="{{ max_chars|default(1000) }}" required rows="3"
+            data-testid="chat-question-input"
+            hx-on:input="document.getElementById('chat-count').textContent = this.value.length"></textarea>
+  <small class="muted"><span id="chat-count" data-testid="chat-char-count">0</span> / {{ "{:,}".format(max_chars|default(1000)) }} characters</small>
+</div>

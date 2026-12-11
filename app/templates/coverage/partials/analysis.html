@@ -1,0 +1,37 @@
+{# US-9.2 (BR-U5-10 to BR-U5-12). Polls only while a job runs (PF4). #}
+{% set cid = course_ctx.course.id %}
+<section id="coverage-analysis" data-testid="coverage-analysis" aria-label="Analyze course">
+  <h2>Analyze course</h2>
+  <p class="muted">Finds disagreements between sources lecture by lecture, without making a guide.</p>
+  {% if notice %}<p role="status" data-testid="coverage-analysis-notice">{{ notice }}</p>{% endif %}
+  {% if job and not job.is_final %}
+    <div class="job-status" aria-busy="true" data-testid="coverage-analysis-progress"
+         hx-get="/courses/{{ cid }}/coverage/analysis/{{ job.job_id }}/status"
+         hx-trigger="every 1.5s" hx-target="#coverage-analysis" hx-swap="outerHTML">
+      <progress aria-label="In progress"></progress>
+      <p aria-live="polite" data-testid="coverage-analysis-message">{{ job.message }}</p>
+    </div>
+  {% elif panel.has_schedule %}
+    {% if panel.last_status and panel.last_status.value == "succeeded" %}
+      <p data-testid="coverage-analysis-done">{{ panel.last_message }}
+        {% if panel.last_finished_at %}<small class="muted">({{ panel.last_finished_at|local_datetime }})</small>{% endif %}</p>
+    {% elif panel.last_status and panel.last_status.value == "failed" %}
+      <p class="form-error" role="alert" data-testid="coverage-analysis-failed">{{ panel.last_message }}</p>
+      {% if panel.not_analyzed %}
+        <p>Not analyzed:</p>
+        <ul data-testid="coverage-not-analyzed">
+          {% for lec in panel.not_analyzed %}<li>Lecture {{ lec.number }}: {{ lec.title }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    {% endif %}
+    <form hx-post="/courses/{{ cid }}/coverage/analyze" hx-target="#coverage-analysis" hx-swap="outerHTML"
+          hx-disabled-elt="find button" data-testid="coverage-analyze-form">
+      {% if panel.can_retry and panel.not_analyzed %}
+        <input type="hidden" name="retry_job_id" value="{{ panel.last_job_id }}">
+        <button type="submit" data-testid="coverage-retry-button">Retry the remaining lectures</button>
+      {% else %}
+        <button type="submit" data-testid="coverage-analyze-button">{{ "Try again" if panel.can_retry else "Analyze course" }}</button>
+      {% endif %}
+    </form>
+  {% endif %}
+</section>

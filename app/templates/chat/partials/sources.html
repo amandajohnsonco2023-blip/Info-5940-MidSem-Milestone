@@ -1,0 +1,18 @@
+{# Numbered sources matching the [n] markers (BR-U5-3.5, BR-U5-3.6); guide citation styles. #}
+{% if a.citations %}
+<details class="guide-sources" open>
+  <summary>Sources</summary>
+  <ol>
+    {% for c in a.citations %}
+      <li id="source-{{ a.message_id }}-{{ c.number }}" data-testid="chat-source">
+        {% if c.href %}
+          <a href="{{ c.href }}" data-testid="chat-source-link">{{ c.title }}</a> &mdash; <span data-testid="chat-source-author">{{ c.author_label }}</span>
+          {% if c.trust %}{% with t = c.trust %}{% include "trust/partials/trust_badges.html" %}{% endwith %}{% endif %}
+        {% else %}
+          <span data-testid="chat-source-removed">{{ c.title }}</span>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+</details>
+{% endif %}

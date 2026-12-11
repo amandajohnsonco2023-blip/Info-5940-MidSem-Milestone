@@ -1,0 +1,1 @@
+<input type="hidden" id="chat-thread-id" name="thread_id" value="{{ thread_id if thread_id is defined and thread_id else (thread.thread_id if thread is defined and thread.thread_id else '') }}" data-testid="chat-thread-id"{% if oob %} hx-swap-oob="true"{% endif %}>

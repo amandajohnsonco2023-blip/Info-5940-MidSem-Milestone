@@ -243,3 +243,59 @@ def test_guide_run_with_real_tools_trims_repeats(session, clock, caplog):
     assert second_search and all(p["text"] == ALREADY_SHOWN for p in second_search)
     assert "zebra-secret" not in caplog.text  # U4-SEC-3: no queries or text in logs
     assert any("Agent run guide" in r.getMessage() for r in caplog.records)
+
+
+# --- U5 edits: per-profile final turn and the chat profile (BR-U5-5.3, U5-PERF-4) -----------
+
+def test_chat_final_turn_uses_the_chat_wording():
+    """BR-U5-5.3 (U5 Q7: A): the chat profile's final turn asks for an answer, not a guide."""
+    from app.agent.profiles import chat_profile
+    from app.agent.prompts import CHAT_FINAL_TURN_INSTRUCTION
+
+    model = FakeModelClient()
+    for _ in range(6):
+        model.queue_turn(tools(call("retrieve_passages")))
+    model.queue_turn(text("Short answer."))
+    registry = ToolRegistry([
+        ToolSpec("retrieve_passages", "x", NoArgs, lambda ctx, args: Echo(),
+                 lambda ctx, args: "Searching...")])
+    output, _, _ = run_stub(model, chat_profile(None), registry)
+    last = generate_calls(model)[-1]
+    assert output.stop_reason is StopReason.final_after_cap
+    assert CHAT_FINAL_TURN_INSTRUCTION in last["system"]
+    assert FINAL_TURN_INSTRUCTION not in last["system"]
+
+
+def test_guide_final_turn_keeps_the_guide_wording():
+    assert guide_profile(3, None).final_turn_instruction == FINAL_TURN_INSTRUCTION
+
+
+def test_chat_time_budget_moves_to_the_final_turn():
+    """U5-PERF-4: past the chat budget, the next step is the final turn with no tools."""
+    from app.agent.profiles import chat_profile
+
+    clock = FixedClock()
+    model = FakeModelClient()
+    model.queue_turn(tools(call("retrieve_passages")))
+    model.queue_turn(text("Answer."))
+    registry = ToolRegistry([
+        ToolSpec("retrieve_passages", "x", NoArgs,
+                 lambda ctx, args: (clock.advance(timedelta(seconds=16)), Echo())[1],
+                 lambda ctx, args: "Searching...")])
+    output, _, _ = run_stub(model, chat_profile(15), registry, clock)
+    assert output.stop_reason is StopReason.final_after_cap
+    assert generate_calls(model)[-1]["tools"] is None
+
+
+def test_u5_profiles_and_prompts():
+    from app.agent.limits import MAX_TOPICS
+    from app.agent.profiles import ANALYZE_COURSE_PROFILE, chat_profile
+    from app.agent.prompts import ANALYZE_SYSTEM_PROMPT, CHAT_SYSTEM_PROMPT, NOT_COVERED_PREFIX
+
+    chat = chat_profile(15)
+    assert (chat.max_steps, chat.max_tool_calls, chat.time_budget_seconds) == (6, 8, 15)
+    assert (ANALYZE_COURSE_PROFILE.max_steps, ANALYZE_COURSE_PROFILE.max_tool_calls) == (8, 12)
+    assert ANALYZE_COURSE_PROFILE.final_turn_on_cap is False
+    assert NOT_COVERED_PREFIX in CHAT_SYSTEM_PROMPT
+    assert "instructor material; notes endorsed by course staff" in CHAT_SYSTEM_PROMPT
+    assert f"at most {MAX_TOPICS}" in ANALYZE_SYSTEM_PROMPT and MAX_TOPICS == 5

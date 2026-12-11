@@ -1,0 +1,38 @@
+{# US-9.1. Status is a text label, not only a color (BR-U5-8.3). #}
+{% set cid = course_ctx.course.id %}
+{% set conflicts = "/courses/" ~ cid ~ "/conflicts" %}
+<figure>
+<table class="coverage-table" data-testid="coverage-table">
+  <caption class="muted" data-testid="coverage-caption">Thin = fewer than {{ view.thin_threshold }} tagged notes.</caption>
+  <thead>
+    <tr>
+      <th scope="col">Lecture</th><th scope="col">Date</th><th scope="col">Notes</th>
+      <th scope="col">Endorsed</th><th scope="col">Instructor material</th>
+      <th scope="col">Open disagreements</th><th scope="col">Resolved disagreements</th>
+      <th scope="col">Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in view.rows %}
+      <tr data-testid="coverage-row">
+        <td><a href="/courses/{{ cid }}/lectures/{{ row.lecture_id }}" data-testid="coverage-lecture-link">{{ row.number }}. {{ row.title }}</a></td>
+        <td>{{ row.date|calendar_date if row.date else "" }}</td>
+        <td data-testid="coverage-notes">{{ row.tagged_notes }}</td>
+        <td data-testid="coverage-endorsed">{{ row.endorsed_notes }}</td>
+        <td data-testid="coverage-instructor">{{ "Yes" if row.has_instructor_material else "No" }}</td>
+        <td>{% if row.open_conflicts %}<a href="{{ conflicts }}?lecture={{ row.lecture_id }}&status=open" data-testid="coverage-open-link">{{ row.open_conflicts }}</a>{% else %}0{% endif %}</td>
+        <td>{% if row.resolved_conflicts %}<a href="{{ conflicts }}?lecture={{ row.lecture_id }}&status=resolved" data-testid="coverage-resolved-link">{{ row.resolved_conflicts }}</a>{% else %}0{% endif %}</td>
+        <td><span class="status-{{ row.status.value }}" data-testid="coverage-status">{{ row.status_label }}</span></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</figure>
+{% if view.untagged_notes %}
+  <p class="muted" data-testid="coverage-untagged">Untagged notes: {{ view.untagged_notes }}. Untagged notes are searchable but don't count toward coverage.</p>
+{% endif %}
+{% if view.unassigned_open_conflicts or view.unassigned_resolved_conflicts %}
+  <p class="muted" data-testid="coverage-unassigned">Disagreements not tied to a lecture:
+    {% if view.unassigned_open_conflicts %}<a href="{{ conflicts }}?lecture=none&status=open" data-testid="coverage-unassigned-open-link">{{ view.unassigned_open_conflicts }} open</a>{% else %}0 open{% endif %},
+    {% if view.unassigned_resolved_conflicts %}<a href="{{ conflicts }}?lecture=none&status=resolved" data-testid="coverage-unassigned-resolved-link">{{ view.unassigned_resolved_conflicts }} resolved</a>{% else %}0 resolved{% endif %}.</p>
+{% endif %}

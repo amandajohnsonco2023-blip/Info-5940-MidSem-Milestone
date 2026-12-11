@@ -72,6 +72,7 @@
 .badge-upvotes { color: #555555; }
 .trust-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .trust-controls form { margin: 0; }
+.trust-bar .trust-controls { margin-top: 0.5rem; }  /* U5 browser check: space under the badges */
 .conflict-card blockquote { margin: 0.25rem 0; }
 
 /* U4 study guides */
@@ -86,3 +87,17 @@
 .guide-sources { font-size: 0.9em; }
 .diff-added { background: #e8f5e9; }
 .diff-removed { background: #fdecea; }
+
+/* U5 chat and coverage */
+.chat-layout { display: grid; grid-template-columns: minmax(12rem, 1fr) 3fr; gap: 1.5rem; }
+@media (max-width: 768px) { .chat-layout { grid-template-columns: 1fr; } }
+.chat-thread-items { list-style: none; padding-left: 0; }
+.chat-thread-items a[aria-current="page"] { font-weight: bold; }
+.chat-exchange { margin-bottom: 1rem; }
+.chat-answer p { margin-bottom: 0.5rem; }
+.cite-link { font-size: 0.8em; vertical-align: super; text-decoration: none; }
+.chat-not-covered { border: 1px solid #cccccc; border-radius: 0.5rem; padding: 0.75rem 1rem; }
+.coverage-table td, .coverage-table th { white-space: nowrap; }
+.status-missing { color: #8a3b00; font-weight: bold; }
+.status-thin { color: #8a5a00; }
+.status-covered { color: #1b5e20; }

@@ -72,8 +72,11 @@ class JobRunner:
             else:
                 message = MSG_GENERIC_FAILURE
                 log.error("Job failed: job %s", job_id, exc_info=True)
+            # U5 BR-U5-12.3: a user-facing error may carry a result_ref (analysis retry list).
+            result_ref = getattr(exc, "result_ref", None) if isinstance(exc, UserFacingError) \
+                else None
             try:
-                jobs.fail(job_id, message)
+                jobs.fail(job_id, message, result_ref=result_ref)
             except Exception:
                 log.error("Could not mark job %s failed; startup recovery will", job_id,
                           exc_info=True)

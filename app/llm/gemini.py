@@ -131,6 +131,7 @@ class GeminiClient:
         sleep: Callable[[float], None] = time.sleep,
         rand: Callable[[], float] = random.random,
         perf_counter: Callable[[], float] = time.perf_counter,
+        attempts: int = MAX_ATTEMPTS,
     ) -> None:
         self.transport = transport
         self.model = model
@@ -141,6 +142,9 @@ class GeminiClient:
         self.sleep = sleep
         self.rand = rand
         self.perf_counter = perf_counter
+        # U5-REL-1: chat builds a second client with attempts=1 so a failure inside a
+        # request shows Retry quickly; everything else keeps MAX_ATTEMPTS.
+        self.attempts = attempts
 
     # --- helpers -----------------------------------------------------------------------------
 
@@ -148,7 +152,8 @@ class GeminiClient:
         started = self.perf_counter()
         outcome, attempts, response = "error", 0, None
         try:
-            response, attempts = call_with_retries(op, sleep=self.sleep, rand=self.rand)
+            response, attempts = call_with_retries(op, attempts=self.attempts, sleep=self.sleep,
+                                                   rand=self.rand)
             outcome = "ok"
             return response
         except ModelUnavailableError as error:

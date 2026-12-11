@@ -374,12 +374,18 @@ def clear_guide_citations(session: Session, source_ids: Iterable[int]) -> None
 ## C13: Coverage and Course Analysis (`app/coverage/`)
 
 ```python
-class CoverageService:
+class CoverageService:  # built by U5; constructed with (session, clock, model, runner, *, thin_threshold)
     def coverage_view(self, ctx: CourseContext) -> CoverageView          # course instructors; no-schedule state
-    def endorsement_candidates(self, ctx: CourseContext, limit: int = 10) -> list[PublicSource]
-    def start_analysis(self, ctx: CourseContext) -> Job
-    def analyze(self, course_id: int, requester_id: int, job_id: int) -> AnalysisSummary
-        # runs the "analyze_course" profile per lecture
+    def candidates(self, ctx: CourseContext) -> list[EndorsementCandidate]   # up to 10, by weight
+    def endorse_candidate(self, ctx: CourseContext, source_id: int) -> list[EndorsementCandidate]
+    def analysis_panel(self, ctx: CourseContext, has_schedule: bool) -> AnalysisPanel
+    def start_analysis(self, ctx: CourseContext, retry_job_id: int | None = None) -> int
+        # job ID; the running job's ID when one is active; a retry runs only the lectures left
+
+# analysis.py (U5): the job's work, one "analyze_course" run per lecture
+def run_analysis(session, clock, job_id, course_id, lecture_ids, deps) -> None
+    # raises AnalysisStopped(result_ref="retry:<ids>") when the AI service fails
+# rows.py, analysis_plan.py (U5, pure): build_rows, pick_candidates, encode_retry / decode_retry
 
 # gaps.py (pure, property-testable; built by U4)
 def find_coverage_gaps(lectures: list[tuple[int, str]], note_counts: dict[int, int],
@@ -392,12 +398,14 @@ def compute_coverage(session, clock, course_id, has_schedule, lecture_labels,
 ## C14: Cited Chat (`app/chat/`)
 
 ```python
-class ChatService:
+class ChatService:  # built by U5; (session, clock, model, chat_model, *, time_budget_seconds, thin_threshold)
     def list_threads(self, ctx: CourseContext) -> list[ChatThreadSummary]   # own threads only
-    def new_thread(self, ctx: CourseContext) -> ChatThread
-    def get_thread(self, ctx: CourseContext, thread_id: int) -> ChatThreadView  # 404 if not the owner
-    def ask(self, ctx: CourseContext, thread_id: int, question: str) -> ChatMessage
-        # runs the "chat" profile; ungrounded -> "the course materials don't cover this"
+    def latest_thread_id(self, ctx: CourseContext) -> int | None
+    def get_thread(self, ctx: CourseContext, thread_id: int | None) -> ChatThreadView  # 404 if not the owner
+    def ask(self, ctx: CourseContext, thread_id: int | None, question: str) -> tuple[int, ExchangeView]
+        # thread_id None starts a thread (no separate new_thread); runs the "chat" profile with the
+        # one-attempt chat client; ungrounded -> "The course notes and website don't cover this
+        # question."; AI failure -> ChatUnavailable (nothing saved)
 ```
 
 ## C15: Jobs and Progress (`app/jobs/`)
@@ -427,10 +435,18 @@ class JobRunner:
         # at app stop: cancel jobs still waiting; jobs left queued or running are failed by startup recovery
 ```
 
-## C16: Evaluation Harness (`scripts/evaluate.py`)
+## C16: Evaluation Harness (`app/evaluation/`; CLIs in `scripts/evaluate.py` and `scripts/generate_planted_set.py`)
 
 ```python
-def load_planted_set(path: Path, session: Session) -> PlantedSet
-def run_evaluation(planted: PlantedSet, client: ModelClient) -> EvaluationReport
-def main() -> int     # prints found / missed per planted gap and conflict
+# manifest.py, generation.py, matching.py (pure)
+def load_manifest(path: Path) -> PlantedManifest
+def missing_facts(text: str, spec: PlantedSourceSpec) -> list[str]
+def match_conflict(conflicts, planted) -> bool   # also match_gaps, match_contradiction, match_probe
+# runner.py
+def check_planted_set(manifest_path: Path) -> tuple[PlantedManifest, Path]
+def run_evaluation(manifest_path: Path, *, model, chat_model, model_id, reports_dir=...)
+    -> tuple[EvaluationResult, Path]   # scratch database; writes reports/evaluation-<date>.md
+# cli.py
+def generate_main(argv=None) -> int   # generate the planted notes once; --check, --regenerate
+def evaluate_main(argv=None) -> int   # exit 1 only when it cannot run (no key, invalid set)
 ```

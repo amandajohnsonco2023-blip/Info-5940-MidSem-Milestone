@@ -300,3 +300,41 @@ def test_failed_call_is_logged_with_attempts(caplog):
     line = next(r.getMessage() for r in caplog.records
                 if r.getMessage().startswith("model call"))
     assert "attempts=3" in line and "outcome=error" in line
+
+
+# --- U5 chat client (U5-REL-1) ------------------------------------------------------------------
+
+def make_chat_client(transport: FakeGeminiTransport, sleeps: list[float]) -> GeminiClient:
+    return GeminiClient(
+        transport, model="gemini-test", embedding_model="embed-test", embedding_dim=DIM,
+        timeout_seconds=30, embed_timeout_seconds=20, sleep=sleeps.append, rand=lambda: 0.5,
+        attempts=1,
+    )
+
+
+@pytest.mark.parametrize("failure", [rate_limited, lambda: server_error(503), timeout])
+def test_one_attempt_client_fails_on_the_first_retryable_error(failure):
+    """U5-REL-1: the chat client makes one attempt and never sleeps before failing."""
+    transport = FakeGeminiTransport().queue(failure(), text_response("never"))
+    sleeps: list[float] = []
+    with pytest.raises(ModelUnavailableError):
+        make_chat_client(transport, sleeps).generate(HELLO)
+    assert len(transport.requests) == 1
+    assert sleeps == []
+
+
+def test_default_client_still_retries_three_times():
+    """U5-REL-1 leaves every other caller on MAX_ATTEMPTS."""
+    assert make_client(FakeGeminiTransport()).attempts == MAX_ATTEMPTS == 3
+
+
+def test_chat_client_builder():
+    from app.llm.deps import build_chat_model_client
+
+    keyed = Settings(_env_file=None, session_secret="s" * 32, gemini_api_key="k" * 39,
+                     chat_model_timeout_seconds=30)
+    client = build_chat_model_client(keyed)
+    assert isinstance(client, GeminiClient)
+    assert client.attempts == 1 and client.timeout_ms == 30_000
+    no_key = Settings(_env_file=None, session_secret="s" * 32, gemini_api_key="")
+    assert isinstance(build_chat_model_client(no_key), UnavailableModelClient)
