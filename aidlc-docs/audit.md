@@ -2825,3 +2825,19 @@ Please ask any questions you have before proceeding. Show me a plan first, then 
 **Context**: CONSTRUCTION - change request (final README, project Step 5); pull request opened
 
 ---
+
+## Change Request - Final README (Step 5): Pull Request Merged
+**Timestamp**: 2026-12-12T15:49:09Z
+**User Input**: "merged, update audit and state"
+**AI Response**: "Confirmed on GitHub: PR #21 (docs/final-readme -> main) MERGED 2026-12-12T15:48:55Z, merge commit d0d7b49; local main fast-forwarded. Updated aidlc-state.md: added the Final README change request (merged through PR #21) under Change Requests After the Units, recorded the merges of PR #19 (final carry-back) and PR #20 (earlier-unit design updates), whose lines still said 'pull request opened', and listed PRs #18-#21 in Current Status. Changes are on main, uncommitted."
+**Context**: CONSTRUCTION - change request (final README, project Step 5) complete and merged
+
+---
+
+## Change Request - Final README (Step 5): State and Audit Commit
+**Timestamp**: 2026-12-12T15:49:43Z
+**User Input**: "yes"
+**AI Response**: "Created branch docs/log-pr-21 from main, committed the aidlc-state.md and audit.md updates recording PR #21 (and the merges of PRs #19 and #20), pushed it and opened a pull request into main."
+**Context**: CONSTRUCTION - change request (final README) bookkeeping; pull request opened
+
+---
