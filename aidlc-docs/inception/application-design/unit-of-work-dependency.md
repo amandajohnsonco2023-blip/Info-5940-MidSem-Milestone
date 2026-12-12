@@ -78,7 +78,7 @@ CP1 Platform (U1) -> CP2 Content (U2) -> CP3 Trust and Retrieval (U3)
 | **CP5 Key journey (U5)** | The full key journey works: sign up, join, upload, embed, ask a question and get a cited answer, or a plain "not covered" answer; coverage view, endorsement candidates and course analysis work; evaluation harness runs on the planted set |
 | **Build and Test** | pytest green with 80 percent or more coverage on business logic, ruff clean, PBT rules compliant, no live Gemini in the regular suite |
 
-All 39 stories, including the Could stories, are met by CP5. Every story's checkpoint is in the story map.
+All 40 stories (US-7.6 added in U4, D17), including the Could stories, are met by CP5. Every story's checkpoint is in the story map.
 
 ---
 

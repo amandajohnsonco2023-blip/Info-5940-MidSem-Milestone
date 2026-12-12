@@ -45,7 +45,7 @@ Foundations:      C9 Model Client -> Gemini      C15 Jobs and Progress      SQLi
 | AD-8 | Routes, then services (taking a `Session`); no repository layer | Q8: A | Matches TechnicalEnvironment.md; fewer layers |
 | AD-9 | Long jobs: a thread pool owned by `JobRunner` (`JOB_MAX_WORKERS`, default 4) plus a `Job` table plus HTMX polling. Originally FastAPI `BackgroundTasks`; changed in U1 NFR Design (Q1: A, Q2: A) so long jobs do not depend on the request that started them | Q9: A; U1 NFR Design Q1, Q2 | Step-by-step progress (FR-7.5) that survives a reload, with no extra infrastructure |
 | AD-10 | Note weights recomputed on every input change and stored | Q10: A | Fast retrieval; the stored value is easy to show and debug |
-| AD-11 | Upload returns at once; parse, chunk, embed and lecture suggestion run as a background job | Q11: C | Keeps uploads under 1 second (NFR-3); reuses AD-9 |
+| AD-11 | Upload returns at once; parse, chunk, embed and lecture suggestion run as a background job | Q11: C | Keeps uploads under 1 second (NFR-3); reuses AD-9. *Built in U2 (D16):* the file is parsed and checked in the request (a PDF can take up to about 5 s); chunking, embedding and the suggestion run in the background job |
 | AD-12 | Embeddings loaded from SQLite per query | Q12: A | Nothing to keep in sync at demo scale |
 | AD-13 | Permissions in route dependencies **and** services; one presenter enforces anonymity | Q13: A | Anonymity is enforced in one place, server-side (NFR-7) |
 | AD-14 | Main entities sketched with an owning component; fields in Functional Design | Q14: A | Units Generation can assign table ownership |
@@ -73,7 +73,7 @@ Foundations:      C9 Model Client -> Gemini      C15 Jobs and Progress      SQLi
 | C13 | Coverage and Course Analysis | `app/coverage/` | Coverage gaps, instructor view, analyze course |
 | C14 | Cited Chat | `app/chat/` | Private per-user threads with cited answers |
 | C15 | Jobs and Progress | `app/jobs/` | Background jobs, progress events, polling partial |
-| C16 | Evaluation Harness | `scripts/evaluate.py` | Live run on the planted test set |
+| C16 | Evaluation Harness | `app/evaluation/`, `scripts/evaluate.py`, `scripts/generate_planted_set.py` | Live run on the planted test set (model-generated, D13) |
 
 Full responsibilities and interfaces: `components.md`. Method signatures: `component-methods.md`.
 
@@ -87,7 +87,7 @@ Full responsibilities and interfaces: `components.md`. Method signatures: `compo
 | `chat` | C14 | `get_course_outline`, `retrieve_passages`, `get_source_weights`, `get_resolved_conflicts` | Cited answer, or "not covered" |
 | `analyze_course` | C13 | `list_sources_for_lecture`, `retrieve_passages`, `compare_passages` | Conflicts and agreement records (no guide) |
 
-Every profile has hard step and tool-call caps (values set in Functional Design). Source text is passed to the model only as quoted tool-result content, separated from system instructions.
+Every profile has hard step and tool-call caps (values set in Functional Design). *Built in U4 and U5 (D17, D18):* guide caps grow with the lectures in scope and add a 150-second budget; at a cap the model gets one final turn without tools; chat 6 steps / 8 tool calls; each Analyze course lecture 8 / 12. Source text is passed to the model only as quoted tool-result content, separated from system instructions.
 
 ---
 
@@ -125,7 +125,7 @@ Every FR and NFR maps to at least one component.
 
 ## 7. Validation
 
-- **Completeness:** all 10 functional and 7 non-functional requirements are covered (section 6); all 39 stories fall inside at least one component (main stories listed in `components.md` section 2).
+- **Completeness:** all 10 functional and 7 non-functional requirements are covered (section 6); all 40 stories (39 at Application Design; US-7.6 added in U4, D17) fall inside at least one component (main stories listed in `components.md` section 2).
 - **Consistency:** the tool list, the model-client protocol and the retrieval contract match across `components.md`, `component-methods.md` and `services.md`.
 - **Dependencies:** the service-level dependency matrix has no cycles; table modules and pure modules are leaves (`component-dependency.md` section 1).
 - **Diagrams:** Mermaid diagrams use alphanumeric node IDs and quoted labels, and each has a text alternative.

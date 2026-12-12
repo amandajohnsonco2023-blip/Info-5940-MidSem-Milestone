@@ -151,7 +151,7 @@ sequenceDiagram
     G->>J: start guide_generation job
     G-->>B: job status partial
     J->>A: run guide profile
-    loop until final answer or step cap
+    loop until final answer or step cap (built in U4: or time budget; then one final turn, D17)
         A->>M: generate with tool declarations
         M-->>A: tool calls
         A->>T: call tool with validated args

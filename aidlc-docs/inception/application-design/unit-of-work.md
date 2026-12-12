@@ -17,9 +17,9 @@ Margins is one FastAPI application (a modular monolith). A **unit of work** here
 | 1 | **U1 Platform and Access** | C1 Web Shell and Auth, C2 Accounts, C3 Courses and Membership, C15 Jobs and Progress | 10 (7 / 1 / 2) | Amanda Johnson | Yes (auth, sessions) |
 | 2 | **U2 Content Ingestion** | C5 Sources, C6 Ingestion Pipeline, C4 Course Site Import, **C9 Model Client** | 11 (7 / 4 / 0) | Namra Shah | Yes (uploads, safe fetching, Gemini client) |
 | 3 | **U3 Trust and Retrieval** | C7 Trust and Weighting, C8 Retrieval, C11 Conflicts | 7 (3 / 4 / 0) | Nancy Khosla | No |
-| 4 | **U4 Agent Core and Study Guides** | C10 Agent Core, C12 Study Guides, **`gaps.py` from C13** | 5 (3 / 2 / 0) | TBD | Yes (agent) |
+| 4 | **U4 Agent Core and Study Guides** | C10 Agent Core, C12 Study Guides, **`gaps.py` from C13** | 6 (3 / 2 / 1; US-7.6 added in U4, D17) | Ram Vaidya | Yes (agent) |
 | 5 | **U5 Chat, Coverage and Evaluation** | C14 Cited Chat, C13 Coverage and Course Analysis (except `gaps.py`), C16 Evaluation Harness | 6 (3 / 2 / 1) | Anushka Vijay | Yes (chat uses the agent) |
-| | **Total** | 16 components | **39 (23 / 13 / 3)** | | |
+| | **Total** | 16 components | **40 (23 / 13 / 4)** | | |
 
 **Owners and drivers (Q7: B, revised).** U1's owner is Amanda Johnson. U2's owner is Namra Shah (assigned 2026-12-08). U5's owner is Anushka Vijay (assigned 2026-12-09). Owners for U3-U5 are assigned by the team **before each unit's Functional Design begins**; record them in the table above. The unit owner is the **driver** of the AI-DLC workflow for that unit: they run its stages and give its approvals. Only one unit is in progress at a time.
 
@@ -34,6 +34,7 @@ Every component belongs to exactly one unit, with one documented split: C13's pu
 
 **Components:** C1 Web Shell and Auth, C2 Accounts, C3 Courses and Membership, C15 Jobs and Progress
 **Packages:** `app/main.py`, `app/config.py`, `app/db.py`, `app/templating.py`, `app/web/`, `app/accounts/`, `app/courses/`, `app/jobs/`
+*Built in U1 (D15):* also `app/factory.py` (`create_app`), shared modules (`clock.py`, `errors.py`, `forms.py`, `logging_setup.py`, `dbtypes.py`), `app/demo/` (`seed-demo`, D11), console scripts `seed-instructors` and `seed-demo` in `pyproject.toml`, and `.github/workflows/ci.yml`.
 **Owns tables (Q6: A):** `User`, `Course`, `Membership`, `CourseRequest`, `Lecture`, `Exam`, `Job`, `JobEvent`
 
 **Responsibilities**
@@ -67,7 +68,7 @@ Every component belongs to exactly one unit, with one documented split: C13's pu
 **Owns tables:** `Source` (the `weight` column is written only by U3's `WeightService`), `SourceLectureTag`, `Passage`
 
 **Responsibilities**
-- `ModelClient` protocol, `GeminiClient` (timeouts, retries, rate-limit handling), `FakeModelClient`
+- `ModelClient` protocol, `GeminiClient` (timeouts, retries, rate-limit handling), `FakeModelClient`. *Built in U2 (D12, D16):* no client-side rate limiter, only retries on 429; also `UnavailableModelClient` and `quote_content`; `remove_source_rows` became the shared delete path that U3 and U4 extend.
 - Upload (type allowlist, 5 MB cap), professor material, delete, replace, anonymity, lecture tags
 - `present_source`: the single anonymity presenter used by every other unit
 - Parse, chunk, embed (through `ModelClient`), lecture suggestion
@@ -121,13 +122,13 @@ Every component belongs to exactly one unit, with one documented split: C13's pu
 **Goal:** the shared agent loop and study guides.
 
 **Components:** C10 Agent Core, C12 Study Guides, `gaps.py` from C13 (moved from U5)
-**Packages:** `app/agent/`, `app/guides/`, `app/coverage/gaps.py` (the only U4 file in `app/coverage/`; the rest of that package is U5's)
+**Packages:** `app/agent/`, `app/guides/`, `app/coverage/gaps.py` (the only U4 file in `app/coverage/`; the rest of that package is U5's). *Built in U4 (D17):* U4 also built `app/coverage/report.py` (`CoverageReport`).
 **Owns tables:** `Guide`, `GuideVersion`, `GuideCitation`
 
 **Responsibilities**
 - Agent loop with caps, tool registry, all seven tools (as adapters over U1 and U3 services and pure functions), agent profiles (including `chat` and `analyze_course`, used by U5), citation validator, prompt safety
 - `gaps.py` (`find_coverage_gaps`), used by the agent's `find_coverage_gaps` tool (study guides reach it only through that tool, US-7.3) and later by U5's coverage view
-- Guide scopes, generation job, versions, compare versions, "no endorsements" note
+- Guide scopes, generation job, versions, compare versions, "no endorsements" note; delete a guide or version (US-7.6, added in U4)
 - Conflict display in guides (US-8.1) and "(removed note)" citations (US-4.5)
 
 **Provides to later units:** `AgentRunner.run`, `AgentProfile`, `ToolContext` and the agent profiles; `CitationValidator.validate`; `gaps.py`.
@@ -136,6 +137,7 @@ Every component belongs to exactly one unit, with one documented split: C13's pu
 1. `gaps.py`, then the agent loop and tools
 2. Must: US-7.1, US-7.2, US-7.3
 3. Should: US-7.4, US-7.5
+4. Could: US-7.6 (added in U4, D17)
 
 **Testing focus:** agent loop with scripted fake turns (caps, invalid tool arguments, model errors), tool argument/result serialization (property tests), citation validator (property tests: only retrieved IDs survive), `find_coverage_gaps` (property tests). Integration test for checkpoint CP4. **Manual spot check at CP4:** one guide generated with the live model, checked by hand for correct citations, shown conflicts and reported gaps; findings logged in `audit.md`.
 
@@ -145,7 +147,7 @@ Every component belongs to exactly one unit, with one documented split: C13's pu
 **Goal:** the student chat, the instructor coverage view and analysis, and proof that the whole system works.
 
 **Components:** C14 Cited Chat, C13 Coverage and Course Analysis (except `gaps.py`), C16 Evaluation Harness
-**Packages:** `app/chat/`, `app/coverage/` (except `gaps.py`), `scripts/evaluate.py`
+**Packages:** `app/chat/`, `app/coverage/` (except `gaps.py`), `scripts/evaluate.py`. *Built in U5 (D13, D18):* also `app/evaluation/`, `scripts/generate_planted_set.py` and `tests/fixtures/planted_set/`.
 **Owns tables:** `ChatThread`, `ChatMessage`
 
 **Responsibilities**
@@ -195,14 +197,17 @@ Info-5940-MidSem-Milestone/
     templates/<package>/                        # each unit owns the folder for its package
   scripts/
     evaluate.py                                 # U5  (C16)
-    seed_instructors.py                         # U1  (or a CLI entry point)
+    seed_instructors.py                         # U1  (or a CLI entry point; built as the console script `seed-instructors`, D15)
+    generate_planted_set.py                     # U5  (C16, D13)
   tests/
     <package>/                                  # each unit: unit and property-based tests
-    coverage/test_gaps.py                       # U4  (property tests for gaps.py)
+    coverage/test_gaps.py                       # U4  (property tests for gaps.py; built as tests/unit/test_coverage_gaps.py)
     integration/                                # each unit: its checkpoint test; U5: full key journey
     fixtures/planted_set/                       # U5: evaluation test set
   aidlc-docs/                                   # documentation only; never application code
 ```
+
+*Built (D15):* tests are organized by kind rather than by package: `tests/unit/`, `tests/services/`, `tests/routes/`, `tests/web/`, `tests/ingestion/`, `tests/llm/` and `tests/integration/`, with shared helpers at the top of `tests/`. CI runs from `.github/workflows/ci.yml` (D11).
 
 **Package rules**
 - Inside each feature package: `routes.py`, `service.py` (or several services), `models.py` (SQLModel tables), pure modules such as `weighting.py`, and `schemas.py` (Pydantic forms and views).

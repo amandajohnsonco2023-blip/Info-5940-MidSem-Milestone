@@ -2701,3 +2701,43 @@ Then record the differences the same way U2 (D12) and U5 (D13) did: short \"Buil
 **Context**: CONSTRUCTION - change request (aidlc-state.md cleanup); pull request opened for review
 
 ---
+
+## Change Request - Final Carry-Back (U1-U5): Plan Created
+**Timestamp**: 2026-12-12T15:08:05Z
+**User Input**: "Using AI-DLC: review each unit's final design files (U1–U5) and propagate any changes back up the chain to requirements and user stories. Make a plan for how to do this step by step before executing."
+**AI Response**: "Created branch docs/final-carry-back from main (5abde53, PR #18 merged). Surveyed existing carry-backs: U2 has D12, U3 has D14, U5 has D13 (NFR-3 to NFR-5 only), U4 has a partial carry-back from Code Generation Step 20 (FR-7.3, US-7.2, new US-7.6, component-methods.md) with no decision row, U1 has none. Created construction/plans/final-carry-back-plan.md (9 steps: log and set up; gather each unit's final decisions; compare per requirement, assumption and story criterion as Matches / Already carried back / Differs / Stale note; review gate; update requirements.md with 'Built in Ux (Dnn)' notes and decision rows; update stories.md only where an acceptance criterion changed; check Vision.md, TechnicalEnvironment.md, personas.md and application design; consistency check; log and deliver) and construction/plans/final-carry-back-questions.md (Q1-Q6: re-check depth for U2/U3/U5, decision-row numbering, application design, other upstream documents, review timing, handling of real gaps). No Inception document changed yet. Waiting for answers and plan approval."
+**Context**: CONSTRUCTION - change request after Build and Test (final carry-back); plan and questions awaiting answers
+
+---
+
+## Change Request - Final Carry-Back (U1-U5): Plan Approved
+**Timestamp**: 2026-12-12T15:10:31Z
+**User Input**: "all recommended. plan is approved as written"
+**AI Response**: "Recorded A for Q1-Q6 in final-carry-back-questions.md: re-check U2, U3 and U5 carry-backs and fully review U1, U4 and U5's functional side; one decision row per unit after D14 plus one for corrections; update application design for U1, U2 and U4; change Vision.md, TechnicalEnvironment.md and personas.md only where a statement is now wrong; team review after Step 3 before any Inception edit; real gaps recorded as open items with no code change. Plan approved; Step 1 ticked. Starting Steps 2 and 3."
+**Context**: CONSTRUCTION - change request (final carry-back); plan approved, executing Steps 2-3
+
+---
+
+## Change Request - Final Carry-Back (U1-U5): Comparison Ready for Review
+**Timestamp**: 2026-12-12T15:18:15Z
+**User Input**: (none; continuation after "all recommended. plan is approved as written")
+**AI Response**: "Steps 2-3 done. Five read-only reviews (one per unit) compared each unit's final design files with requirements.md and stories.md; every Differs and Stale note finding was spot-checked against the cited code or file on main (5abde53). Comparison written to final-carry-back-plan.md. Findings: U1 14 requirement rows differ (no carry-back before), US-1.1 and US-2.5; U2 FR-3.3, FR-3.4, NFR-3, A4 differ and the D12 NFR-4 30 s timeout note is stale (60 s since U4), five stories; U3 D14 complete, its FR-6.5 'not covered' similarity note is stale; U4 FR-7.1 to FR-7.3, FR-7.5, FR-7.6, NFR-4 and the section 8 criterion differ, six stories; U5 FR-9.1, FR-9.2, FR-9.4, FR-10.1 to FR-10.3 and NFR-4 differ, four stories. Proposed decision rows D15 (U1), D16 (U2), D17 (U4), D18 (U5), D19 (corrections). Application design, TechnicalEnvironment.md (timeout, section 7 snippet, U1 libraries) and Vision.md changes proposed. Eight open items recorded for the team, no code change (Q6: A). No Inception document edited. Waiting at the Step 4 review gate."
+**Context**: CONSTRUCTION - change request (final carry-back); Step 4 review gate
+
+---
+
+## Change Request - Final Carry-Back (U1-U5): Review Gate Approved
+**Timestamp**: 2026-12-12T15:19:14Z
+**User Input**: "i approve"
+**AI Response**: "Recorded approval of the Step 4 review: proceed with Steps 5-9 as proposed (D15 U1, D16 U2, D17 U4, D18 U5, D19 corrections; story notes on existing stories, no new stories; application design; TechnicalEnvironment.md; Vision.md qualifiers that point to FR-6.1 rather than rewriting the vision; stale construction documents of earlier units left for a separate change; eight open items recorded, no code change)."
+**Context**: CONSTRUCTION - change request (final carry-back); executing Steps 5-9
+
+---
+
+## Change Request - Final Carry-Back (U1-U5): Executed
+**Timestamp**: 2026-12-12T15:23:26Z
+**User Input**: (none; continuation after "i approve")
+**AI Response**: "Steps 5-9 done. requirements.md: Built-in notes D15 (U1: FR-1.1 to FR-1.4, FR-2.1, FR-2.2, FR-2.5, FR-3.3 to FR-3.5, NFR-2, NFR-3, NFR-6, NFR-7), D16 (U2: FR-3.3, FR-3.4, NFR-3, A4), D17 (U4: FR-7.1, FR-7.2, FR-7.3, FR-7.5, FR-7.6, NFR-3, NFR-4, section 8), D18 (U5: FR-9.1, FR-9.2, FR-9.4, FR-10.1 to FR-10.3, NFR-4), D19 corrections (NFR-4 timeout 60 s; FR-6.5 similarity); decision rows D15-D19. stories.md: Built-in lines on 18 stories, TA removed from US-4.3 personas, US-7.6 added to IN and TA persona rows; no new stories. Application design: components.md, component-methods.md, application-design.md, component-dependency.md, unit-of-work.md, unit-of-work-story-map.md, unit-of-work-dependency.md updated to built interfaces and 40 stories. TechnicalEnvironment.md: U1 libraries, timeouts, section 7 planning note. Vision.md: short as-built qualifiers and the weight-constants question marked resolved. personas.md unchanged. Consistency check passed (decision references, IDs, table columns, Markdown only). Eight open items recorded in final-carry-back-plan.md; no code changed. Committing on docs/final-carry-back and opening a pull request."
+**Context**: CONSTRUCTION - change request (final carry-back) complete; pull request next
+
+---
