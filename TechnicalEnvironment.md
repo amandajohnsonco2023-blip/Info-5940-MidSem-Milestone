@@ -14,6 +14,7 @@
 - **FastAPI** + Pydantic v2 models for input validation
 - **Jinja2** server-side templates + **HTMX** for dynamic updates (no frontend build)
 - **SQLModel** + **SQLite** for app data and stored embeddings
+- **Platform (added in U1, 2026-12-04):** `pydantic-settings` for `.env` settings, `bcrypt` for password hashes (used directly), `itsdangerous` for the signed session cookie, `markdown-it-py` for Markdown with raw HTML off, `tzdata` for New York time on every platform; Pico.css 2.1.1 (classless, one light theme) and HTMX 2.0.11 are stored in `app/static/`, with no CDN (requirements D15)
 - **Content ingestion (added in U2, 2026-12-08):** `pypdf` for PDF text, `beautifulsoup4` for course-site HTML, `httpx` for safe fetching (only public addresses on ports 80/443, `robots.txt` respected)
 - **Retrieval scoring (added in U3, 2026-12-09):** `numpy` for cosine similarity between the question and the stored passage embeddings (requirements FR-6.5, D14)
 
@@ -27,7 +28,7 @@
   - Model IDs are settings, not code: `GEMINI_MODEL` and `GEMINI_EMBEDDING_MODEL` in `.env`, with the current values in `.env.example`
   - Changed 2026-12-04 from `gemini-2.5-flash`, which returns 404 "no longer available to new users" for new Google AI Studio projects
   - **Getting a key:** create one at <https://aistudio.google.com/apikey> (Google AI Studio, free tier). Each team member creates their own free-tier key; it goes only in their own `.env` and is never shared or committed. `uv run python scripts/check_model.py` checks the key and models (function calling, structured output, embeddings)
-  - Requests time out after 30 s (20 s for embeddings) and are tried up to 3 times; there is no client-side rate limiter, so large site imports on the free tier can leave some pages "Indexing pending" until retried
+  - Text-generation requests time out after 60 s (30 s until U4 raised it, `GEMINI_TIMEOUT_SECONDS`) and embedding requests after 20 s, each tried up to 3 times; chat's agent turns use a separate client with one attempt and 30 s (requirements D13, D19); there is no client-side rate limiter, so large site imports on the free tier can leave some pages "Indexing pending" until retried
 
 ## 4. Test Tooling
 
@@ -67,6 +68,8 @@
   - Secrets never logged
 
 ## 7. Reference Code Snippets
+
+> **Planning-time patterns (note added 2026-12-12, requirements D15):** these snippets show the intended style, not the built code. The built app has no `app.auth`, `app.models`, `app.services` or module-level `templates`: membership checks are `require_member` in `app/web/deps.py` (it returns a `CourseContext`, not a `User`), uploads go through `SourceService` in `app/sources/service.py`, templates come from `make_templates()` in `app/templating.py`, and `find_coverage_gaps` is in `app/coverage/gaps.py`.
 
 **Route handler pattern** (uploading a note to a course):
 

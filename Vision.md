@@ -53,9 +53,9 @@ Metrics are measured on a team-built evaluation set: one course of 10 lectures (
 | Coverage gaps reported | Discovered by accident, often the night before the exam | 100% of planted missing or thin lectures reported | Evaluation script compares the coverage report with the planted gaps |
 | Conflicts flagged | Not detected | At least 4 of 5 planted conflicts flagged, with every version shown and the majority version labeled | Evaluation script compares flagged conflicts with the planted conflicts |
 | Citation validity | No citations | 100% of guide sections and chat answers cite at least one source; every citation links to the note or course website page it names | Automated check that each citation resolves to a stored source |
-| Grounded refusals | Chatbots answer from general knowledge | At least 4 of 5 questions the class materials do not cover are answered with an explicit statement that they are not covered | Scripted question set |
+| Grounded refusals | Chatbots answer from general knowledge | At least 4 of 5 questions the class materials do not cover are answered with an explicit statement that they are not covered | Scripted question set (as built, the evaluation asks 2 such questions among 8 chat probes; requirements D13, D18) |
 | Lecture outline accuracy | Typed in by hand | At least 80% of lectures extracted correctly (date and title) from each demo course site | Compare the extracted outline with the real schedule |
-| Source precedence | No signal of quality | When sources conflict, instructor material is presented as authoritative, and an endorsed note is presented ahead of unendorsed notes, in 100% of cases | Scripted test cases on the evaluation set |
+| Source precedence | No signal of quality | When sources conflict, instructor material is presented as authoritative, and an endorsed note is presented ahead of unendorsed notes, in 100% of cases (as built, inside a disagreement an endorsed version is not moved ahead of a larger majority; see requirements FR-6.1, D14, open item) | Scripted test cases on the evaluation set |
 
 ---
 
@@ -110,12 +110,12 @@ Every lecture-based course has a living, class-built study companion: students c
 
 - **Description:** An agent that plans its own steps and calls tools to build a guide.
 - **Key Capabilities:**
-  - Scope a guide to an exam, a range of lectures, or the whole course
+  - Scope a guide to an exam, a range of lectures, or the whole course (as built, the whole course is offered only when the website has no schedule; requirements FR-7.1)
   - Organize the guide by lecture and topic from the course outline
   - Merge overlapping notes into one section per topic
   - Flag factual disagreements, show each version with its sources, and label the majority and authoritative versions
   - Report lectures with missing or thin coverage
-  - Cite the source behind every claim
+  - Cite the source behind every claim (as built, every guide section cites a source and an uncited line is marked "No source"; requirements FR-7.3, D17)
   - Save every guide, with version history and comparison between versions
   - Generated practice questions, flashcards, and spaced repetition (full vision)
 - **User Value:** One guide that is complete where the class's sources are complete, honest about conflicts, and clear about gaps.
@@ -198,8 +198,8 @@ Prove that an agent can turn a class's pooled notes, its instructor's material, 
 - [ ] A student can sign up, join a course, upload notes, and get a cited study guide and cited chat answers in one session, without help from the team.
 - [ ] The guide's coverage report finds every planted missing or thin lecture in the evaluation set.
 - [ ] The guide flags at least 4 of 5 planted conflicts and shows every version with its sources.
-- [ ] Every statement in a guide links to a source, and every citation opens the note or page it names.
-- [ ] Chat explicitly declines at least 4 of 5 questions the class materials do not cover.
+- [ ] Every statement in a guide links to a source, and every citation opens the note or page it names. (As built, a line without a citation is marked "No source"; requirements section 8, D17.)
+- [ ] Chat explicitly declines at least 4 of 5 questions the class materials do not cover. (As built, the evaluation has 2 such questions; requirements D18.)
 - [ ] Instructor material, an endorsement, or a resolved conflict visibly changes what the next guide says or presents first.
 
 ### Features In Scope (MVP)
@@ -213,7 +213,7 @@ Priorities follow the approved user stories: **Must** is needed for the MVP loop
 | TA membership | TAs join a course with its instructor join code and get instructor permissions in that course only. | Should | V-1, FR-2.2 | Lets TAs endorse and review without a seeded account. |
 | Course requests | Any signed-in user can request a course that is not on Margins yet; instructors create it from the request or dismiss it. | Could | FR-2.5 | Gives students a path to a missing course without email or notifications. |
 | Course outline from public website | The system fetches the course's public website, same-site pages one level deep, and linked PDFs, and extracts a lecture-by-lecture outline (number, date, title, topics). The outline cannot be edited by hand. If no schedule is found, the course page says so and the course runs in topic-only mode with no coverage report. Fetched text becomes searchable website sources. | Must | V-2, FR-3 | Guides and coverage reports are organized around the course; without the outline there is nothing to compare notes against. |
-| Exams and refresh | When the site lists exams, they are extracted (name, date, lecture range) so guides can be scoped by exam. Course instructors can refresh the import, which replaces the outline and exam list. | Should | V-2, FR-3.3, FR-3.4 | Students study for specific exams, and sites change during the term. |
+| Exams and refresh | When the site lists exams, they are extracted (name, date, lecture range) so guides can be scoped by exam. Course instructors can refresh the import, which replaces the outline and exam list (as built, it also re-creates the website sources, so their trust signals are lost; requirements FR-3.4, D16). | Should | V-2, FR-3.3, FR-3.4 | Students study for specific exams, and sites change during the term. |
 | Notes upload and lecture tagging | Course members upload typed notes (Markdown, plain text, or text-based PDF, up to 5 MB). The system suggests a lecture, or none if unsure; the uploader accepts it, picks one or more lectures, or leaves the note untagged. Uploaders choose to show their name or appear as "Anonymous classmate". | Must | V-3, FR-4 | Pooled notes are the core input. |
 | Delete and replace notes | Uploaders can delete their own notes or replace the file with a new version that keeps its upvotes and endorsement. | Should | V-3, FR-4.6 | Students need to fix mistakes in what they shared. |
 | Instructor material | Course instructors upload slides, handouts, and their own notes. These are labeled "Instructor material" and are the most trusted source. | Must | FR-4.2 | Gives the agent an authoritative source to check student notes against. |
@@ -221,11 +221,11 @@ Priorities follow the approved user stories: **Must** is needed for the MVP loop
 | "Matches the slides" flag | Students flag a note as matching the posted lecture slides; this is a weaker signal than an endorsement. | Should | V-4, FR-5.2 | Lets students vouch for accuracy, not just helpfulness. |
 | Quality weight and source precedence | Ordinary code, not the LLM, computes each note's quality weight from smoothed upvotes, the slides flag, endorsement, and how often the note agrees with the majority in past conflict checks. When sources disagree, the order is: instructor material, endorsed note, majority of notes, slides-flagged note, upvotes. A help page explains the ranking in plain language. | Must (agreement score and help page: Should) | V-4, V-5, FR-6 | Trust must be predictable, explainable, and testable. |
 | Weighted search | Notes are split into passages and searched by meaning. Results combine relevance with the source's quality weight. Website sources rank like ordinary student notes. | Must | V-5, FR-6.5 | Both the guide and chat depend on finding the right passages. |
-| Study guide agent | For an exam, a lecture range, or the whole course, the agent decides which tools to use and in what order, and writes a guide that merges overlapping notes, cites the source note behind every claim, and states when no instructor has endorsed anything. Progress is shown step by step. | Must | V-6, FR-7 | This is the product's central value. |
+| Study guide agent | For an exam, a lecture range, or the whole course, the agent decides which tools to use and in what order, and writes a guide that merges overlapping notes, cites the source note behind every claim (as built, every section cites a source and uncited lines are marked "No source"), and states when no instructor has endorsed anything. Progress is shown step by step. | Must | V-6, FR-7 | This is the product's central value. |
 | Saved guides and versions | Every guide is saved per course and scope and visible to all course members. Regenerating creates a new version, and users can compare versions. | Should | V-6, FR-7.6 | Students return to guides, and instructors can see what the class is studying from. |
 | Coverage report | Lectures in scope with no tagged notes are reported as "missing" and those with fewer than a set number of notes (default 2) as "thin". Untagged notes do not count. | Must | V-6, FR-7.3 | Telling students what nobody covered is a core promise and is cheap to compute reliably. |
 | Conflict flagging | The agent flags factual differences (definitions, formulas, numbers, claims), not rewording. Every version is shown with its sources; the majority version is labeled "More commonly reported" and instructor material "Authoritative (instructor material)". | Must | V-6, FR-8 | Hiding disagreements would make the guide untrustworthy. |
-| Conflict resolution | A course instructor resolves a conflict by choosing the correct version, which can also endorse the note behind it. Later guides present it as resolved by the instructor. | Should | FR-8.5 | Gives instructors a direct way to correct misunderstandings. |
+| Conflict resolution | A course instructor resolves a conflict by choosing the correct version, which can also endorse the notes behind it (requirements FR-8.5, D14). Later guides present it as resolved by the instructor. | Should | FR-8.5 | Gives instructors a direct way to correct misunderstandings. |
 | Grounded chat | Course members ask questions. The agent searches the course's sources, follows the same precedence, answers with citations, and says explicitly when the materials do not cover the question. | Must | V-7, FR-10 | Students need targeted follow-up beyond the guide; this shows the same grounding in an interactive form. |
 | Private chat history | Each user's conversations are saved per course and visible only to them. | Should | V-7, FR-10.3 | Students return to earlier answers without exposing their questions. |
 | Instructor coverage view | Per lecture: number of tagged notes, how many are endorsed, whether instructor material exists, open and resolved conflicts, and missing or thin status. | Must | V-8, FR-9.1 | Gives instructors a reason to engage and endorse; built from data the guide already produces. |
@@ -301,7 +301,7 @@ The most important demo path is Journey 2 followed by Journey 4: a student signs
 
 1. A TA joins with the instructor join code and opens the coverage view.
 2. They see note counts, endorsements, instructor material, open conflicts, and missing or thin lectures, and run "Analyze course" to refresh the conflicts.
-3. They resolve a disputed topic by choosing the correct version and endorsing the note behind it.
+3. They resolve a disputed topic by choosing the correct version and endorsing the notes behind it.
 
 **Outcome:** The next guide presents the chosen version as resolved by the instructor, and chat prefers the endorsed note.
 **Limitation vs Full Vision:** No trend analysis across the term.
@@ -316,7 +316,7 @@ The most important demo path is Journey 2 followed by Journey 4: a student signs
 - **Accepted Limitation:** One course at a time, with up to about 200 notes, not thousands.
 - **Accepted Limitation:** Accounts are local and suitable for a demo, not for real-world deployment; instructor accounts are seeded by the team and their identity is not verified.
 - **Accepted Limitation:** The agent can mistake rewording for disagreement; flagged conflicts show every version so the student can judge.
-- **Accepted Limitation:** The majority of notes can be wrong; instructor material, endorsements, and resolved conflicts outrank it.
+- **Accepted Limitation:** The majority of notes can be wrong; instructor material, endorsements, and resolved conflicts outrank it. (As built, instructor material is labeled authoritative and a resolution is shown first, but an endorsed version is not moved ahead of a larger majority; requirements FR-6.1, D14, open item.)
 - **Accepted Limitation:** Notes, instructor material, and course-site text are sent to the Google Gemini API for processing.
 
 ### MVP Definition of Done
@@ -341,7 +341,7 @@ The most important demo path is Journey 2 followed by Journey 4: a student signs
 |------|-----------|--------|------------|
 | The agent misses steps, calls tools incorrectly, or drops citations | Medium | High | Keep the tool set small and well described; validate tool arguments and citations in code; treat uncited output as a failure; cap the number of agent steps |
 | False conflicts: rewording flagged as disagreement | High | Medium | Flag only factual differences; show every version so students can judge; tune on planted examples in the evaluation set |
-| The majority of notes is wrong | Medium | Medium | Instructor material, endorsements, and resolved conflicts outrank the majority; every version stays visible |
+| The majority of notes is wrong | Medium | Medium | Instructor material, endorsements, and resolved conflicts outrank the majority (as built, endorsements only break ties inside a disagreement; requirements FR-6.1); every version stays visible |
 | Course websites vary widely in structure | High | Medium | Show a clear message and run in topic-only mode when no schedule is found; demo with one or two well-structured public sites |
 | Model-generated evaluation notes are cleaner than real student notes, so results may be better than on real courses | Medium | Medium | Notes use varied personas and some untagged notes; report results as measured on a generated set; add real notes after the course |
 | The model's conflict checks vary from run to run (3-4 of 5 planted conflicts across three runs) | High | Medium | Report every run, not the best one; show every stored disagreement in the report; instructors can run Analyze course again |
@@ -377,5 +377,5 @@ These were open when the vision was first written and were settled during Requir
 
 - [ ] **Sending notes to a provider.** Students' notes and course-site text are sent to the Google Gemini API. Do users need to be told, or asked to agree, when they join a course page?
 - [ ] **Model reliability and limits.** Can `gemini-3.5-flash-lite` call tools reliably and produce well-cited output within its free or low-cost limits? Errors and rate limits are handled with clear, retryable messages (NFR-4), but the model's reliability still has to be tested in Construction: a two-call check (one function-calling round trip, one structured-output call) before U2's NFR Requirements, a manual spot check of a generated guide at CP4, and the evaluation harness.
-- [ ] **Weight constants and thresholds.** The exact weight constants and the "thin" coverage threshold are to be set in Functional Design.
+- [x] **Weight constants and thresholds.** The exact weight constants and the "thin" coverage threshold are to be set in Functional Design. *Resolved:* weight constants set in U3 (requirements FR-6.4, D14); "thin" means fewer than 2 tagged notes (`THIN_THRESHOLD`, U4 and U5; D17, D18).
 - [ ] **Evaluation.** Is the planned evaluation set (one or two courses, about 30 notes, planted gaps and conflicts) large enough to judge guide quality?

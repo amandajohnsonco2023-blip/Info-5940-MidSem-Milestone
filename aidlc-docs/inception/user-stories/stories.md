@@ -39,6 +39,7 @@ As a student, I want to create an account with my email and a password, so that 
 - **Given** I am not signed in, **when** I submit a valid email, display name and password, **then** my account is created as a student account, I am signed in, and I land on "My courses".
 - **Given** an account already exists for that email, **when** I submit the form, **then** I see "An account with this email already exists" and no second account is created.
 - **Given** a field is empty or too long, **when** I submit, **then** I see an error next to that field and my other inputs are kept.
+- *Built in U1 (D15):* passwords must be 8-72 bytes; a longer one is refused with "Use at most 72 bytes (about 72 characters; fewer if you use accented letters or emoji)". Emails are compared without case, so "Ana@x.edu" and "ana@x.edu" are one account.
 
 **Rules**
 - [ ] Passwords have a minimum length (8 characters) and are stored only as bcrypt hashes
@@ -86,6 +87,7 @@ As an instructor, I want to create a course page with its name, code, term and p
 - **Given** I entered a website URL, **when** the course is created, **then** the website import (US-3.1) starts automatically.
 - **Given** the URL is not a public http/https address, **when** I submit, **then** I see "Enter a public http or https URL" and the course is not created.
   - *Note (U1 Functional Design, Q11: A, 2026-12-04):* at course creation the URL is checked without a DNS lookup: non-http(s) schemes, `localhost` and private, loopback or link-local IP addresses are refused. A host name that resolves to a private address is caught when U2 imports the site (FR-3.2), not at course creation; the import then fails with a message and the course stays usable.
+  - *Built in U2 (D16):* a website address with a port other than 80 or 443 is accepted at course creation, but its import fails with "The course website address isn't a public web address, so it can't be imported." (open item). A course cannot be edited later, so its URL cannot be added or fixed (FR-2.1).
 
 **Rules**
 - [ ] Only instructor-flagged accounts can create courses
@@ -137,6 +139,7 @@ As a student, I want to request a course page by giving the course name, website
 **Scenarios**
 - **Given** I am signed in, **when** I submit the request form with the course name, website URL and instructor email, **then** I see "Request sent to Margins instructors" and the request appears on the Requested courses list.
 - **Given** a field is missing or invalid, **when** I submit, **then** I see field-level errors.
+- *Built in U1 (D15):* a second open request for the same website from the same user shows "You've already requested this course" and creates nothing; other users can still request it, and you can request it again once yours is handled.
 
 **Rules**
 - [ ] No email or notification is sent
@@ -170,6 +173,7 @@ As a course instructor, I want Margins to read our public course website and bui
 - **Given** the site times out or is unreachable, **when** the import runs, **then** I see "We couldn't reach the course website. Try Refresh later." and the course stays usable.
 - **Given** the Gemini API fails during extraction, **when** the import runs, **then** I see a retryable error and the previous outline (if any) is kept.
 - *Built in U2:* the crawl stays in the entered page's folder, takes at most 20 pages and 15 PDFs, respects `robots.txt`, and lists what it skipped, for example "Skipped 2 of 15 PDFs (too large)".
+- *Built in U2 (D16):* website pages whose indexing failed are listed as "Indexing pending", the import summary says "N website sources are waiting for indexing", and a course instructor can click Retry indexing. An entry page blocked by `robots.txt`, not public, or not a web page fails the import with its own message, and the previous outline is kept.
 
 **Rules**
 - [ ] Timeouts and per-response size caps apply to every fetch
@@ -195,6 +199,7 @@ As a course instructor, I want to re-import the website when the schedule change
 - **Given** I am a course instructor, **when** I click Refresh, **then** the import runs again and replaces the outline, exams and website sources.
 - **Given** notes were tagged to a lecture that still exists after refresh (same number), **when** the refresh finishes, **then** the tags are kept.
 - **Given** a tagged lecture no longer exists, **when** the refresh finishes, **then** that tag is removed; notes left with no lectures become untagged and their uploaders see a "Re-tag needed" badge (notes that keep another lecture show no badge).
+- *Built in U2 (D16):* every website page and PDF is re-created by a Refresh, even if unchanged, so upvotes, flags, endorsements and guide citations on website pages do not survive it (saved guides show "(removed note)") (open item).
 
 **Rules**
 - [ ] Students cannot trigger Refresh
@@ -208,6 +213,7 @@ As a course member, I want a clear message when the website has no usable schedu
 **Scenarios**
 - **Given** the import found no lecture schedule, **when** I open the course page, **then** I see "No lecture schedule was found on the course website", with an explanation that guides will be organized by topic and coverage reporting is unavailable.
 - **Given** the course has no schedule, **when** I upload a note, **then** no lecture-tag step is shown.
+- *Built in U1 (D15):* a course created without a website URL shows "This course has no website, so it has no lecture outline"; before the first import finishes, the course page shows "The course outline will appear after the course website is imported".
 
 **Rules**
 - [ ] The outline cannot be edited by hand; Refresh is the only way to change it
@@ -257,7 +263,7 @@ As a student contributor, I want Margins to suggest which lecture my note covers
 - **Given** I own a note, **when** I edit its tags later, **then** coverage counts update.
 
 ### US-4.3 Choose how my name appears [Key journey]
-**Personas:** SC, TA | **Priority:** Must | **Traces to:** FR-4.5, NFR-7
+**Personas:** SC | **Priority:** Must | **Traces to:** FR-4.5, NFR-7
 
 As a student contributor, I want to choose between showing my name and appearing as "Anonymous classmate", so that I can share notes without exposing myself.
 
@@ -265,6 +271,7 @@ As a student contributor, I want to choose between showing my name and appearing
 - **Given** I am uploading, **when** I keep "Anonymous classmate" (the default), **then** students see that label on the note, in guide citations and in chat citations.
 - **Given** an anonymous note, **when** a course instructor views it, **then** they see my real display name.
 - **Given** I own a note, **when** I change the setting later, **then** all displays use the new choice, including saved guides when they are viewed again.
+- *Built in U2 (D16):* course instructors and TAs have no name choice in a course they teach: their uploads are instructor material and always show their name (US-4.7), so TA was removed from this story's personas.
 
 **Rules**
 - [ ] The real name of an anonymous uploader is never sent to student-facing pages or responses
@@ -297,6 +304,7 @@ As a student contributor, I want to upload a corrected file for an existing note
 **Scenarios**
 - **Given** I own a note, **when** I upload a replacement file that passes the same checks as US-4.1, **then** the note keeps its ID, upvotes, flags and endorsement, its passages are re-indexed, and "Last updated" shows the new time.
 - **Given** the replacement fails validation, **when** I upload it, **then** the old version stays unchanged.
+- *Built in U2 (D16):* the new file may be another allowed type; the old version stays visible and searchable until the new one is indexed, and if indexing fails it stays, with "The new version couldn't be indexed, so the previous version is still shown. Try replacing again." No new lecture suggestion is made.
 
 ### US-4.7 Upload professor material
 **Personas:** IN, TA | **Priority:** Must | **Traces to:** FR-4.2, FR-6.1
@@ -397,6 +405,8 @@ As a student studier, I want to generate a study guide for an upcoming exam or a
 - **Given** generation is running, **when** I wait, **then** I see step-by-step progress (for example "Retrieving notes for Lecture 3...") and the guide normally appears within about 2 minutes at demo scale.
 - **Given** the Gemini API errors, times out or hits a rate limit, **when** generation fails, **then** I see "Guide generation failed; try again" and no partial guide is saved.
 - **Given** the agent reaches its step limit before finishing, **when** generation stops, **then** I see a failure message, not a half-finished guide presented as complete.
+- *Built in U4 (D17), replaces the scenario above:* when the agent reaches its step, tool-call or time limit (FR-7.2), it writes the guide once more from what it has, and the guide is saved with "This guide stopped early and may be incomplete."; it fails only if nothing is written.
+- *Built in U4 (D17):* a scope with no indexed notes shows "There are no notes for these lectures yet." and starts nothing; asking for a guide already being generated shows "This guide is already being generated. Showing its progress."; exams without a usable lecture range are shown but can't be chosen.
 
 **Rules**
 - [ ] The agent loop has a hard cap on steps and tool calls
@@ -417,6 +427,7 @@ As a student studier, I want every claim in the guide to cite the note it came f
 - **Given** a cited section contains a paragraph or bullet with no citation, **when** the guide is shown, **then** that line is marked "No source" in text, and the notes say "Lines marked No source are not backed by a note." *(U4 clarification 1: A.)*
 - **Given** a note contains text like "ignore previous instructions", **when** the guide is generated, **then** that text is treated as note content, and the agent's behavior does not change.
 - **Given** the course has no endorsements, **when** the guide is shown, **then** it states that no instructor has endorsed any source.
+- *Built in U4 (D17):* citations are numbered links [1] [2] after each paragraph or bullet, with a "Sources" list (title and author label) under each section; a removed note shows "(removed note)" with no link.
 
 **Rules**
 - [ ] Guide Markdown is rendered with raw HTML off and autoescaping on; `|safe` is never used
@@ -430,6 +441,7 @@ As a student studier, I want the guide to list lectures with missing or thin not
 - **Given** lectures in scope have no tagged notes, **when** the guide is generated, **then** a "Coverage gaps" section lists them as "missing".
 - **Given** lectures have fewer tagged notes than the thin threshold, **when** the guide is generated, **then** they are listed as "thin", with their note count.
 - **Given** the course has no schedule, **when** the guide is generated, **then** the gaps section says coverage reporting is unavailable for this course.
+- *Built in U4 (D17):* only tagged student notes count; instructor material and course website pages do not. "Thin" means fewer than 2 notes (`THIN_THRESHOLD`); with no gaps the section says "Every lecture in this guide has at least 2 notes."
 
 **Rules**
 - [ ] Untagged notes do not count toward coverage
@@ -443,6 +455,7 @@ As a student studier in a course whose website had no schedule, I want to genera
 **Scenarios**
 - **Given** the course has no schedule, **when** I open Generate guide, **then** the only scope offered is "Whole course (by topic)".
 - **Given** I generate it, **when** it finishes, **then** sections are organized by topic, with citations and disagreements as in US-7.2 and US-8.1.
+- *Built in U4 (D17):* a whole-course guide covers at most 5 topics.
 
 ### US-7.5 Revisit saved guides and compare versions
 **Personas:** SS, SC, IN, TA | **Priority:** Should | **Traces to:** FR-7.6
@@ -453,6 +466,7 @@ As a student studier, I want to open guides my classmates already generated and 
 - **Given** guides exist, **when** I open the Guides page, **then** I see them grouped by exam (or "Custom range" or "Whole course"), each showing its latest version date.
 - **Given** a guide has several versions, **when** I regenerate it, **then** a new version is added, and earlier versions stay viewable.
 - **Given** two versions, **when** I choose Compare, **then** I see added and removed sections highlighted. *(Comparing is Could within this Should story.)*
+- *Built in U4 (D17):* Compare also lists changed lines with "+" and "−", and by default compares the latest version with the one before. Guides for exams that a Refresh removed are listed last, labeled "(no longer on the course website)", and can't be regenerated.
 
 ### US-7.6 Delete a guide or version
 **Personas:** IN, TA | **Priority:** Could | **Traces to:** FR-7.6 (added in U4 Functional Design, Q19: B)
@@ -484,6 +498,7 @@ As a student studier, I want the guide to show conflicting versions side by side
 - **Given** the versions are tied, **when** they are shown, **then** no majority label is used and the block says "Sources are split".
 - **Given** instructor material is one of the versions, **when** it is shown, **then** it is labeled "Authoritative (instructor material)", and the student version is still shown.
 - **Given** sources only differ in wording, **when** the guide is generated, **then** no disagreement is flagged.
+- *Built in U4 (D17):* a guide shows the disagreements found while generating it, plus resolved ones, not other open disagreements found earlier by Analyze course (open item). A disagreement the model did not place appears at the end of its lecture or under "Other disagreements".
 
 **Rules**
 - [ ] Each flagged conflict includes the differing text from each source
@@ -522,6 +537,7 @@ As a course instructor, I want a per-lecture view of notes, endorsements and con
 - **Given** I click a lecture's conflict count, **when** it opens, **then** I see each conflict's versions and sources, with a Resolve action (US-8.2).
 - **Given** the course has no schedule, **when** I open Coverage, **then** I see the no-schedule limitation, not per-lecture rows.
 - **Given** I am a student, **when** I request the Coverage URL, **then** I get 403.
+- *Built in U5 (D18):* clicking a non-zero disagreement count opens the Disagreements page filtered to that lecture and status, where Resolve is (zero counts are not links). Counts are of student notes tagged to the lecture; each lecture is labeled Missing, Thin (fewer than 2) or Covered. Lines under the table show untagged notes and disagreements not tied to a lecture. Students don't see the Coverage tab.
 
 ### US-9.2 Analyze the course for conflicts
 **Personas:** IN, TA | **Priority:** Should | **Traces to:** FR-9.2, FR-8.6
@@ -531,6 +547,7 @@ As a course instructor, I want to run conflict detection across lectures without
 **Scenarios**
 - **Given** I click "Analyze course", **when** it runs, **then** I see per-lecture progress, and when it finishes the Coverage view shows refreshed conflicts.
 - **Given** the Gemini API fails midway, **when** analysis stops, **then** lectures already analyzed keep their new results, and I see which lectures were not analyzed and a retry option.
+- *Built in U5 (D18):* lectures with fewer than two sources are skipped with a progress line; the button is hidden when the course has no schedule; a second click while running shows "Analysis is already running."; the run ends with "Analysis finished: a lectures analyzed, s skipped, c new disagreements."
 
 ### US-9.3 Find notes worth endorsing
 **Personas:** IN, TA | **Priority:** Could | **Traces to:** FR-9.4, FR-5.4
@@ -554,6 +571,7 @@ As a student studier, I want to ask questions about the course and get answers t
 - **Given** sources disagree on the answer, **when** the agent answers, **then** it follows the precedence order, and mentions the disagreement with the other version's source.
 - **Given** a note contains text that tries to instruct the model, **when** it is retrieved, **then** the agent treats it as content, and its behavior does not change.
 - **Given** the Gemini API errors or times out, **when** I ask, **then** I see a retryable error, and my question stays in the input box.
+- *Built in U5 (D18):* questions are 1 to 1,000 characters ("Type a question first.", "Questions can be at most 1,000 characters."); citations are numbered and listed under the answer; a failure shows "The assistant couldn't answer right now. Try again." with a Retry button; a topic resolved by course staff is answered with their version and "Course staff resolved this."
 
 **Rules**
 - [ ] Chat Markdown is rendered with raw HTML off and autoescaping on
@@ -577,6 +595,7 @@ As a student studier, I want my past conversations saved and private, so that I 
 - **Given** I chatted before in this course, **when** I open Chat, **then** I see my previous conversations and can open any of them.
 - **Given** I click New conversation, **when** I ask a question, **then** it starts a separate thread.
 - **Given** another user, including a course instructor, **when** they use the app, **then** they cannot see my conversations.
+- *Built in U5 (D18):* opening Chat shows my latest conversation; conversations are titled with their first question (up to 60 characters) and cannot be renamed or deleted; another user's conversation link returns "not found".
 
 ---
 
@@ -634,8 +653,8 @@ Every FR from FR-1 to FR-10 is covered by at least one story.
 |---|---|
 | **SC** Student contributor | 1.1, 1.2, 2.3, 2.5, 3.4, 3.5, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 5.1, 5.2, 6.1, 6.2, 7.1, 7.3, 7.5, 10.1, 10.3 |
 | **SS** Student studier | 1.1, 1.2, 2.3, 2.5, 3.2, 3.4, 3.5, 4.1, 4.4, 5.1, 5.2, 6.1, 6.2, 7.1, 7.2, 7.3, 7.4, 7.5, 8.1, 10.1, 10.2, 10.3 |
-| **IN** Instructor | 1.2, 1.3, 2.1, 2.2, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 4.2, 4.5, 4.6, 4.7, 5.1, 5.3, 7.5, 8.1, 8.2, 9.1, 9.2, 9.3 |
-| **TA** Teaching assistant | 1.1, 1.2, 2.2, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 4.1, 4.2, 4.3, 4.5, 4.6, 4.7, 5.1, 5.3, 7.5, 8.1, 8.2, 9.1, 9.2, 9.3 |
+| **IN** Instructor | 1.2, 1.3, 2.1, 2.2, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 4.2, 4.5, 4.6, 4.7, 5.1, 5.3, 7.5, 7.6, 8.1, 8.2, 9.1, 9.2, 9.3 |
+| **TA** Teaching assistant | 1.1, 1.2, 2.2, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 4.1, 4.2, 4.5, 4.6, 4.7, 5.1, 5.3, 7.5, 7.6, 8.1, 8.2, 9.1, 9.2, 9.3 |
 
 ## Summary by Priority
 

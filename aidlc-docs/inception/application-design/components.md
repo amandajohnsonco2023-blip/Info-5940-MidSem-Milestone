@@ -38,6 +38,8 @@ scripts/
 tests/                 # mirrors app/ (unit, property-based, integration with fakes)
 ```
 
+*Built in U1 (requirements D15):* `app/main.py` only creates the app; `app/factory.py` (`create_app`) registers routers and runs startup. Shared U1 modules also include `clock.py`, `errors.py`, `forms.py`, `logging_setup.py` (secret redaction), `dbtypes.py` and `app/web/markdown.py` (`render_markdown`); `app/demo/` holds the `seed-demo` command (D11). `config.py` also holds `GEMINI_EMBEDDING_DIM`, `GEMINI_TIMEOUT_SECONDS` (60), `GEMINI_EMBED_TIMEOUT_SECONDS` (20), `JOB_MAX_WORKERS`, `THIN_THRESHOLD`, `GUIDE_TIME_BUDGET_SECONDS` and U5's chat settings. U5 added `app/evaluation/` (C16).
+
 **Layering inside a feature package (Q8: A):** routes handle HTTP only (form parsing, auth dependencies, choosing templates). Services hold all business logic and permission re-checks and receive a SQLModel `Session`. There is no repository layer.
 
 ---
@@ -61,7 +63,7 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 | C13 | Coverage and Course Analysis | `app/coverage/` | Feature + pure logic | US-9.1 to US-9.3, US-7.3 |
 | C14 | Cited Chat | `app/chat/` | Feature | US-10.1 to US-10.3 |
 | C15 | Jobs and Progress | `app/jobs/` | Infrastructure | US-3.1, US-4.1, US-7.1, US-9.2 |
-| C16 | Evaluation Harness | `scripts/evaluate.py` | Tooling | NFR-5 evaluation script |
+| C16 | Evaluation Harness | `app/evaluation/`, `scripts/evaluate.py`, `scripts/generate_planted_set.py` | Tooling | NFR-5 evaluation script |
 
 ---
 
@@ -76,6 +78,8 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 - Provide auth dependencies: `require_user`, `require_instructor_flag`, `require_member(course_id)`, `require_course_instructor(course_id)` (FR-1.4, FR-2, Q13: A).
 - Render Markdown with markdown-it-py, raw HTML disabled; keep Jinja2 autoescaping on; never use `|safe` on user or model content (FR-7.7, NFR-2).
 - Shared layout, navigation ("My courses"), flash messages and error pages; convert service exceptions (not found, forbidden, validation) to HTTP responses.
+
+*Built in U1 (requirements D15):* the app refuses to start without a 32+ character `SESSION_SECRET`; sessions last 7 days; non-members get 404 and students on instructor pages 403; HTMX requests get redirects and errors swapped into the page; a log filter redacts secrets; times are shown in America/New_York.
 
 **Interface:** FastAPI dependencies and a `render_markdown` Jinja2 filter, used by every feature router.
 
@@ -123,6 +127,8 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 - Hand fetched page and PDF text to C5/C6 as `website` sources (FR-3.7).
 - Runs as a background job (C15) because it can take a while.
 
+*Built in U2 (requirements D12, D16):* one structured extraction call; ports 80/443 only, every resolved address checked and pinned, `robots.txt` respected, 20 pages / 15 PDFs / 5 MB / 5 minutes; the import starts automatically after course creation (`start_import_after_create`); Refresh removes and re-creates every website source. Crawling and extraction are functions (`plan_crawl`, `extract_html_text`, `extract_pdf_text`, `RobotsRules`), not classes; contracts in `component-methods.md` C4.
+
 **Interface:** `SiteImportService.import_site(course_id, job_id)`; internal helpers `SafeFetcher`, `SiteCrawler`, `TextExtractor`, `CourseStructureExtractor`.
 **Owns entities:** none of its own; writes `Lecture`/`Exam` through C3 and website `Source`s through C5.
 
@@ -140,6 +146,8 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 - "Last updated" timestamps.
 - **Public view presenter (Q13: A):** the only function that turns a source into what a viewer may see. It shows "Anonymous classmate" instead of the uploader's name unless the viewer is a course instructor. Templates and agent tools only receive this view (NFR-7).
 
+*Built in U2 (requirements D12, D16):* only the extracted text is kept, not the file; uploads are parsed in the request (a PDF can take up to about 5 s); course instructors' uploads are instructor material with no name choice; an identical website source is stored once (A4); "Re-tag needed" and Retry indexing; website sources are removed only by Refresh. The presenter is `present_source(source, uploader_name, viewer, lectures)` plus `present_detail` (see `component-methods.md` C5).
+
 **Interface:** `SourceService`, `present_source(source, viewer_role)`.
 **Owns entities:** `Source` (type `student_note` | `professor_material` | `website`), `SourceLectureTag`.
 
@@ -154,6 +162,8 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 - Embed passages through C9 (`gemini-embedding-001`) and store vectors in SQLite.
 - Re-index on replace (delete old passages, create new ones).
 - Ask C9 for a lecture suggestion for a new note given the course outline (returns none when unsure).
+
+*Built in U2 (requirements D12):* on replace, the old passages stay until the new embedding succeeds, then are swapped; failed indexing leaves "Indexing pending" with `retry_indexing`; website pages are indexed by `index_website_source`; unfinished jobs are recovered at startup.
 
 **Interface:** `IngestionService.process_source(source_id, job_id)`; pure helpers `parse_file`, `chunk_text`.
 **Owns entities:** `Passage` (text, position, embedding).
@@ -205,6 +215,8 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 - `FakeModelClient` with scripted responses for tests; the regular suite never calls live Gemini (NFR-5).
 - Never logs the API key or full prompts containing secrets.
 
+*Built in U2, U4, U5 (requirements D12, D13, D19):* text-generation calls time out after 60 s (raised from 30 by U4), embeddings after 20 s, 3 attempts; a structured answer that fails its schema is asked for once more, then raises `ModelOutputError`; `UnavailableModelClient` is used when no API key is set; no client-side rate limiter. U5 added a second, one-attempt chat client (30 s; `GeminiClient(..., attempts=1)`). No prompt, note or website text is ever logged.
+
 **Interface:** `ModelClient` protocol; `ModelTurn`, `ToolCall`, `Message` types.
 **Owns entities:** none.
 
@@ -221,6 +233,8 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 - **Prompt safety:** source text is always passed as quoted content in tool results, separated from system instructions, never as instructions (NFR-2).
 - **Citation validator:** parse `[P<id>]` markers, check each refers to a passage retrieved during this run, map to note-level citations (title plus public uploader name, or "Course website: ..."), and reject sections with no valid citation (FR-7.3, FR-10.2, NFR-4).
 - Emit progress events through a callback (C15) at each tool call.
+
+*Built in U4 (requirements D17):* `cite_source` was replaced by `[P<id>]` markers checked by `CitationValidator`, which also keeps uncited lines in cited sections marked "No source" and fails only when no section is cited; `get_resolved_conflicts` was added. Guide caps grow with the lectures in scope (`min(6+L, 24)` steps, `min(10+3L, 60)` tool calls) with a 150 s time budget; at a cap or the budget the model gets one final turn without tools. Chat uses 6 steps / 8 tool calls; each Analyze course lecture 8 / 12 (U5).
 
 **Interface:** `AgentRunner.run(profile, context, user_message, on_progress)`; `ToolRegistry`; `CitationValidator`.
 **Owns entities:** none (results are stored by C11, C12, C14).
@@ -253,6 +267,8 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 - Store citations so a deleted note shows as "(removed note)" (FR-4.6).
 - Note in the guide when no source in the course is endorsed (FR-5.4).
 
+*Built in U4 (requirements D17):* one shared guide per course and scope with at most one running job; an empty scope starts nothing; a version stores a JSON `GuideDocument` (sections, blocks, disagreement snapshots, coverage report, notes) instead of a Markdown body; course instructors can delete a version or a guide (US-7.6); Compare shows changed lines.
+
 **Interface:** `GuideService`.
 **Owns entities:** `Guide`, `GuideVersion`, `GuideCitation`.
 
@@ -266,6 +282,8 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 - Instructor coverage view per lecture: tagged notes, endorsed count, professor material present, open and resolved conflicts, missing/thin status (FR-9.1); the "no schedule" state instead of rows (FR-9.3).
 - "Analyze course": start a job that runs the `analyze_course` profile per lecture and refreshes conflicts (FR-9.2).
 - Highest-weighted unendorsed notes as candidates to review (FR-9.4).
+
+*Built in U4 and U5 (requirements D17, D18):* U4 also built `app/coverage/report.py` (`CoverageReport`) and `compute_coverage`. Counts are of tagged student notes only; labels Missing / Thin / Covered; disagreement counts link to C11's Disagreements page; endorsement candidates are up to 10 indexed student notes. Analyze course runs lectures one after another, skips lectures with fewer than 2 sources, allows one run per course, and can retry only the remaining lectures.
 
 **Interface:** `CoverageService`; pure module `gaps.py`.
 **Owns entities:** none.
@@ -282,6 +300,8 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 - Run the `chat` agent profile (C10) for each question; return a cited answer, or a plain "the course materials don't cover this" when citations can't be produced (FR-10.2).
 - Runs within the request (about 20 seconds, NFR-3), using an HTMX loading indicator rather than a job.
 
+*Built in U5 (requirements D13, D18):* one-attempt chat client (30 s, 15 s budget); the model sees the last 3 exchanges; uncited sentences are removed and "not covered" is decided from citations, with no similarity threshold; threads cannot be renamed or deleted, and other users (course instructors included) get 404.
+
 **Interface:** `ChatService`.
 **Owns entities:** `ChatThread`, `ChatMessage`.
 
@@ -296,6 +316,8 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 - Serve a small job-status partial that the page polls with HTMX every 1-2 seconds until the job finishes.
 - Job kinds: `site_import`, `source_processing`, `guide_generation`, `course_analysis`.
 
+*Built in U1 and U5 (requirements D15, D18):* at most `JOB_MAX_WORKERS` (4) jobs run at once, the rest show "Waiting to start..."; one active `site_import` and one `course_analysis` job per course; at startup unfinished jobs are marked failed ("This task was interrupted. Please try again."); U5 lets a failed job keep a `result_ref` (Analyze course's retry list).
+
 **Interface:** `JobService`, `JobRunner.start(job, work)`, `JobRunner.shutdown()`.
 **Owns entities:** `Job`, `JobEvent`.
 
@@ -308,6 +330,8 @@ tests/                 # mirrors app/ (unit, property-based, integration with fa
 - Load a planted test set (real notes with known gaps, conflicts and a professor-material contradiction) into a scratch database.
 - Run guide generation and course analysis with the live `GeminiClient`.
 - Report which planted items were found. Not part of the regular pytest run.
+
+*Built in U5 (requirements D13, D18):* the planted set is model-generated, not real notes: `scripts/generate_planted_set.py` generates it once from `manifest.toml` into `tests/fixtures/planted_set/`, where it is reviewed and committed. The logic is in `app/evaluation/` (manifest, generation, matching, runner, CLI); a run also asks 8 chat probes (2 not covered), measures citation validity and writes `reports/evaluation-<date>.md`.
 
 **Interface:** `uv run python scripts/evaluate.py`.
 **Owns entities:** none (uses a separate scratch database).
@@ -337,9 +361,9 @@ Names and relationships only; fields are set in Functional Design per unit.
 | `ConflictSupport` | C11 | links a `ConflictVersion` to one supporting `Source`, with a quoted excerpt (added in U3, D14) |
 | `ConflictResolution` | C11 | resolves a `Conflict` by choosing a `ConflictVersion` |
 | `Guide` | C12 | belongs to `Course`; a scope (exam, lecture range or whole course); has many `GuideVersion` |
-| `GuideVersion` | C12 | belongs to `Guide`; Markdown body; has many `GuideCitation` |
+| `GuideVersion` | C12 | belongs to `Guide`; a JSON `GuideDocument` (sections, disagreement snapshots, coverage report, notes) with counts of dropped sections and uncited lines and the stop reason (built in U4, D17); has many `GuideCitation` |
 | `GuideCitation` | C12 | links `GuideVersion` to `Source` (nullable after delete, shown as "(removed note)") |
-| `ChatThread` | C14 | belongs to `User` and `Course`; has many `ChatMessage` |
-| `ChatMessage` | C14 | belongs to `ChatThread`; role, text, citations |
+| `ChatThread` | C14 | belongs to `User` and `Course`; title (first question, 60 characters) and last activity time (built in U5, D18); has many `ChatMessage` |
+| `ChatMessage` | C14 | belongs to `ChatThread`; position, role, outcome (cited, partly covered, not covered), body, cited source IDs (labels built when viewed), uncovered part (built in U5, D18) |
 | `Job` | C15 | belongs to `Course`; requested by `User`; has many `JobEvent` |
 | `JobEvent` | C15 | belongs to `Job`; progress message and time |

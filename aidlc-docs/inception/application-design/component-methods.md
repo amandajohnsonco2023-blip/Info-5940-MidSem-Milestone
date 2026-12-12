@@ -27,8 +27,8 @@ def require_member(course_id: int, user: User = Depends(require_user), session: 
     # returns CourseContext(course, user, role).
 def require_course_instructor(ctx: CourseContext = Depends(require_member)) -> CourseContext
     # 403 unless role is course instructor (professor or TA).
-def login_user(response: Response, user: User) -> None
-def logout_user(response: Response) -> None
+def login_user(request: Request, user: User, now: datetime) -> None   # built in U1 (D15): fresh session with user ID and login time
+def logout_user(request: Request) -> None                            # built in U1 (D15)
 def render_markdown(text: str) -> Markup
     # markdown-it-py with raw HTML disabled; the result is safe because HTML is escaped.
 
@@ -40,7 +40,8 @@ def page_extensions(request: Request, page: str, session: Session, ctx: CourseCo
     # merges the template context later units register on app.state.page_extensions[page]
     # ("course_page", "lecture_page"); U2 adds note lists and counts, U3 will add badges
 def create_app(settings=None, clock=None, executor=None, model_client=None,
-               fetcher_factory=None) -> FastAPI          # app/factory.py; last two are U2 test seams
+               fetcher_factory=None, chat_model_client=None) -> FastAPI
+    # app/factory.py; model_client and fetcher_factory are U2 test seams; chat_model_client is U5's (D18)
 ```
 
 ## C2: Accounts (`app/accounts/`)
@@ -58,6 +59,8 @@ def seed_instructors(session: Session, list_file: Path, clock: Clock, bcrypt_rou
     # CLI `uv run seed-instructors <file.csv>`: create/flag instructor accounts
 def seed_instructor_rows(session, rows: list[SeedRow], clock, bcrypt_rounds) -> SeedReport
     # same logic without a file; used by seed-demo (U1 Code Generation)
+def seed_demo(session: Session, clock: Clock, bcrypt_rounds: int = DEFAULT_ROUNDS) -> DemoReport
+    # app/demo/service.py; CLI `uv run seed-demo`: demo course, outline and logins (D11, D15)
 ```
 
 ## C3: Courses and Membership (`app/courses/`)
@@ -289,10 +292,14 @@ class ModelClient(Protocol):
 class GeminiClient(ModelClient): ...      # google-genai via GeminiTransport; settings GEMINI_MODEL,
                                           # GEMINI_EMBEDDING_MODEL, GEMINI_EMBEDDING_DIM, timeouts;
                                           # 3 attempts for 429/5xx/timeouts; raises ModelUnavailableError
+                                          # timeouts: 60 s text generation (U4), 20 s embeddings (D19);
+                                          # `attempts=` keyword added by U5 (D18)
 class UnavailableModelClient(ModelClient): ...   # no GEMINI_API_KEY: every call raises ModelUnavailableError
 class FakeModelClient(ModelClient): ...   # tests: scripted turns and structured outputs, deterministic
                                           # embeddings, failure injection, call log
 def get_model_client(request: Request) -> ModelClient            # app.state.model_client
+def build_chat_model_client(settings: Settings) -> ModelClient   # U5 (D13, D18): one attempt, CHAT_MODEL_TIMEOUT_SECONDS (30)
+def get_chat_model_client(request: Request) -> ModelClient       # app.state.chat_model_client
 def quote_content(label: str, text: str) -> str                  # source text as content, never instructions
 ```
 
@@ -456,7 +463,8 @@ class JobService:
                   total: int | None = None) -> JobEvent
         # commits; refuses to run with uncommitted changes in the session (NFR design D2)
     def succeed(self, job_id: int, result_ref: str | None = None) -> None
-    def fail(self, job_id: int, user_message: str) -> None
+    def fail(self, job_id: int, user_message: str, result_ref: str | None = None) -> None
+        # result_ref added by U5 (D18): Analyze course keeps its retry list on a failed job
     def get_status(self, ctx: CourseContext, job_id: int) -> JobStatusView     # polled by HTMX
     def latest_for_course(self, course_id: int, kind: JobKind) -> Job | None   # course page import status (added at U2 FD)
     def recover_interrupted(self) -> int                                        # startup (BR-8.6)

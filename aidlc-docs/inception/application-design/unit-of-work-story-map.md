@@ -2,7 +2,7 @@
 
 **Stage**: INCEPTION - Units Generation (revised 2026-12-04 for sequential construction)
 
-Every one of the 39 stories in `stories.md` is assigned to exactly **one primary unit** (the unit that owns delivering it and its acceptance criteria). **Contributing units** provide a service the story needs or add their part to it. Priorities are kept from `stories.md`; Must stories are built first in each unit (Q3: A).
+Every one of the 40 stories in `stories.md` (39 at Units Generation; US-7.6 added in U4, D17) is assigned to exactly **one primary unit** (the unit that owns delivering it and its acceptance criteria). **Contributing units** provide a service the story needs or add their part to it. Priorities are kept from `stories.md`; Must stories are built first in each unit (Q3: A).
 
 Units, in build order: **U1** Platform and Access, **U2** Content Ingestion, **U3** Trust and Retrieval, **U4** Agent Core and Study Guides, **U5** Chat, Coverage and Evaluation.
 
@@ -45,6 +45,7 @@ Units, in build order: **U1** Platform and Access, **U2** Content Ingestion, **U
 | US-7.3 | See what nobody covered | Must | U4 | U1 (outline) | | CP4 |
 | US-7.4 | Generate a topic guide for a course without a schedule | Should | U4 | U1 (no-schedule state) | | CP4 |
 | US-7.5 | Revisit saved guides and compare versions | Should | U4 | | | CP4 |
+| US-7.6 | Delete a guide or version (added in U4, D17) | Could | U4 | | | CP4 |
 | US-8.1 | See where sources disagree | Must | U3 | U4 (guide displays conflicts) | | CP4 |
 | US-8.2 | Resolve a conflict | Should | U3 | U5 (coverage view entry point) | | CP5 |
 | US-9.1 | See coverage per lecture | Must | U5 | U1 (outline), U2 (tags), U3 (endorsements, conflicts), U4 (`gaps.py`) | | CP5 |
@@ -65,13 +66,13 @@ Units, in build order: **U1** Platform and Access, **U2** Content Ingestion, **U
 | 1 | U1 Platform and Access | 7 | 1 | 2 | **10** | 1.1, 1.2, 1.3, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.5 |
 | 2 | U2 Content Ingestion | 7 | 4 | 0 | **11** | 3.1, 3.2, 3.3, 3.4, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7 |
 | 3 | U3 Trust and Retrieval | 3 | 4 | 0 | **7** | 5.1, 5.2, 5.3, 6.1, 6.2, 8.1, 8.2 |
-| 4 | U4 Agent Core and Study Guides | 3 | 2 | 0 | **5** | 7.1, 7.2, 7.3, 7.4, 7.5 |
+| 4 | U4 Agent Core and Study Guides | 3 | 2 | 1 | **6** | 7.1, 7.2, 7.3, 7.4, 7.5, 7.6 |
 | 5 | U5 Chat, Coverage and Evaluation | 3 | 2 | 1 | **6** | 9.1, 9.2, 9.3, 10.1, 10.2, 10.3 |
-| | **Total** | **23** | **13** | **3** | **39** | |
+| | **Total** | **23** | **13** | **4** | **40** | |
 
-Totals match `stories.md` (23 Must, 13 Should, 3 Could). Story assignments did not change in the 2026-12-04 revision.
+Totals match `stories.md` (23 Must, 13 Should, 4 Could, after US-7.6 was added in U4). Story assignments did not change in the 2026-12-04 revision.
 
-**By checkpoint:** CP1: 9 stories; CP2: 7; CP3: 8; CP4: 8; CP5: 7 (6 from U5, 1 from U3). Total 39. All 39 stories, including the 3 Could stories, are met by CP5.
+**By checkpoint:** CP1: 9 stories; CP2: 7; CP3: 8; CP4: 9; CP5: 7 (6 from U5, 1 from U3). Total 40. All 40 stories, including the 4 Could stories, are met by CP5.
 
 **Load note.** Story counts are uneven on purpose: U3 and U4 have fewer stories but carry the hardest non-story work (the weight formula and property tests for U3; the agent loop, tools and citation validator for U4). After the revision, U2 also carries the model client (Gemini timeouts and retries), and U5 carries the full key-journey test and the evaluation harness. U1 and U2 have more stories, but most are standard web and file handling.
 
@@ -79,7 +80,7 @@ Totals match `stories.md` (23 Must, 13 Should, 3 Could). Story assignments did n
 
 ## 3. Validation
 
-- **All 39 stories assigned:** yes, each to exactly one primary unit (section 2 totals = 39), and each to exactly one checkpoint.
+- **All 40 stories assigned:** yes, each to exactly one primary unit (section 2 totals = 40), and each to exactly one checkpoint.
 - **Each component in exactly one unit:** C1, C2, C3, C15 → U1; C4, C5, C6, C9 → U2; C7, C8, C11 → U3; C10, C12 → U4; C13, C14, C16 → U5 (16 components). One documented split: C13's pure module `gaps.py` is built and owned by U4.
 - **Epics:** each epic sits in one primary unit, except E3 (website), which splits between U2 (import, US-3.1 to US-3.4) and U1 (browsing, US-3.5), and E8 (conflicts), which sits in U3 while its display in guides is a U4 contribution.
 - **Key journey:** all 9 key-journey stories are Must. U1 delivers sign-up, login and joining at CP1; U2 delivers upload, tagging and naming at CP2; the outline browsing story completes at CP3; cited chat completes the journey at CP5.
