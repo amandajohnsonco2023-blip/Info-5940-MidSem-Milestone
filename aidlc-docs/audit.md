@@ -2645,3 +2645,35 @@ Then record the differences the same way U2 (D12) and U5 (D13) did: short \"Buil
 **Context**: CONSTRUCTION - U3 carry-back to Inception (final project Step 4) complete
 
 ---
+
+## Change Request - UI Polish: Request and Plan
+**Timestamp**: 2026-12-11T23:32:00Z
+**User Input**: "ok now i want to fix the ui" / (answers) "Which part of the Margins UI do you want to fix?" = "Whole app look"; "What should change?" = "colors dont go well together, things arent conistent. overall just does not look that great"
+**AI Response**: "Treated as a change request after all five units (Code Generation only; no requirement changes). Reviewed app.css (103 lines, 14 hard-coded light-theme colors added unit by unit), base.html, the Pico 2.1.1 classless theme (switches to dark from the system setting) and every class used by the templates. Created construction/plans/ui-polish-plan.md: a 'margin notes' design direction (paper, ink, pen blue, pencil, ruled line, margin red, highlighter, leaf green; light and dark values), system sans for controls and a local book-serif stack for reading text (no downloaded fonts, local assets only), 7 steps (tokens, replace hard-coded colors, layout, components, aria-current in base.html, screenshots plus contrast check plus driver test run, log and deliver). No templates change except base.html, so tests keep their selectors. Waiting for the driver's approval."
+**Context**: CONSTRUCTION - change request (UI polish); plan awaiting approval
+
+---
+
+## Change Request - UI Polish: Plan Approved with a Change
+**Timestamp**: 2026-12-11T23:35:00Z
+**User Input**: "i agree but lets not have a dark version"
+**AI Response**: "Recorded approval with the driver's change: light theme only. The page is pinned to Pico's light theme (data-theme=\"light\" on <html>, color-scheme: light); the dark palette is dropped; Step 6 checks that a computer set to dark still shows the light page. Starting execution."
+**Context**: CONSTRUCTION - change request (UI polish); executing
+
+---
+
+## Change Request - UI Polish: Executed
+**Timestamp**: 2026-12-11T23:50:00Z
+**User Input**: (none; continuation after "i agree but lets not have a dark version")
+**AI Response**: "Steps 1-7 done. Rewrote app/static/app.css around one light palette (Pico variables set from paper, ink, pen blue, pencil, ruled line, margin red, highlighter, leaf green); replaced every hard-coded color; one badge system (trust, good, attention, neutral); compact buttons (Pico's full-width submit buttons overridden); course tab row with the current page underlined; red margin line beside the content on wide screens; book-serif reading text from a local font stack; tables scroll inside their own box. base.html: data-theme=\"light\" and aria-current on the current course tab (variable nav_base). Checked by rendering the real base.html, notes list, trust bar, disagreement and coverage templates with sample data in Chromium: screenshots at 360-1400 px with no sideways scrolling, light page kept when the computer is set to dark, 14 contrast pairs between 5.0:1 and 14.9:1 (WCAG AA). Fixed issues found in the first screenshots (list bullets, note titles, Log out button, caption, join code, phone overflow). Recorded the palette in U1 tech-stack-decisions.md section 3.6 and in aidlc-state.md. Remaining: the driver's test run and click-through, then a pull request reviewed by the U1 owner."
+**Context**: CONSTRUCTION - change request (UI polish); awaiting the driver's checks
+
+---
+
+## Change Request - UI Polish: Driver Approval
+**Timestamp**: 2026-12-11T23:58:00Z
+**User Input**: "looks good"
+**AI Response**: "Recorded the driver's approval after the click-through in the plan and aidlc-state.md. Gave commit, push and pull request steps (U1 owner reviews app.css and base.html)."
+**Context**: CONSTRUCTION - change request (UI polish) approved; pull request next
+
+---

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -38,19 +38,20 @@
       </ul>
     </nav>
     {% if course_ctx %}
+      {% set nav_base = "/courses/" ~ course_ctx.course.id %}
       <nav aria-label="Course">
         <ul>
           <li><strong>{{ course_ctx.course.code }}</strong> {{ course_ctx.course.name }}</li>
         </ul>
         <ul>
-          <li><a href="/courses/{{ course_ctx.course.id }}" data-testid="course-nav-outline-link">Outline</a></li>
-          <li><a href="/courses/{{ course_ctx.course.id }}/notes" data-testid="course-nav-notes-link">Notes</a></li>
-          <li><a href="/courses/{{ course_ctx.course.id }}/guides" data-testid="course-nav-guides-link">Guides</a></li>
-          <li><a href="/courses/{{ course_ctx.course.id }}/chat" data-testid="course-nav-chat-link">Chat</a></li>
-          <li><a href="/courses/{{ course_ctx.course.id }}/sources/new" data-testid="course-nav-upload-link">Upload</a></li>
+          <li><a href="/courses/{{ course_ctx.course.id }}" data-testid="course-nav-outline-link"{% if request.url.path == nav_base %} aria-current="page"{% endif %}>Outline</a></li>
+          <li><a href="/courses/{{ course_ctx.course.id }}/notes" data-testid="course-nav-notes-link"{% if request.url.path == nav_base ~ "/notes" or (request.url.path.startswith(nav_base ~ "/sources/") and not request.url.path.endswith("/new")) %} aria-current="page"{% endif %}>Notes</a></li>
+          <li><a href="/courses/{{ course_ctx.course.id }}/guides" data-testid="course-nav-guides-link"{% if request.url.path.startswith(nav_base ~ "/guides") %} aria-current="page"{% endif %}>Guides</a></li>
+          <li><a href="/courses/{{ course_ctx.course.id }}/chat" data-testid="course-nav-chat-link"{% if request.url.path.startswith(nav_base ~ "/chat") %} aria-current="page"{% endif %}>Chat</a></li>
+          <li><a href="/courses/{{ course_ctx.course.id }}/sources/new" data-testid="course-nav-upload-link"{% if request.url.path == nav_base ~ "/sources/new" %} aria-current="page"{% endif %}>Upload</a></li>
           {% if course_ctx.is_course_instructor %}
-            <li><a href="/courses/{{ course_ctx.course.id }}/coverage" data-testid="course-nav-coverage-link">Coverage</a></li>
-            <li><a href="/courses/{{ course_ctx.course.id }}/settings" data-testid="course-nav-settings-link">Settings</a></li>
+            <li><a href="/courses/{{ course_ctx.course.id }}/coverage" data-testid="course-nav-coverage-link"{% if request.url.path.startswith(nav_base ~ "/coverage") %} aria-current="page"{% endif %}>Coverage</a></li>
+            <li><a href="/courses/{{ course_ctx.course.id }}/settings" data-testid="course-nav-settings-link"{% if request.url.path.startswith(nav_base ~ "/settings") %} aria-current="page"{% endif %}>Settings</a></li>
           {% endif %}
         </ul>
       </nav>
