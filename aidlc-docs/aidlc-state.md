@@ -71,6 +71,10 @@ Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `incepti
 ### 🟡 OPERATIONS PHASE
 - [ ] Operations - PLACEHOLDER
 
+## Change Requests After the Units
+
+- UI polish (driver Nancy Khosla, 2026-12-11): light-only "margin notes" palette in `app.css`, current course tab in `base.html`; plan `construction/plans/ui-polish-plan.md`; approved by the driver 2026-12-11 ("looks good"); pull request next, reviewed by the U1 owner.
+
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Stage**: Build and Test complete (approved 2026-12-11); Operations is a placeholder in AI-DLC v1.0.1, so the AI-DLC workflow is complete

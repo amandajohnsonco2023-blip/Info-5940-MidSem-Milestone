@@ -66,6 +66,8 @@
 
 No CDN links. `base.html` loads Pico, then `app.css`, then HTMX with `defer`.
 
+*UI polish (2026-12-11, `construction/plans/ui-polish-plan.md`):* the app is pinned to Pico's light theme (`data-theme="light"` on `<html>`; it no longer follows the computer's dark setting). `app.css` sets Pico's variables from one palette (paper `#f7f9fc`, ink `#1d2333`, pen blue `#2d4c9e`, pencil `#5c6576`, ruled line `#dce3ee`, margin red `#b8443b`, highlighter `#f2d54b`, leaf green `#2e7350`, each with a light tint); every text color pair meets WCAG AA 4.5:1. Reading text uses a local book-serif stack (Charter, Iowan Old Style, Source Serif, Georgia); no fonts are downloaded.
+
 ### 3.7 Dates and times (Q11: A)
 - `zoneinfo.ZoneInfo("America/New_York")` (standard library, with the `tzdata` package installed on every platform).
 - Jinja filters `local_date` ("Tue, Sep 2"), `local_time` ("3:05 PM"), `local_datetime` ("Tue, Sep 2, 3:05 PM"), built from `weekday()`, month abbreviations and `hour % 12 or 12`, not from `%-d`/`%-I` (unsupported on Windows).
