@@ -166,7 +166,7 @@ bcrypt cost from settings (U1-SEC-1, U1-PERF-4); `SessionMiddleware` cookie flag
 
 ### T1. Injectable clock and settings (Q12: A)
 - `Clock` protocol with `now() -> datetime` (timezone-aware UTC). `SystemClock` in the app, `FixedClock(at)` with `advance(delta)` in tests.
-- `get_settings()` builds `Settings` once (cached). The app factory `create_app(settings=None, clock=None, executor=None)` stores them in `app.state`; the dependencies `get_settings_dep`, `get_clock` and `get_job_runner` read `app.state`, so tests can either pass their own values to `create_app` or use `app.dependency_overrides`.
+- `get_settings()` builds `Settings` once (cached). The app factory `create_app(settings=None, clock=None, executor=None)` stores them in `app.state` *(later units added test seams: `model_client` and `fetcher_factory` (U2), `chat_model_client` (U5))*; the dependencies `get_settings_dep`, `get_clock` and `get_job_runner` read `app.state`, so tests can either pass their own values to `create_app` or use `app.dependency_overrides`.
 - Services take the clock in their constructor next to the session (`AccountService(session, clock)`); pure functions take `now` as an argument (`session_is_valid(login_at, now)`).
 - Gemini settings are optional until U2 (`GEMINI_API_KEY: SecretStr | None = None`), so CI and U1 tests run with no key.
 - Tests this enables: the 7-day session rule by advancing a `FixedClock` 7 days (no waiting); the `SESSION_SECRET` minimum by building `Settings(_env_file=None, session_secret="short")` and expecting a validation error (no `.env` editing).

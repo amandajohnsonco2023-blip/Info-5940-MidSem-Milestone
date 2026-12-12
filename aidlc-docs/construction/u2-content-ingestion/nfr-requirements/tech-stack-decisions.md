@@ -33,14 +33,14 @@ Added to U1's `Settings` (pydantic-settings) and to `.env.example` with these de
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | | D10 |
 | `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` | | D10 |
 | `GEMINI_EMBEDDING_DIM` | `3072` | One of 768, 1536, 3072; changing it requires re-indexing every source | Q4: B |
-| `GEMINI_TIMEOUT_SECONDS` | `30` | 5-120 | Q1: A |
+| `GEMINI_TIMEOUT_SECONDS` | `60` *(changed from `30` by U4, U4-REL-2)* | 5-120 | Q1: A |
 | `GEMINI_EMBED_TIMEOUT_SECONDS` | `20` | 5-120 | Q1: A |
 
 Fixed constants (in code, one module each, not settings):
 
 | Constant | Value | Module | Source |
 |---|---|---|---|
-| `MAX_ATTEMPTS` | 3 | `app/llm/gemini.py` | Q2: A |
+| `MAX_ATTEMPTS` | 3 (the default of `GeminiClient(..., attempts=)`; the chat client uses 1, *added by U5, U5-REL-1*) | `app/llm/gemini.py` | Q2: A |
 | Backoff | 2 s, 4 s, + jitter 0-1 s; `Retry-After` honored up to 20 s | `app/llm/gemini.py` | Q2: A |
 | `STRUCTURED_OUTPUT_RETRIES` | 1 | `app/llm/gemini.py` | Q6: A |
 | `EMBED_BATCH_SIZE` | 50 | `app/ingestion/limits.py` | Q5: A |

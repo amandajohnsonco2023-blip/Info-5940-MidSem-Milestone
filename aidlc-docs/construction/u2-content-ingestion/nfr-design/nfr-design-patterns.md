@@ -126,7 +126,7 @@ Tests use a fake resolver that answers differently on successive lookups and a f
 | Pattern | Decision |
 |---|---|
 | UT1 Injected model client (Q8: A) | Services and job work functions take a `ModelClient` argument; routes get it from the `get_model_client` dependency; tests override it with `FakeModelClient` |
-| UT2 Transport seam for Gemini | `GeminiClient(transport, settings, sleep, clock)`; tests use `FakeGeminiTransport` (U2-TEST-1) |
+| UT2 Transport seam for Gemini | `GeminiClient(transport, settings, sleep, clock)` *(U5 added `attempts=`, default 3)*; tests use `FakeGeminiTransport` (U2-TEST-1) |
 | UT3 Fetch seams | `SafeFetcher(resolver, transport, clock, sleep)`; tests use a fake resolver and `httpx.MockTransport`-style fake |
 | UT4 Pure modules for properties | `chunking`, `parsing`, `suggest`, `rules`, `presenter`, `urls`, `html_text`, `outline`, `messages`, `prompting`, `vectors` have no database or network access (P-4.x, P-5.x, P-6.x, P-9.x) |
 | UT5 Shared vector format (Q11: A) | `pack_vector` / `unpack_vector` in `app/ingestion/vectors.py` (little-endian float32), owned by U2 and imported by U3; P-6.15 round trip |

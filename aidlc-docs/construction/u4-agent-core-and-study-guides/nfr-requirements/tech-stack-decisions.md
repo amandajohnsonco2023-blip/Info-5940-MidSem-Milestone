@@ -35,8 +35,8 @@
 | Constant | Value | Trace |
 |---|---|---|
 | `guide_caps(lectures)` | steps `min(6 + L, 24)`, tool calls `min(10 + 3L, 60)`; whole course L = 8 | U4-PERF-3 |
-| `CHAT_CAPS` | 6 steps, 8 tool calls (provisional) | U4-PERF-5 |
-| `ANALYZE_CAPS` | 30 steps, 60 tool calls (provisional) | U4-PERF-5 |
+| `CHAT_CAPS` | 6 steps, 8 tool calls *(confirmed by U5, U5-PERF-3)* | U4-PERF-5 |
+| `ANALYZE_CAPS` | 8 steps, 12 tool calls per lecture *(changed from the provisional 30 and 60 by U5, U5-PERF-5)* | U4-PERF-5 |
 | `RETRIEVE_TOP_K_MAX` / `_DEFAULT` | 12 / 8 | U4-PERF-6 |
 | `MAX_TOPICS` | 5 | U4-PERF-7 |
 | `MAX_SOURCE_TITLES` | 60 | BR-U4-6.4 |

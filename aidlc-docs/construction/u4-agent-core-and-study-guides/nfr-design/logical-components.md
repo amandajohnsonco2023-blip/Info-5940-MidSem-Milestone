@@ -17,8 +17,8 @@
 | `registry.py` | `ToolRegistry`: `declarations(allowed)`, `call(name, raw_args, ctx)` with argument checks and error containment (AR4) |
 | `tools/` | `course.py` (`get_course_outline`, `list_sources_for_lecture`), `retrieval.py` (`retrieve_passages`, `get_source_weights`), `conflicts.py` (`compare_passages`, `get_resolved_conflicts`), `coverage.py` (`find_coverage_gaps`); each tool is a `ToolSpec` with its argument model, result model, function and progress function |
 | `context.py` | `ToolContext`, `RunState`, `ToolOutcome`, `AgentOutput` |
-| `profiles.py` | `guide_profile(lecture_count)`, `CHAT_PROFILE`, `ANALYZE_COURSE_PROFILE` |
-| `prompts.py` | Prompt text as Python constants (Q11: A); the guide prompt in full, placeholders for U5 |
+| `profiles.py` | `guide_profile(lecture_count)`, `CHAT_PROFILE`, `ANALYZE_COURSE_PROFILE` *(U5 added `chat_profile(time_budget)`, which chat uses; `CHAT_PROFILE` is kept for tests)* |
+| `prompts.py` | Prompt text as Python constants (Q11: A); the guide prompt in full, placeholders for U5 *(filled in by U5: chat and analyze prompts, chat final-turn instruction, `NOT_COVERED_PREFIX`)* |
 | `citations.py` | Marker parsing and formatting; `CitationValidator` |
 | `limits.py` | `guide_caps`, profile caps, `KEEP_RECENT_TOOL_RESULTS = 10`, top-k and argument limits (`tech-stack-decisions.md` section 2.2) |
 | `errors.py` | `AgentStopped`, `UngroundedOutput` |

@@ -75,6 +75,7 @@ Milestones M0-M3 are replaced by checkpoints CP1-CP5, one per unit (see `incepti
 
 - UI polish (driver Nancy Khosla, 2026-12-11): light-only "margin notes" palette in `app.css`, current course tab in `base.html`; plan `construction/plans/ui-polish-plan.md`; approved by the driver 2026-12-11 ("looks good"); merged into `main` through PR #17 (2026-12-12).
 - Final carry-back of U1-U5 design files to requirements and user stories (2026-12-12): plan `construction/plans/final-carry-back-plan.md`, questions `construction/plans/final-carry-back-questions.md`; branch `docs/final-carry-back`; Q1-Q6 answered A and plan approved 2026-12-12; review approved; all 9 steps done 2026-12-12: decision rows D15 (U1), D16 (U2), D17 (U4), D18 (U5), D19 (corrections) in `requirements.md`, story notes, application design, TechnicalEnvironment.md and Vision.md updated; 8 open items recorded in the plan (no code change); pull request opened from `docs/final-carry-back`.
+- Earlier-unit design updates (2026-12-12): stale U1-U4 Construction design statements changed by later units (plan `construction/plans/earlier-unit-design-updates-plan.md`, questions `construction/plans/earlier-unit-design-updates-questions.md`); branch `docs/earlier-unit-design-updates`; Q1-Q3 answered A and plan approved 2026-12-12; diff approved; 22 stale statements updated in 18 U1, U2 and U4 design files (U3 unchanged), each with an inline marker naming the later unit; pull request opened.
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
