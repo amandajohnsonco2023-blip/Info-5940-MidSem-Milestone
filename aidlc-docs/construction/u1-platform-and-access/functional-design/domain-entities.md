@@ -143,7 +143,7 @@ Constraints:
 | `created_at` | datetime | Set on insert |
 | `started_at` | datetime or null | Set on `queued -> running` |
 | `finished_at` | datetime or null | Set on reaching a final status |
-| `result_ref` | str or null | Max 200 chars, for example `guide_version:12`; set only on `succeeded` |
+| `result_ref` | str or null | Max 200 chars, for example `guide_version:12`; set on `succeeded`, and also on `failed` when the work's `UserFacingError` carries one *(changed by U5, BR-U5-12.3: a failed Analyze course job keeps its list of lectures not yet analyzed)* |
 | `error_message` | str or null | User-facing, max 300 chars; set only on `failed` |
 
 Constraints: **partial unique index** (`course_id`, `kind`) where `status IN ('queued','running') AND kind IN ('site_import','course_analysis')` (Q16: A).

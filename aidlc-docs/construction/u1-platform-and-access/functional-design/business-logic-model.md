@@ -145,7 +145,7 @@ Returns `CourseOutline(status, lectures sorted by number, exams sorted by date t
 2. Mark the job `running` with `started_at` (BR-8.1).
 3. Call `work(session, job_id)`; the work reports progress with `JobService.add_event(job_id, message, step, total)` (BR-8.2) between its use cases, each of which commits.
 4. Work returns its `result_ref` (or `None`): anything it left uncommitted is discarded, and the job is marked `succeeded` with that `result_ref` (BR-8.3).
-5. Work raises: roll back the work's changes, then mark `failed` with the `UserFacingError` message or the generic message, and log the details on the server (BR-8.5). Never re-raise.
+5. Work raises: roll back the work's changes, then mark `failed` with the `UserFacingError` message or the generic message (and the error's `result_ref`, if it carries one; *changed by U5, BR-U5-12.3*), and log the details on the server (BR-8.5). Never re-raise.
 6. Close the session.
 
 ### 6.3 Poll (job-status partial)

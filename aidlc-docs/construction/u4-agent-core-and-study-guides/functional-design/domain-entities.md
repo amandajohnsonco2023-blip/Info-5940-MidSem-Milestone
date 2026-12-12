@@ -88,7 +88,7 @@ Unique: (`version_id`, `section_index`, `number`).
 
 | Object | Fields | Notes |
 |---|---|---|
-| `AgentProfile` | `name` (`guide` \| `chat` \| `analyze_course`), `system_prompt`, `allowed_tools: frozenset[ToolName]`, `max_steps`, `max_tool_calls`, `final_turn_on_cap: bool` | Section 3 of `business-rules.md`. Cap values are set in NFR Requirements |
+| `AgentProfile` | `name` (`guide` \| `chat` \| `analyze_course`), `system_prompt`, `allowed_tools: frozenset[ToolName]`, `max_steps`, `max_tool_calls`, `final_turn_on_cap: bool` *(U5 added `final_turn_instruction`, so each profile words its own final turn, BR-U5-5.3; the time budget is `time_budget_seconds`, AR5)* | Section 3 of `business-rules.md`. Cap values are set in NFR Requirements |
 | `ToolContext` | `course: Course`, `acting_viewer` (a course **student** who is no uploader; BR-U4-2.2), `session`, `model: ModelClient`, `clock`, `scope_lecture_ids: tuple[int, ...] \| None` (None = whole course), `run: RunState` | Built by code, never from model output |
 | `RunState` | `retrieved: dict[int, RetrievedPassage]` (by passage ID), `found_conflicts: dict[int, ConflictView]`, `resolved_conflicts: dict[int, ResolvedConflict]`, `gaps: CoverageReport \| None`, `model_turns: int`, `tool_calls: int` | Filled by tools during one run |
 | `ToolSpec` | `name`, `description`, `args_model`, `result_model`, `fn(ctx, args) -> result`, `progress(ctx, args) -> str` | Registered once at startup |

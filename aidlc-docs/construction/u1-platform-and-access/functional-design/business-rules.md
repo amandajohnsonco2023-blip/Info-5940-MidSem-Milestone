@@ -219,7 +219,7 @@ Rule IDs (BR-x.y) are referenced by the code generation plan and by tests. The f
 |---|---|
 | BR-8.1 | Allowed transitions: `queued -> running`, `running -> succeeded`, `running -> failed`, and `queued -> failed` (interrupted before starting). `succeeded` and `failed` are final; no transition leaves them. Any other transition raises an error. |
 | BR-8.2 | Progress events can be added only while a job is `running`. Each event has a message of 1-200 chars and an optional step counter (`step`, `total` with `1 <= step <= total`). |
-| BR-8.3 | `succeed` may set a `result_ref`; `fail` must set a user-facing `error_message` (max 300 chars, NFR-4). |
+| BR-8.3 | `succeed` may set a `result_ref`; `fail` must set a user-facing `error_message` (max 300 chars, NFR-4) and may also set a `result_ref` *(changed by U5, BR-U5-12.3: `fail(job_id, message, result_ref=None)`, used for Analyze course's retry list)*. |
 | BR-8.4 | For the exclusive kinds `site_import` and `course_analysis`, a course has at most one active job per kind. Asking for another raises `JobAlreadyActive` with the active job's ID, and the page shows that job (Q16: A). `source_processing` and `guide_generation` may run in parallel. |
 | BR-8.5 | `JobRunner` opens its own database session, marks the job `running`, runs the work, and then marks it `succeeded`, or `failed` on any exception. It never lets an exception escape. A work function may raise `UserFacingError(message)` to choose the failure message; any other exception gives "Something went wrong. Please try again." and the details go to the server log. |
 | BR-8.6 | On app startup, every `queued` or `running` job is marked `failed` with "This task was interrupted. Please try again." (Q17: A). Background tasks do not survive a restart. |

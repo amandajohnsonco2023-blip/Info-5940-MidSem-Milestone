@@ -49,7 +49,7 @@
 - `DATABASE_URL` default `sqlite:///data/margins.db`; engine created with `connect_args={"check_same_thread": False}` (FastAPI runs sync routes and background tasks in worker threads).
 - A SQLAlchemy `connect` event runs on each connection: `PRAGMA journal_mode=WAL`, `PRAGMA busy_timeout=5000`, `PRAGMA foreign_keys=ON`.
 - `SQLModel.metadata.create_all(engine)` on startup, then interrupted-job recovery (BR-8.6). No Alembic.
-- `.gitignore` adds `data/` (the `.db`, `-wal` and `-shm` files).
+- `.gitignore` adds `data/` (the `.db`, `-wal` and `-shm` files). *(U5 also added `reports/` for evaluation reports, U5-EVAL-2.)*
 - Timestamps are timezone-aware UTC `datetime` values.
 
 ### 3.5 Logging (Q9: A)

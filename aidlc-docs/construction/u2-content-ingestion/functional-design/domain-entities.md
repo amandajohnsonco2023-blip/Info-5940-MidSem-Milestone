@@ -45,7 +45,7 @@ Conventions (same as U1): every `id` is an auto-increment integer primary key; e
 | `processing_job_id` | FK `Job.id` or null | The latest `source_processing` job for this source (upload, retry or replace). Used to refuse a second processing run while one is active (BR-U2-4.6) |
 | `suggested_lecture_ids` | list of int (JSON) | 0-2 lecture IDs from the last suggestion (Q15: A); shown pre-selected on the tag step. Empty means "No suggestion" |
 | `retag_needed` | bool | Default false. Set by Refresh when the source lost all its tags (Q27: A); cleared when the uploader saves tags (BR-U2-6.4) |
-| `weight` | float | Default `1.0`. **Written only by U3's `WeightService`**; U2 never changes it |
+| `weight` | float | Default `1.0`. **Written only by U3's `WeightService`**; U2 never changes it *(changed by U3: upload sets the starting weight with U3's `initial_weight(kind)`, 1.0 for notes and 3.0 for instructor material, BR-U3-9.2; later changes still go through `WeightService`)* |
 | `created_at` | datetime | Set on insert; "Uploaded" date |
 | `updated_at` | datetime | Set on insert and on a successful replace; shown as "Last updated" (FR-4.6) |
 

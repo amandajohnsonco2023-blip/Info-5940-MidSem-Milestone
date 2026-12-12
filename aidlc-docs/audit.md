@@ -2741,3 +2741,35 @@ Then record the differences the same way U2 (D12) and U5 (D13) did: short \"Buil
 **Context**: CONSTRUCTION - change request (final carry-back) complete; pull request next
 
 ---
+
+## Change Request - Earlier-Unit Design Updates: Plan Created
+**Timestamp**: 2026-12-12T15:27:35Z
+**User Input**: "PR #19 is merged. Please switch to main and pull the latest changes.Using AI-DLC, this is a change request: update the earlier units' design files that later units made out of date (for example U2's 30 s timeout and U1's failed-job rule, plus the rest listed at the end of the carry-back plan's comparison). Design documents only, no code changes. Log it in audit.md. Show me a plan first, then the diff before saving. After I approve, commit, push and open a pull request."
+**AI Response**: "Confirmed PR #19 merged (2026-12-12T15:26:42Z); switched to main and pulled (7fd2709); created branch docs/earlier-unit-design-updates. Created construction/plans/earlier-unit-design-updates-plan.md: six known items K1-K6 (U1 domain-entities result_ref and BR-8.3; U2 U2-REL-1, U2-REL-2 and tech-stack-decisions GEMINI_TIMEOUT_SECONDS; U4 U4-PERF-5), candidate items from the later units' modified-files tables (U1 factory, nav, settings, log redaction; U2 delete path, weight, embedding-dimension setting, chat client; U4 prompts and profiles), and 6 steps with the diff shown before saving. Questions file earlier-unit-design-updates-questions.md (Q1 marking style, Q2 code summaries and plans, Q3 scope). No design file changed yet. Waiting for answers and plan approval."
+**Context**: CONSTRUCTION - change request (earlier-unit design updates); plan awaiting approval
+
+---
+
+## Change Request - Earlier-Unit Design Updates: Plan Approved
+**Timestamp**: 2026-12-12T15:28:45Z
+**User Input**: "all recommended. plan approved"
+**AI Response**: "Recorded A for Q1-Q3: built value with an inline marker giving the old value and the reason; code summaries and plan files left unchanged; scope is K1-K6 plus candidates confirmed stale in Step 2. Step 1 ticked; starting Step 2."
+**Context**: CONSTRUCTION - change request (earlier-unit design updates); plan approved, executing
+
+---
+
+## Change Request - Earlier-Unit Design Updates: Diff Ready for Review
+**Timestamp**: 2026-12-12T15:30:58Z
+**User Input**: (none; continuation after "all recommended. plan approved")
+**AI Response**: "Steps 2-3 done. Checked K1-K6 and every candidate against main (7fd2709): 22 stale statements in 18 design files (U1: 8 in 7 files; U2: 7 in 5 files; U4: 7 in 6 files; U3: none). Findings recorded in the plan with the items still true. Edits drafted outside the repository in the Q1 style (built value plus an inline marker naming the later unit and its rule); no design file in the repository changed yet. Diff shown to the user for approval (Step 4)."
+**Context**: CONSTRUCTION - change request (earlier-unit design updates); waiting for diff approval
+
+---
+
+## Change Request - Earlier-Unit Design Updates: Diff Approved and Saved
+**Timestamp**: 2026-12-12T15:32:53Z
+**User Input**: "yes"
+**AI Response**: "Saved the approved edits: 22 stale statements in 18 design files (U1 domain-entities result_ref, BR-8.3, JobRunner step 5, base.html course nav, create_app in nfr-design-patterns and logical-components, L1 settings, .gitignore reports/; U2 U2-REL-1 60 s, U2-REL-2 worst case and chat client, GEMINI_TIMEOUT_SECONDS 60, MAX_ATTEMPTS, Source.weight initial weight, model client lifetime, UT2 attempts; U4 U4-PERF-5 and tech-stack caps 8/12, U4-MAINT-4, AgentProfile final_turn_instruction, final-turn pseudocode, BR-U4-3.2, profiles.py and prompts.py). Check passed: only planned files changed, no code, tests or Inception documents. Committing on docs/earlier-unit-design-updates, pushing and opening a pull request."
+**Context**: CONSTRUCTION - change request (earlier-unit design updates) complete; pull request next
+
+---

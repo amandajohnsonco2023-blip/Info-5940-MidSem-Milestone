@@ -86,6 +86,7 @@ loop:
 if not profile.final_turn_on_cap: raise AgentStopped
 on_progress("Writing the guide...")
 turn = model.generate(messages + [user(FINAL_TURN_INSTRUCTION)], tools=None, system)
+# changed by U5 (BR-U5-5.3): the instruction is profile.final_turn_instruction (guides keep FINAL_TURN_INSTRUCTION)
 if turn.text: return AgentOutput(turn.text, final_after_cap, run)
 raise AgentStopped
 ```
