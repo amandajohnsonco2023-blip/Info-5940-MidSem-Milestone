@@ -2773,3 +2773,55 @@ Then record the differences the same way U2 (D12) and U5 (D13) did: short \"Buil
 **Context**: CONSTRUCTION - change request (earlier-unit design updates) complete; pull request next
 
 ---
+
+## Change Request - Final README (Step 5): Request, Plan and Questions
+**Timestamp**: 2026-12-12T15:41:53Z
+**User Input**: "Using AI-DLC, this is a change request for final project Step 5: update README.md so anyone can understand and run Margins. Edit README.md only (no code, no aidlc-docs design files), and log the request, plan, approval and result in audit.md.
+
+1. Team: confirm every member's full name and NetID is listed (Amanda Johnson, Nancy Khosla, Ram Vaidya, Namra Shah, Anushka Vijay). List any NetID you can't find and ask me for it. Don't guess.
+2. Tools: state the coding agent we used (Claude Code) and \"AI-DLC v1.0.1\".
+3. Rewrite the four overview sections in the past and present tense, describing what we BUILT, not plans:
+   - \"Problem and Why an LLM Fits It\": keep it, but tighten it.
+   - Rename \"Planned LLM Integration\" to \"How Margins Uses LLMs\": describe the study-guide agent, its tools, the retrieval and citations, conflict detection, chat and coverage, and the model and provider we actually use (from TechnicalEnvironment.md), citing the final requirements and unit designs.
+   - Rename \"Scope and Feasibility\" to \"Final Scope\": what shipped (by unit or user story), what was cut or changed during Construction and why (use the carry-back decisions such as D13 and D14), and what's out of scope.
+   - Rename \"Collaboration Plan\" to \"How We Worked Together\": one AI-DLC workflow, a rotating driver per unit (U1 Amanda, U2 Namra, U3 Nancy, U4 Ram, U5 Anushka), reviews through pull requests with unit owners reviewing their files, and team approvals recorded in audit.md. Base this on audit.md and aidlc-state.md, not on assumptions.
+4. Running Margins: check that the install steps, the Gemini key setup (no real keys, with .env.example referenced), uv commands, seed-demo, start command and test command all match pyproject.toml and the build-and-test instructions. Fix anything stale.
+5. Remove leftover milestone wording, and consider renaming the \"Info-5940-MidSem-Milestone\" title line.
+
+Please ask any questions you have before proceeding. Show me a plan first, then the full diff before saving. Don't commit until I approve."
+**AI Response**: "Read README.md, pyproject.toml, .env.example, app/config.py (empty-key validator), aidlc-state.md, audit.md, requirements.md (decisions D10-D19, out of scope), unit-of-work-story-map.md, final-carry-back-plan.md (open items), TechnicalEnvironment.md and build-and-test/build-instructions.md and unit-test-instructions.md. Findings: all five NetIDs are already in README.md (nk549, alj73, rmv42, nns33, asv48); audit.md confirms only asv48. Running-section issues: README says `uv sync` where build instructions say `uv sync --locked`; README says the app runs without a key, but the copied .env.example placeholder is not empty, so the key line must be emptied (app/config.py treats only an empty value as no key); unit and 'now' wording left over. Presented a 7-step plan and questions Q1-Q5 in chat. No file other than audit.md changed."
+**Context**: CONSTRUCTION - change request (final README, project Step 5); waiting for answers and plan approval
+
+---
+
+## Change Request - Final README (Step 5): Answers and Plan Approval
+**Timestamp**: 2026-12-12T15:43:32Z
+**User Input**: "A, A, B, A, A, approved"
+**AI Response**: "Recorded the answers: Q1 A (keep NetIDs nk549, alj73, rmv42, nns33, asv48); Q2 A (leave out meeting cadence and group chat, which no record shows); Q3 B (early Inception stages described as team sessions, Anushka Vijay named for Application Design and Units Generation); Q4 A (delete the 'Info-5940-MidSem-Milestone' title line, name the repository in the Repository Guide); Q5 A (overview sections before Running Margins). Plan approved; drafting README.md in a scratch file for diff review before saving."
+**Context**: CONSTRUCTION - change request (final README, project Step 5); plan approved, drafting
+
+---
+
+## Change Request - Final README (Step 5): Diff Ready for Review
+**Timestamp**: 2026-12-12T15:45:25Z
+**User Input**: "(none; continuing the approved plan)"
+**AI Response**: "Drafted the new README.md in a scratch file (not saved to the repository). Changes: title line 'Info-5940-MidSem-Milestone' removed and the repository name explained in the Repository Guide; team as a name/NetID table; 'Development workflow: AI-DLC v1.0.1'; overview sections moved before Running Margins and rewritten as built: Problem and Why an LLM Fits It (tightened), How Margins Uses LLMs (provider and models, ingestion, retrieval and trust, agent tools from app/agent/profiles.py, citations, conflict detection, coverage, chat, evaluation; cites FR-3 to FR-10, NFR-2 to NFR-5, D10-D19 and the U2-U5 design folders), Final Scope (40 stories by unit with drivers and PRs #10-#14, changes D10, D13-D18, known limitations from the final carry-back open items, out of scope), How We Worked Together (one workflow and driver rotation from aidlc-state.md, D6 branch and PR review with earlier-unit owner review from audit.md, approvals in audit.md, PRs #15-#20). Running fixes: uv sync --locked, empty GEMINI_API_KEY= to run without the model, seed-demo before start, unit and 'now' wording removed, database section renamed, CI-equivalent test command added. Presented the full diff for approval."
+**Context**: CONSTRUCTION - change request (final README, project Step 5); waiting for diff approval
+
+---
+
+## Change Request - Final README (Step 5): Diff Approved and Saved
+**Timestamp**: 2026-12-12T15:47:44Z
+**User Input**: "yes that is perfect"
+**AI Response**: "Saved the approved draft to README.md (title line removed, team table, AI-DLC v1.0.1, overview sections rewritten as built and moved before Running Margins: Problem and Why an LLM Fits It, How Margins Uses LLMs, Final Scope, How We Worked Together; Running Margins fixes: uv sync --locked, empty GEMINI_API_KEY= to run without the model, seed-demo before start, unit and 'now' wording removed, database section renamed, CI-equivalent test command). No code or aidlc-docs design files changed. Not committed; waiting for commit approval (new branch docs/final-readme from main, because PR #20 for docs/earlier-unit-design-updates is merged)."
+**Context**: CONSTRUCTION - change request (final README, project Step 5) complete; commit next, pending approval
+
+---
+
+## Change Request - Final README (Step 5): Commit and Pull Request
+**Timestamp**: 2026-12-12T15:48:17Z
+**User Input**: "yes"
+**AI Response**: "Created branch docs/final-readme from origin/main (docs/earlier-unit-design-updates was already merged through PR #20), committed README.md and aidlc-docs/audit.md, pushed the branch and opened a pull request into main for teammate review."
+**Context**: CONSTRUCTION - change request (final README, project Step 5); pull request opened
+
+---
