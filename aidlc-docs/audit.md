@@ -2677,3 +2677,27 @@ Then record the differences the same way U2 (D12) and U5 (D13) did: short \"Buil
 **Context**: CONSTRUCTION - change request (UI polish) approved; pull request next
 
 ---
+
+## Change Request - aidlc-state.md Cleanup
+**Timestamp**: 2026-12-12T15:04:01Z
+**User Input**: "Using AI-DLC, this is a change request after Build and Test. Update aidlc-docs/aidlc-state.md only so it matches reality: U2, U3, U4 and U5 are all merged into main (PRs #11-#14), and the UI polish change request is merged. Remove stale "awaiting review", "Next: pull request" and "CP review" text, and mark Functional Design, NFR Requirements and NFR Design as complete. Do not change any code or other documents. Log this in audit.md. Show me the diff before you save."
+**AI Response**: "Confirmed on GitHub: PRs #11-#14 (U2-U5), #15 (Build and Test), #16 (U3 carry-back) and #17 (UI polish) merged. The local docs/state-cleanup branch was at 67ec3b6 with stale 2026-12-04 edits, so the change was drafted against origin/main (2f44c75) and the diff shown for approval. Proposed: U2 row marked Complete (merged via PR #11, 2026-12-08), with 'awaiting CP2 review and merge' and the branch/review note removed; 'Next: pull request ... merge, CP3/CP4/CP5' text removed from the U3, U4 and U5 rows (including U5's 'Pull request #14 opened ... to be retargeted' note); Functional Design, NFR Requirements and NFR Design checked [x] with 'COMPLETE:'; Code Generation 'PR #12 in CP3 review' changed to 'merged into main through PR #12'; UI polish 'pull request next' changed to 'merged into main through PR #17 (2026-12-12)'; Existing Code and Status lines updated from U1 only to all five units and PRs #10-#17. Infrastructure Design (SKIP) and Operations (placeholder) unchanged. No code or other documents changed. Requirements and stories impact: none."
+**Context**: CONSTRUCTION - change request after Build and Test (aidlc-state.md cleanup); diff presented for approval
+
+---
+
+## Change Request - aidlc-state.md Cleanup: Approved
+**Timestamp**: 2026-12-12T15:04:01Z
+**User Input**: "yes, go ahead. Keep the Existing Code and Status changes and the 2026-12-08 date. After saving, commit and push docs/state-cleanup."
+**AI Response**: "Stashed the stale 2026-12-04 local edits (stash 'stale 2026-12-04 local edits ... before state cleanup'), fast-forwarded docs/state-cleanup to origin/main (2f44c75), saved aidlc-state.md as shown in the approved diff, appended these audit entries, then committed and pushed docs/state-cleanup."
+**Context**: CONSTRUCTION - change request (aidlc-state.md cleanup) approved and saved
+
+---
+
+## Change Request - aidlc-state.md Cleanup: Pull Request
+**Timestamp**: 2026-12-12T15:05:03Z
+**User Input**: "yes i want one"
+**AI Response**: "Opened pull request #18 (docs/state-cleanup -> main) for commit e7d0988 (aidlc-state.md cleanup and audit entries). This entry is added to the same branch."
+**Context**: CONSTRUCTION - change request (aidlc-state.md cleanup); pull request opened for review
+
+---
